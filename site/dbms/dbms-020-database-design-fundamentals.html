@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Database Design Fundamentals · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-020-database-design-fundamentals.html" data-default="0"> Mark as done</label><h1>Database Design Fundamentals</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 4: Database Design</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Database design</strong> is the process of deciding which tables, columns, keys and relationships will store an application's data. A good design stores each fact <strong>once</strong>, makes invalid data hard to insert, and supports the queries the application needs. Design moves from <strong>requirements</strong> to a <strong>conceptual model</strong> (ER diagram), to a <strong>logical model</strong> (tables and keys), to a <strong>physical model</strong> (types, indexes, storage).</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Requirements analysis:</strong> what data, what queries, what rules.</li>
+<li><strong>Conceptual design:</strong> entities, attributes and relationships (ER model), independent of any DBMS.</li>
+<li><strong>Logical design:</strong> convert to relations, choose keys, normalize.</li>
+<li><strong>Physical design:</strong> data types, indexes, partitioning for the target DBMS.</li>
+<li>Goals: no redundancy, no anomalies, integrity enforced by the schema, efficient queries.</li>
+<li>Bad design is expensive later: migrations on large live tables are slow and risky.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart LR
+    R[Requirements] --&gt; C[Conceptual model: ER diagram]
+    C --&gt; L[Logical model: tables, keys, normalization]
+    L --&gt; P[Physical model: types, indexes, partitions]
+    P --&gt; I[Implementation: CREATE TABLE ...]
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What are the phases of database design?</summary><div class="callout-body"><p>Requirements analysis, conceptual design (ER model), logical design (relational schema and normalization) and physical design (types, indexes, storage choices).</p></div></details>
+<details class="callout question"><summary>What makes a database design good?</summary><div class="callout-body"><p>Each fact is stored once, relationships are explicit through keys, constraints prevent invalid data, there are no update, insert or delete anomalies, and it efficiently supports the required queries.</p></div></details>
+<details class="callout question"><summary>Why is fixing a bad schema later costly?</summary><div class="callout-body"><p>Changing structure on large production tables needs data migrations, application changes and often downtime or complex online-migration tooling.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-019-dbms-components-and-formal-relational-vocabulary.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-021-importance-raw-data-and-pain.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

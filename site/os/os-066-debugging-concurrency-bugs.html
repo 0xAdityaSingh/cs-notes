@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debugging Concurrency Bugs · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-066-debugging-concurrency-bugs.html" data-default="0"> Mark as done</label><h1>Debugging Concurrency Bugs</h1>
+<p><span class="badge pro">Pro</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 7: Deadlock, Starvation, and Concurrency Bugs</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Concurrency bugs</strong> (races, deadlocks, atomicity and ordering violations) are hard to debug because they depend on <strong>timing</strong>: they're often <strong>non-deterministic</strong>, disappear under a debugger (Heisenbugs), and show up only under load. Debugging relies on tools that detect bad patterns rather than waiting for the bug to strike.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Common bug types: <strong>data races</strong>, <strong>atomicity violations</strong> (check-then-act), <strong>order violations</strong> (use before init), <strong>deadlocks</strong>.</li>
+<li><strong>ThreadSanitizer</strong> (<code>-fsanitize=thread</code>): detects data races at runtime.</li>
+<li><strong>Helgrind / DRD</strong> (Valgrind): races and lock-order problems.</li>
+<li>Deadlock debugging: dump all thread stacks (<code>gdb thread apply all bt</code>, <code>jstack</code>) and look for a cycle of threads waiting on locks.</li>
+<li><strong>Lock-order checking:</strong> Linux kernel <strong>lockdep</strong> reports possible deadlocks before they happen.</li>
+<li>Make bugs reproducible: stress tests, more threads than cores, random sleeps / schedule fuzzing.</li>
+<li>Prevention beats debugging: immutable data, message passing, coarse locks first, consistent lock order.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-bash">g++ -fsanitize=thread -g race.cpp -o race &amp;&amp; ./race
+# WARNING: ThreadSanitizer: data race
+#   Write of size 4 at 0x... by thread T2: ...
+#   Previous write of size 4 at 0x... by thread T1: ...
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Why are concurrency bugs hard to reproduce?</summary><div class="callout-body"><p>They depend on the exact interleaving of threads, which changes with timing, load, CPU count, and even debugging or logging overhead.</p></div></details>
+<details class="callout question"><summary>How would you debug a suspected deadlock in production?</summary><div class="callout-body"><p>Take a thread dump (gdb <code>thread apply all bt</code>, <code>jstack</code>, <code>pstack</code>), find threads blocked on lock acquisition, and identify the cycle of which thread holds which lock.</p></div></details>
+<details class="callout question"><summary>What is a check-then-act (atomicity) bug?</summary><div class="callout-body"><p>Code checks a condition and then acts on it (e.g. <code>if (!map.contains(k)) map.put(k, v)</code>), but another thread changes the state between the check and the action. The check and act must be in one atomic operation.</p></div></details>
+<hr />
+<p><a href="../os/os-065-priority-inversion.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-067-system-calls-in-operating-system.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

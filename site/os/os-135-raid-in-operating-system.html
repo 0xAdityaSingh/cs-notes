@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAID in Operating System · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-135-raid-in-operating-system.html" data-default="0"> Mark as done</label><h1>RAID in Operating System</h1>
+<p><span class="badge topic">Operating Systems</span> <span class="badge topic">Module 13: Storage Management, Disk Scheduling, and I/O Systems</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>RAID (Redundant Array of Independent Disks)</strong> combines several disks into one logical unit for <strong>performance</strong> (striping), <strong>reliability</strong> (mirroring or parity), or both. Each RAID level is a different trade-off between speed, usable capacity and how many disk failures it survives.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>RAID 0 (striping):</strong> data split across disks. Fastest, full capacity, <strong>no redundancy</strong>: one failure loses everything.</li>
+<li><strong>RAID 1 (mirroring):</strong> identical copies. Survives a disk failure; 50% capacity; fast reads.</li>
+<li><strong>RAID 5 (striping + distributed parity):</strong> survives <strong>1</strong> failure; capacity (n − 1) disks; small writes pay a parity penalty.</li>
+<li><strong>RAID 6 (double parity):</strong> survives <strong>2</strong> failures; capacity (n − 2) disks.</li>
+<li><strong>RAID 10 (1 + 0):</strong> stripe across mirrored pairs. Fast and reliable; 50% capacity.</li>
+<li>Parity uses XOR: any missing block = XOR of the remaining blocks in the stripe.</li>
+<li>RAID is <strong>not a backup</strong>: deletions and corruption are replicated too.</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Technique</th>
+<th>Min disks</th>
+<th>Usable capacity (n disks)</th>
+<th>Failures tolerated</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RAID 0</td>
+<td>Striping</td>
+<td>2</td>
+<td>n</td>
+<td>0</td>
+</tr>
+<tr>
+<td>RAID 1</td>
+<td>Mirroring</td>
+<td>2</td>
+<td>n / 2 (for pairs)</td>
+<td>1 per mirror</td>
+</tr>
+<tr>
+<td>RAID 5</td>
+<td>Striping + parity</td>
+<td>3</td>
+<td>n − 1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>RAID 6</td>
+<td>Striping + double parity</td>
+<td>4</td>
+<td>n − 2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>RAID 10</td>
+<td>Mirrored pairs, striped</td>
+<td>4</td>
+<td>n / 2</td>
+<td>1 per pair</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> 5 × 4 TB disks in RAID 5 → (5 − 1) × 4 = <strong>16 TB</strong> usable; in RAID 6 → <strong>12 TB</strong>.</p>
+<pre class="mermaid">flowchart LR
+    subgraph R5[&quot;RAID 5 stripe across 3 disks&quot;]
+        A[&quot;Disk 1: A1&quot;] --- B[&quot;Disk 2: A2&quot;] --- C[&quot;Disk 3: Ap = A1 XOR A2&quot;]
+    end
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Explain RAID 0, 1 and 5.</summary><div class="callout-body"><p>RAID 0 stripes data across disks for speed with no redundancy. RAID 1 mirrors data on two disks for redundancy. RAID 5 stripes data with distributed parity, surviving one disk failure while using only one disk's worth of capacity for parity.</p></div></details>
+<details class="callout question"><summary>How does RAID 5 rebuild a failed disk?</summary><div class="callout-body"><p>Each stripe's parity block is the XOR of its data blocks, so the missing block can be recomputed by XOR-ing the surviving blocks of that stripe.</p></div></details>
+<details class="callout question"><summary>Is RAID a backup?</summary><div class="callout-body"><p>No. RAID protects against disk hardware failure, but accidental deletion, corruption, ransomware or controller failure affect all disks at once. You still need separate backups.</p></div></details>
+<hr />
+<p><a href="../os/os-134-look-and-c-look-disk-scheduling.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-136-fragmentation-swap-space-and-bad-blocks.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

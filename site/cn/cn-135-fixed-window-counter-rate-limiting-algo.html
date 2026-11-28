@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fixed Window Counter - Rate Limiting Algo · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-135-fixed-window-counter-rate-limiting-algo.html" data-default="0"> Mark as done</label><h1>Fixed Window Counter - Rate Limiting Algo</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 14: Network Performance</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The <strong>fixed window counter</strong> splits time into fixed windows (e.g. each minute) and keeps <strong>one counter per window</strong>. Each request increments the counter; once it reaches the limit, further requests in that window are rejected. When the next window starts, the counter resets to zero.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Memory: one counter per key. Time: O(1) per request.</li>
+<li>Very simple; easy to implement with Redis <code>INCR</code> + <code>EXPIRE</code>.</li>
+<li><strong>Boundary burst problem:</strong> a client can send a full limit at the end of one window and another full limit at the start of the next, so up to <strong>2× the limit</strong> in a short span.</li>
+<li>Counters reset abruptly, so traffic often spikes right after each window boundary.</li>
+<li>Good enough for coarse limits (daily quotas).</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-cpp">class FixedWindowLimiter {
+    int limit;
+    long long window, windowStart = -1;
+    int count = 0;
+public:
+    FixedWindowLimiter(int limit, long long window) : limit(limit), window(window) {}
+    bool allow(long long now) {
+        long long start = now / window * window;  // window this request falls in
+        if (start != windowStart) { windowStart = start; count = 0; }
+        if (count &lt; limit) { count++; return true; }
+        return false;
+    }
+};
+</code></pre>
+<p><strong>Trace:</strong> limit 3 per 10-second window.</p>
+<table>
+<thead>
+<tr>
+<th>Time (s)</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>9</th>
+<th>11</th>
+<th>12</th>
+<th>13</th>
+<th>14</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Window</td>
+<td>0–10</td>
+<td>0–10</td>
+<td>0–10</td>
+<td>0–10</td>
+<td>0–10</td>
+<td>10–20</td>
+<td>10–20</td>
+<td>10–20</td>
+<td>10–20</td>
+</tr>
+<tr>
+<td>Result</td>
+<td>allow</td>
+<td>allow</td>
+<td>allow</td>
+<td>reject</td>
+<td>reject</td>
+<td>allow</td>
+<td>allow</td>
+<td>allow</td>
+<td>reject</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Boundary burst:</strong> requests at 7, 8, 9, 10, 11, 12 are <strong>all allowed</strong>: 6 requests in 6 seconds against a limit of 3 per 10 s.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How does the fixed window counter work?</summary><div class="callout-body"><p>Time is split into fixed windows; each key has a counter for the current window that increments per request and resets when a new window starts. Requests beyond the limit in a window are rejected.</p></div></details>
+<details class="callout question"><summary>What is the main flaw of the fixed window algorithm?</summary><div class="callout-body"><p>Bursts at window boundaries: a client can use the full limit at the end of one window and again at the start of the next, sending up to twice the limit in a short period.</p></div></details>
+<details class="callout question"><summary>How would you implement it with Redis?</summary><div class="callout-body"><p>INCR a key like <code>rate:{user}:{windowStart}</code>; if the result is 1, set an EXPIRE of one window; reject when the value exceeds the limit.</p></div></details>
+<hr />
+<p><a href="../cn/cn-134-rate-limiting.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-136-sliding-window-log-rate-limiting-algo.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banker&#x27;s Algorithm · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-061-bankers-algorithm.html" data-default="0"> Mark as done</label><h1>Banker's Algorithm</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 7: Deadlock, Starvation, and Concurrency Bugs</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The <strong>Banker's algorithm</strong> (Dijkstra) is the classic deadlock-avoidance algorithm for resources with <strong>multiple instances</strong>. Like a banker who never lends money in a way that might leave it unable to satisfy all customers, the OS grants a request only if the resulting state is <strong>safe</strong>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Data: <code>Available[m]</code>, <code>Max[n][m]</code>, <code>Allocation[n][m]</code>, <code>Need = Max − Allocation</code>.</li>
+<li><strong>Safety algorithm:</strong> <code>Work = Available</code>; repeatedly find an unfinished process with <code>Need ≤ Work</code>, let it finish: <code>Work += Allocation</code>. If all finish → safe.</li>
+<li><strong>Resource-request algorithm:</strong> if <code>Request ≤ Need</code> and <code>Request ≤ Available</code>, pretend to allocate and run the safety algorithm; roll back if unsafe.</li>
+<li>Complexity: O(m · n²) per safety check.</li>
+<li>Impractical for most OSes (needs max claims, a fixed number of processes) but a favourite exam numerical.</li>
+</ul>
+<h2>Example</h2>
+<p>Resources A = 10, B = 5, C = 7. <strong>Available = (3, 3, 2)</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Process</th>
+<th>Allocation (A B C)</th>
+<th>Max (A B C)</th>
+<th>Need (A B C)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P0</td>
+<td>0 1 0</td>
+<td>7 5 3</td>
+<td>7 4 3</td>
+</tr>
+<tr>
+<td>P1</td>
+<td>2 0 0</td>
+<td>3 2 2</td>
+<td>1 2 2</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>3 0 2</td>
+<td>9 0 2</td>
+<td>6 0 0</td>
+</tr>
+<tr>
+<td>P3</td>
+<td>2 1 1</td>
+<td>2 2 2</td>
+<td>0 1 1</td>
+</tr>
+<tr>
+<td>P4</td>
+<td>0 0 2</td>
+<td>4 3 3</td>
+<td>4 3 1</td>
+</tr>
+</tbody>
+</table>
+<p>Safety check:</p>
+<ol>
+<li>Work (3,3,2): P1 needs (1,2,2) ✓ → Work = (5,3,2)</li>
+<li>P3 needs (0,1,1) ✓ → Work = (7,4,3)</li>
+<li>P4 needs (4,3,1) ✓ → Work = (7,4,5)</li>
+<li>P0 needs (7,4,3) ✓ → Work = (7,5,5)</li>
+<li>P2 needs (6,0,0) ✓ → Work = (10,5,7)</li>
+</ol>
+<p><strong>Safe sequence: P1 → P3 → P4 → P0 → P2.</strong></p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How is the Need matrix computed?</summary><div class="callout-body"><p>Need[i][j] = Max[i][j] − Allocation[i][j]: the remaining resources each process may still request.</p></div></details>
+<details class="callout question"><summary>Describe the safety algorithm.</summary><div class="callout-body"><p>Set Work = Available and Finish[i] = false. Repeatedly find a process with Finish false and Need ≤ Work; set Work += its Allocation and Finish true. If all processes finish, the state is safe.</p></div></details>
+<details class="callout question"><summary>Why isn't the Banker's algorithm used in general-purpose OSes?</summary><div class="callout-body"><p>Processes rarely know their maximum needs, the number of processes changes constantly, and running the O(m·n²) check on every request is costly.</p></div></details>
+<hr />
+<p><a href="../os/os-060-deadlock-avoidance.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-062-deadlock-detection.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

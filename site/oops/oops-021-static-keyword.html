@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Static Keyword · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="oops/oops-021-static-keyword.html" data-default="0"> Mark as done</label><h1>Static Keyword</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">OOPs</span> <span class="badge topic">Module 3: Advance OOPS features</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><code>static</code> members belong to the <strong>class itself</strong>, not to any one object. A static field has <strong>one copy shared by all instances</strong>; a static method can be called without creating an object (<code>Math.max(...)</code>) and has no <code>this</code>, so it can't touch instance fields directly.</p>
+<p>Java also has <strong>static initializer blocks</strong> (run once when the class is loaded) and <strong>static nested classes</strong>. C++ has static data members (defined once, or <code>inline static</code> since C++17), static member functions, and <code>static</code> local variables that keep their value between calls.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Static field:</strong> one shared copy per class, e.g. a counter of objects created or a shared configuration constant.</li>
+<li><strong>Static method:</strong> called as <code>ClassName.method()</code>; no <code>this</code>, so it can only use static members directly (or objects passed in).</li>
+<li><strong>Static block</strong> (Java): <code>static { ... }</code> runs once when the class is first loaded; used to initialise complex static data.</li>
+<li><strong>Static nested class</strong> (Java): doesn't hold a reference to an outer instance (see Inner classes).</li>
+<li><code>static final</code> = a class-level constant (<code>static final int MAX = 10;</code>). C++: <code>static constexpr int MAX = 10;</code>.</li>
+<li>C++: declare <code>static int count;</code> in the class and define it once outside (<code>int Counter::count = 0;</code>), or use <code>inline static int count = 0;</code> (C++17).</li>
+<li>Static state is effectively global: easy to share, but it makes testing harder and needs synchronisation across threads.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">classDiagram
+    class Ticket {
+        -int nextId$
+        -int id
+        +Ticket()
+        +issued()$ int
+        +getId() int
+    }
+</pre>
+<p>Underlined members (<code>$</code>) are static: one copy for the whole class.</p>
+<p><strong>Java</strong></p>
+<pre><code class="language-java">class Ticket {
+    private static int nextId;            // shared by every Ticket
+    static final String PREFIX = &quot;TKT-&quot;;  // class constant
+    private final int id;
+
+    static {                              // runs once when Ticket is loaded
+        nextId = 1000;
+    }
+
+    Ticket() { id = nextId++; }
+
+    static int issued() { return nextId - 1000; }   // no object needed
+    String code() { return PREFIX + id; }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Ticket a = new Ticket(), b = new Ticket(), c = new Ticket();
+        System.out.println(a.code() + &quot; &quot; + b.code() + &quot; &quot; + c.code());
+        System.out.println(&quot;Issued: &quot; + Ticket.issued());
+    }
+}
+</code></pre>
+<p><strong>C++</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+class Ticket {
+    inline static int nextId = 1000;      // C++17: defined in the class, shared by all
+    int id;
+public:
+    static constexpr const char* PREFIX = &quot;TKT-&quot;;
+    Ticket() : id(nextId++) {}
+    static int issued() { return nextId - 1000; }
+    std::string code() const { return PREFIX + std::to_string(id); }
+};
+
+int main() {
+    Ticket a, b, c;
+    std::cout &lt;&lt; a.code() &lt;&lt; ' ' &lt;&lt; b.code() &lt;&lt; ' ' &lt;&lt; c.code() &lt;&lt; '\n';
+    std::cout &lt;&lt; &quot;Issued: &quot; &lt;&lt; Ticket::issued() &lt;&lt; '\n';
+}
+</code></pre>
+<p>Both print:</p>
+<pre><code class="language-text">TKT-1000 TKT-1001 TKT-1002
+Issued: 3
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Why can't a static method access instance variables directly?</summary><div class="callout-body"><p>A static method runs without any object, so there is no <code>this</code> to say whose instance variables to read. It can only use static members, its parameters, or objects it creates or receives.</p></div></details>
+<details class="callout question"><summary>When does a Java static block run?</summary><div class="callout-body"><p>Once, when the class is first loaded and initialised by the JVM (on first use, such as creating an instance or touching a static member), before any constructor runs. Multiple static blocks run in the order they appear.</p></div></details>
+<details class="callout question"><summary>Can a static method be overridden?</summary><div class="callout-body"><p>No. Static methods are resolved at compile time by the declared type, so a subclass method with the same signature <strong>hides</strong> the parent's rather than overriding it; there's no runtime polymorphism. In C++ a static member function can't be virtual.</p></div></details>
+<hr />
+<p><a href="../oops/oops-020-practice-interfaces.html">← Prev</a> · <a href="../oops/00-oops-index.html">OOPs</a> · <a href="../oops/oops-022-practice-static-keyword.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

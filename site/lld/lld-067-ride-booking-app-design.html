@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ride Booking App Design · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-067-ride-booking-app-design.html" data-default="0"> Mark as done</label><h1>Ride Booking App Design</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 13: Interview Problems (Part-3)</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Design a <strong>ride booking app</strong> (like Uber or Ola): a rider requests a ride from a pickup to a drop location, the system <strong>matches</strong> a nearby available driver, the driver accepts, the trip goes through its lifecycle (driver arriving → in progress → completed), the <strong>fare</strong> is calculated, and the rider <strong>pays</strong>. Both sides can rate each other.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Functional:</strong> rider requests ride, fare estimate, match driver, driver accepts/rejects, live trip states, fare calculation, payment, ratings, cancellation.</li>
+<li><strong>Core entities:</strong> <code>Rider</code>, <code>Driver</code> (location, status AVAILABLE / ON_TRIP / OFFLINE), <code>Vehicle</code> (type: bike, auto, sedan, SUV), <code>Location</code>, <code>Ride</code> (status, fare), <code>Payment</code>.</li>
+<li><strong>Ride state machine:</strong> REQUESTED → ACCEPTED → DRIVER_ARRIVED → IN_PROGRESS → COMPLETED, with CANCELLED from the early states; use the <a href="../lld/lld-028-state-pattern.html">State</a> pattern or an enum with guarded transitions.</li>
+<li><strong>Matching</strong> is a <a href="../lld/lld-025-strategy-pattern.html">Strategy</a>: nearest driver, highest rated, or least idle time, swappable without touching <code>RideService</code>.</li>
+<li><strong>Fare</strong> is also a Strategy: base + per-km + per-minute, times a surge multiplier, depending on vehicle type.</li>
+<li><strong>Concurrency:</strong> a driver must not be assigned to two rides; claim the driver atomically (lock or compare-and-set on status).</li>
+<li><strong>Notifications</strong> via <a href="../lld/lld-024-observer-pattern.html">Observer</a>; vehicle creation via <a href="../lld/lld-012-factory-method.html">Factory</a>.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">classDiagram
+    class Rider {
+        +string id
+        +string name
+        +double rating
+    }
+    class Driver {
+        +string id
+        +Location location
+        +DriverStatus status
+        +Vehicle vehicle
+    }
+    class Vehicle {
+        +string plate
+        +VehicleType type
+    }
+    class Location {
+        +double lat
+        +double lng
+        +distanceTo(other) double
+    }
+    class Ride {
+        +string id
+        +Rider rider
+        +Driver driver
+        +Location pickup
+        +Location drop
+        +RideStatus status
+        +long fare
+    }
+    class MatchingStrategy {
+        &lt;&lt;interface&gt;&gt;
+        +match(ride, drivers) Driver
+    }
+    class NearestDriverStrategy
+    class FareStrategy {
+        &lt;&lt;interface&gt;&gt;
+        +calculate(ride) long
+    }
+    class RideService {
+        +requestRide(rider, pickup, drop, type) Ride
+        +startRide(rideId)
+        +completeRide(rideId)
+    }
+    Driver --&gt; Vehicle
+    Driver --&gt; Location
+    Ride --&gt; Rider
+    Ride --&gt; Driver
+    MatchingStrategy &lt;|.. NearestDriverStrategy
+    RideService --&gt; MatchingStrategy
+    RideService --&gt; FareStrategy
+    RideService --&gt; Ride
+</pre>
+<pre class="mermaid">sequenceDiagram
+    participant R as Rider
+    participant S as RideService
+    participant M as MatchingStrategy
+    participant D as Driver
+    participant P as PaymentService
+    R-&gt;&gt;S: requestRide(pickup, drop, SEDAN)
+    S-&gt;&gt;M: match(ride, available drivers)
+    M--&gt;&gt;S: nearest driver
+    S-&gt;&gt;D: offer ride
+    D--&gt;&gt;S: accept
+    S--&gt;&gt;R: driver assigned, status ACCEPTED
+    D-&gt;&gt;S: arrived, start trip
+    S--&gt;&gt;R: status IN_PROGRESS
+    D-&gt;&gt;S: end trip
+    S-&gt;&gt;S: fare = FareStrategy.calculate(ride)
+    S-&gt;&gt;P: charge rider
+    P--&gt;&gt;S: paid
+    S--&gt;&gt;R: status COMPLETED, receipt
+</pre>
+<p>Full implementation: <a href="../lld/lld-068-ride-booking-app-code.html">Ride Booking App Code</a>.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How do you stop two riders from being matched to the same driver?</summary><div class="callout-body"><p>Claim the driver atomically: under a lock (or with a compare-and-set on the driver's status from AVAILABLE to ON_TRIP) check the driver is still available before assigning. If the claim fails, try the next candidate. In a database this is a conditional update <code>WHERE status = 'AVAILABLE'</code>.</p></div></details>
+<details class="callout question"><summary>How would you find nearby drivers efficiently at scale?</summary><div class="callout-body"><p>Index driver locations spatially, e.g. geohash or a quadtree / S2 cells (or Redis GEO). Look up the rider's cell and its neighbours, then rank only those drivers by distance instead of scanning all drivers.</p></div></details>
+<details class="callout question"><summary>Which design patterns fit a ride booking system?</summary><div class="callout-body"><p>Strategy for matching and fare calculation, State for the ride lifecycle, Observer for notifying riders and drivers, Factory for creating vehicles or rides by type, and Singleton or dependency injection for the services.</p></div></details>
+<hr />
+<p><a href="../lld/lld-066-digital-wallet-code.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-068-ride-booking-app-code.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

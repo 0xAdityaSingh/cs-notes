@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LIKE and NOT LIKE · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-046-like-and-not-like.html" data-default="0"> Mark as done</label><h1>LIKE and NOT LIKE</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 6: Querying Essentials</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><code>LIKE</code> matches text against a <strong>pattern</strong> with two wildcards: <code>%</code> (any sequence of characters, including none) and <code>_</code> (exactly one character). <code>NOT LIKE</code> keeps non-matching rows. In MySQL, <code>LIKE</code> is <strong>case-insensitive</strong> under the default collations.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><code>'A%'</code> starts with A, <code>'%son'</code> ends with son, <code>'%an%'</code> contains an, <code>'_a%'</code> has a as the 2nd character.</li>
+<li>Escape a literal <code>%</code> or <code>_</code> with backslash (<code>'50\\%'</code>) or a custom <code>ESCAPE</code> character.</li>
+<li>A <strong>leading</strong> wildcard (<code>'%x'</code>) prevents index range scans; <code>'x%'</code> can use an index.</li>
+<li><code>NOT LIKE</code> and <code>LIKE</code> both skip NULL values.</li>
+<li>For complex patterns MySQL has <code>REGEXP</code> / <code>REGEXP_LIKE()</code>; for word search, full-text indexes.</li>
+</ul>
+<h2>Example</h2>
+<p>Examples on this page use this <code>employees</code> table:</p>
+<table>
+<thead>
+<tr>
+<th>id</th>
+<th>name</th>
+<th>dept</th>
+<th>salary</th>
+<th>manager_id</th>
+<th>email</th>
+<th>hired</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Asha</td>
+<td>Eng</td>
+<td>90000</td>
+<td>NULL</td>
+<td>asha@corp.com</td>
+<td>2019-03-01</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Ben</td>
+<td>Eng</td>
+<td>75000</td>
+<td>1</td>
+<td>ben@corp.com</td>
+<td>2020-07-15</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Chen</td>
+<td>Sales</td>
+<td>60000</td>
+<td>NULL</td>
+<td>chen@corp.com</td>
+<td>2018-01-10</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Dia</td>
+<td>Sales</td>
+<td>52000</td>
+<td>3</td>
+<td>NULL</td>
+<td>2021-05-20</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Eli</td>
+<td>HR</td>
+<td>48000</td>
+<td>NULL</td>
+<td>eli@mail.org</td>
+<td>2022-09-01</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Fay</td>
+<td>Eng</td>
+<td>NULL</td>
+<td>1</td>
+<td>fay@corp.com</td>
+<td>2023-02-11</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sql">SELECT name, email
+FROM employees
+WHERE email LIKE '%@corp.com';
+</code></pre>
+<p>Result:</p>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>email</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Asha</td>
+<td>asha@corp.com</td>
+</tr>
+<tr>
+<td>Ben</td>
+<td>ben@corp.com</td>
+</tr>
+<tr>
+<td>Chen</td>
+<td>chen@corp.com</td>
+</tr>
+<tr>
+<td>Fay</td>
+<td>fay@corp.com</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sql">SELECT name
+FROM employees
+WHERE name LIKE '_e%';
+</code></pre>
+<p>Result:</p>
+<table>
+<thead>
+<tr>
+<th>name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ben</td>
+</tr>
+</tbody>
+</table>
+<p>The second pattern means "second letter is e". Dia's NULL email is excluded from the first query.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What do % and _ mean in LIKE?</summary><div class="callout-body"><p>% matches any sequence of zero or more characters; _ matches exactly one character.</p></div></details>
+<details class="callout question"><summary>Why is <code>LIKE '%term'</code> slow on large tables?</summary><div class="callout-body"><p>A leading wildcard means the index on the column can't be used to narrow the search, so every row must be checked. Patterns with a fixed prefix (<code>'term%'</code>) can use an index.</p></div></details>
+<details class="callout question"><summary>How do you search for a literal underscore?</summary><div class="callout-body"><p>Escape it: <code>LIKE '%\\_%'</code>, or <code>LIKE '%!_%' ESCAPE '!'</code>.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-045-between-and-not-between.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-047-filter-records-excluding-a-specific-pattern.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

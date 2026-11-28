@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elevator System Design · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-062-elevator-system-design.html" data-default="0"> Mark as done</label><h1>Elevator System Design</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 13: Interview Problems (Part-3)</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Design an <strong>elevator system</strong> for a building with several floors and several elevator cars. People press <strong>hall buttons</strong> (up/down) on a floor and <strong>car buttons</strong> (destination floor) inside a car. The system must decide <strong>which car serves each hall call</strong> and <strong>in what order each car visits floors</strong>, moving efficiently and never skipping a requested stop.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Functional:</strong> handle hall calls (floor + direction) and car calls (destination), move cars floor by floor, open/close doors at stops, show each car's floor and direction, emergency stop and maintenance mode.</li>
+<li><strong>Non-functional:</strong> low average wait and travel time, no starvation of any floor, safety (doors never open while moving, capacity limit), fault tolerance (a broken car is excluded from dispatch).</li>
+<li><strong>Core entities:</strong> <code>ElevatorSystem</code> (controller), <code>ElevatorCar</code> (current floor, direction, state, stop list), <code>Request</code> (floor, direction or destination), <code>Dispatcher</code> (picks a car), <code>SchedulingStrategy</code>, <code>Door</code>, <code>Display</code>.</li>
+<li><strong>Car scheduling:</strong> LOOK (elevator algorithm): keep moving in the current direction while there are stops ahead, then reverse.</li>
+<li><strong>Dispatching:</strong> pick the car that can reach the call soonest, preferring cars already moving toward the floor in the same direction.</li>
+<li><strong>State:</strong> each car is <code>IDLE</code>, <code>MOVING_UP</code>, <code>MOVING_DOWN</code>, <code>DOORS_OPEN</code> or <code>MAINTENANCE</code>.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">classDiagram
+    class ElevatorSystem {
+        -List~ElevatorCar~ cars
+        -DispatchStrategy* dispatcher
+        +hallCall(floor, direction)
+        +carCall(carId, floor)
+        +step()
+    }
+    class ElevatorCar {
+        -int id
+        -int floor
+        -Direction direction
+        -CarState state
+        -Set~int~ stops
+        +addStop(floor)
+        +step()
+    }
+    class Direction {
+        &lt;&lt;enumeration&gt;&gt;
+        UP
+        DOWN
+        IDLE
+    }
+    class CarState {
+        &lt;&lt;enumeration&gt;&gt;
+        IDLE
+        MOVING
+        DOORS_OPEN
+        MAINTENANCE
+    }
+    class DispatchStrategy {
+        &lt;&lt;interface&gt;&gt;
+        +choose(cars, floor, direction) ElevatorCar
+    }
+    class NearestCarStrategy
+    class RoundRobinStrategy
+    DispatchStrategy &lt;|.. NearestCarStrategy
+    DispatchStrategy &lt;|.. RoundRobinStrategy
+    class Display {
+        +update(car)
+    }
+    ElevatorSystem &quot;1&quot; *-- &quot;many&quot; ElevatorCar
+    ElevatorSystem --&gt; DispatchStrategy
+    ElevatorCar --&gt; Direction
+    ElevatorCar --&gt; CarState
+    ElevatorCar ..&gt; Display : notifies
+</pre>
+<p><strong>Car states:</strong></p>
+<pre class="mermaid">stateDiagram-v2
+    [*] --&gt; Idle
+    Idle --&gt; Moving: stop requested
+    Moving --&gt; DoorsOpen: reached a stop
+    DoorsOpen --&gt; Moving: more stops
+    DoorsOpen --&gt; Idle: no stops left
+    Idle --&gt; Maintenance: fault / maintenance
+    Moving --&gt; Maintenance: emergency stop
+    Maintenance --&gt; Idle: repaired
+</pre>
+<p><strong>Hall call flow:</strong></p>
+<pre class="mermaid">sequenceDiagram
+    participant P as Person on floor 7
+    participant S as ElevatorSystem
+    participant D as DispatchStrategy
+    participant C as Car 2
+    P-&gt;&gt;S: hallCall(7, DOWN)
+    S-&gt;&gt;D: choose(cars, 7, DOWN)
+    D--&gt;&gt;S: car 2 (closest, heading down)
+    S-&gt;&gt;C: addStop(7)
+    C-&gt;&gt;C: LOOK: keep direction, stop at 7
+    C--&gt;&gt;P: doors open at floor 7
+</pre>
+<p><strong>Patterns used:</strong> <a href="../lld/lld-025-strategy-pattern.html">Strategy</a> for dispatching and car scheduling, <a href="../lld/lld-028-state-pattern.html">State</a> for each car's mode, <a href="../lld/lld-024-observer-pattern.html">Observer</a> for floor displays, and <a href="../lld/lld-026-command-pattern.html">Command</a> if requests are queued as objects. The code is on <a href="../lld/lld-063-elevator-system-code.html">Elevator System Code</a>.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Why use the LOOK (elevator) algorithm instead of serving requests in arrival order?</summary><div class="callout-body"><p>Serving in arrival order makes the car zigzag across the building. LOOK sweeps in one direction serving every stop on the way, then reverses, which cuts travel distance and bounds how long any floor waits.</p></div></details>
+<details class="callout question"><summary>How do you choose which elevator serves a hall call?</summary><div class="callout-body"><p>Estimate each car's cost to reach the floor: distance if it's idle or already moving toward the floor in the same direction, otherwise the distance to finish its current sweep and come back. Pick the lowest cost; put the rule behind a strategy so it can change.</p></div></details>
+<details class="callout question"><summary>How would you handle peak hours (everyone going up from the lobby in the morning)?</summary><div class="callout-body"><p>Swap in a different dispatch strategy: park idle cars at the lobby, group passengers by destination floor (destination dispatch), or reserve some cars as express to upper floors.</p></div></details>
+<hr />
+<p><a href="../lld/lld-061-hotel-management-system-code.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-063-elevator-system-code.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

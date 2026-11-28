@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rest API&#x27;s · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-068-rest-apis.html" data-default="0"> Mark as done</label><h1>Rest API's</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 8: Application Layer</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>REST (Representational State Transfer)</strong> is an architectural style for web APIs. Everything is a <strong>resource</strong> identified by a <strong>URL</strong>, clients manipulate resources with <strong>standard HTTP methods</strong>, and each request is <strong>stateless</strong>. Responses are usually <strong>JSON</strong> representations of resources.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Use nouns for resources and HTTP methods for actions: <code>GET /users/42</code>, not <code>GET /getUser?id=42</code>.</li>
+<li>Constraints: client-server, <strong>stateless</strong>, <strong>cacheable</strong>, <strong>uniform interface</strong>, layered system (code-on-demand optional).</li>
+<li>Use status codes properly: 201 for creation, 404 for missing, 409 for conflicts.</li>
+<li>Support <strong>filtering, sorting and pagination</strong> via query strings: <code>GET /orders?status=paid&amp;page=2&amp;limit=20</code>.</li>
+<li>Version the API (<code>/v1/...</code> or a header) so changes don't break clients.</li>
+<li>Make writes safe to retry: PUT and DELETE are idempotent; use <strong>idempotency keys</strong> for POST.</li>
+<li>Alternatives: <strong>GraphQL</strong> (client picks fields) and <strong>gRPC</strong> (binary, HTTP/2, schema-first).</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Method + URL</th>
+<th>Success status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>List users</td>
+<td><code>GET /v1/users?page=1</code></td>
+<td>200</td>
+</tr>
+<tr>
+<td>Get one user</td>
+<td><code>GET /v1/users/42</code></td>
+<td>200</td>
+</tr>
+<tr>
+<td>Create user</td>
+<td><code>POST /v1/users</code></td>
+<td>201 + <code>Location</code> header</td>
+</tr>
+<tr>
+<td>Replace user</td>
+<td><code>PUT /v1/users/42</code></td>
+<td>200 / 204</td>
+</tr>
+<tr>
+<td>Update a field</td>
+<td><code>PATCH /v1/users/42</code></td>
+<td>200</td>
+</tr>
+<tr>
+<td>Delete user</td>
+<td><code>DELETE /v1/users/42</code></td>
+<td>204</td>
+</tr>
+<tr>
+<td>A user's orders</td>
+<td><code>GET /v1/users/42/orders</code></td>
+<td>200</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What makes an API RESTful?</summary><div class="callout-body"><p>It models data as resources with URLs, uses standard HTTP methods and status codes, keeps requests stateless, supports caching, and follows a uniform interface.</p></div></details>
+<details class="callout question"><summary>Why should REST APIs be stateless?</summary><div class="callout-body"><p>Every request contains everything needed to handle it, so any server can handle any request. That makes horizontal scaling, load balancing and failure recovery simple.</p></div></details>
+<details class="callout question"><summary>REST vs GraphQL?</summary><div class="callout-body"><p>REST exposes fixed endpoints per resource, which may over- or under-fetch data. GraphQL exposes one endpoint where clients specify exactly which fields they need, at the cost of more complex caching and server logic.</p></div></details>
+<hr />
+<p><a href="../cn/cn-067-cookies-sessions-and-tokens.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-069-websockets.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

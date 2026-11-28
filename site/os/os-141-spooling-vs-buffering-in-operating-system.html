@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spooling vs Buffering in Operating System · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-141-spooling-vs-buffering-in-operating-system.html" data-default="0"> Mark as done</label><h1>Spooling vs Buffering in Operating System</h1>
+<p><span class="badge topic">Operating Systems</span> <span class="badge topic">Module 13: Storage Management, Disk Scheduling, and I/O Systems</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A <strong>buffer</strong> is a memory area that temporarily holds data being transferred between two devices or a device and an application, smoothing out <strong>speed or size mismatches</strong>. <strong>Spooling</strong> (Simultaneous Peripheral Operations On-Line) goes further: it queues <strong>whole jobs on disk</strong> for a device that can serve only one job at a time, such as a printer, so many processes can "use" it at once.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Buffering</strong> reasons: speed mismatch (network vs disk), transfer-size mismatch, and <strong>copy semantics</strong> (the app can reuse its buffer right after <code>write()</code>).</li>
+<li><strong>Single buffering</strong>, <strong>double buffering</strong> (fill one while the other is processed), <strong>circular buffering</strong> (ring of buffers).</li>
+<li><strong>Spooling</strong> uses disk as a large buffer queue; a <strong>spooler daemon</strong> feeds jobs to the device one at a time.</li>
+<li>Spooling lets a <strong>non-shareable</strong> device (printer) appear shareable.</li>
+<li>Buffers live in memory and hold data for one job; a spool holds many complete jobs on disk.</li>
+<li>Examples: print queues (CUPS), mail queues, batch job queues.</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Buffering</th>
+<th>Spooling</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Storage</td>
+<td>Main memory</td>
+<td>Disk</td>
+</tr>
+<tr>
+<td>Holds</td>
+<td>Part of one job's data</td>
+<td>Many complete jobs</td>
+</tr>
+<tr>
+<td>Purpose</td>
+<td>Smooth speed / size mismatch</td>
+<td>Share a dedicated device among many jobs</td>
+</tr>
+<tr>
+<td>Overlap</td>
+<td>I/O of one job with its own processing</td>
+<td>I/O of one job with computation of others</td>
+</tr>
+<tr>
+<td>Example</td>
+<td>Keyboard buffer, double-buffered video</td>
+<td>Printer queue</td>
+</tr>
+</tbody>
+</table>
+<pre class="mermaid">flowchart LR
+    P1[Process 1] --&gt; Q[(Spool directory on disk)]
+    P2[Process 2] --&gt; Q
+    P3[Process 3] --&gt; Q
+    Q --&gt; SD[Spooler daemon] --&gt; PR[Printer: one job at a time]
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Difference between spooling and buffering?</summary><div class="callout-body"><p>Buffering holds data temporarily in memory to bridge speed or size differences within a single transfer. Spooling queues entire jobs on disk so a dedicated device like a printer can be shared by many processes, served one job at a time.</p></div></details>
+<details class="callout question"><summary>What is double buffering?</summary><div class="callout-body"><p>Using two buffers so that while one is being filled by the producer (e.g. a device), the other is being consumed, allowing continuous transfer without waiting.</p></div></details>
+<details class="callout question"><summary>Why is spooling used for printers?</summary><div class="callout-body"><p>A printer can only print one job at a time. Spooling lets every process write its output to disk immediately and continue, while a spooler daemon sends the queued jobs to the printer in order.</p></div></details>
+<hr />
+<p><a href="../os/os-140-polling-vs-interrupts-and-blocking-vs-non-blocking-i-o.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-142-event-based-i-o-and-network-i-o-path.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 260" width="560" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<line x1="50" y1="220.0" x2="540" y2="220.0" stroke="#94a3b8"/>
+<line x1="50" y1="20" x2="50" y2="220.0" stroke="#94a3b8"/>
+<rect x="330.0" y="20" width="210.0" height="200.0" fill="#ef4444" fill-opacity="0.12"/>
+<text x="470.0" y="36" font-size="13" fill="#ef4444" text-anchor="middle">thrashing</text>
+<polyline points="50,160 120,110 190,76 260,52 330,40 400,80 470,150 540,190" fill="none" stroke="#8b5cf6" stroke-width="3"/>
+<circle cx="50" cy="160" r="4" fill="#8b5cf6"/>
+<circle cx="120" cy="110" r="4" fill="#8b5cf6"/>
+<circle cx="190" cy="76" r="4" fill="#8b5cf6"/>
+<circle cx="260" cy="52" r="4" fill="#8b5cf6"/>
+<circle cx="330" cy="40" r="4" fill="#8b5cf6"/>
+<circle cx="400" cy="80" r="4" fill="#8b5cf6"/>
+<circle cx="470" cy="150" r="4" fill="#8b5cf6"/>
+<circle cx="540" cy="190" r="4" fill="#8b5cf6"/>
+<text x="295.0" y="252" font-size="12" fill="#94a3b8" text-anchor="middle">degree of multiprogramming</text>
+<text x="14" y="120.0" font-size="12" fill="#94a3b8" text-anchor="middle" transform="rotate(-90 14 120.0)">CPU utilisation</text>
+</svg>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Locks and Synchronization Mechanism · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-037-locks-and-synchronization-mechanism.html" data-default="0"> Mark as done</label><h1>Locks and Synchronization Mechanism</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 7: Multithreading and Concurrency</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>C++ offers a toolbox of synchronisation primitives. <strong>Mutexes</strong> give exclusive access, <strong>RAII lock guards</strong> make sure they're released, <strong>shared mutexes</strong> allow many readers or one writer, <strong>condition variables</strong> let threads wait for a state change, and <strong>atomics</strong> handle simple values without locks. Picking the lightest tool that preserves your invariants is the skill. OS-level details: <a href="../os/os-046-locks-mutexes-and-types-of-locks.html">Locks and Mutexes</a>, <a href="../os/os-047-semaphores.html">Semaphores</a>, <a href="../os/os-050-condition-variables-in-os.html">Condition Variables</a>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><code>std::mutex</code> + <code>std::lock_guard</code> (simple scope lock) or <code>std::unique_lock</code> (can unlock early, needed by condition variables).</li>
+<li><code>std::scoped_lock(m1, m2)</code> locks several mutexes at once with deadlock avoidance (C++17).</li>
+<li><code>std::shared_mutex</code> + <code>std::shared_lock</code> for readers, <code>std::unique_lock</code> for writers: good for read-heavy caches.</li>
+<li><code>std::recursive_mutex</code> lets the same thread lock twice; usually a design smell.</li>
+<li><code>std::condition_variable</code>: always <code>wait</code> with a <strong>predicate</strong> to handle spurious wakeups.</li>
+<li><code>std::atomic</code> and <code>compare_exchange_*</code> for lock-free counters and flags; C++20 adds <code>std::counting_semaphore</code> and <code>std::latch</code>.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;shared_mutex&gt;
+#include &lt;string&gt;
+#include &lt;thread&gt;
+#include &lt;unordered_map&gt;
+#include &lt;vector&gt;
+
+// Read-heavy config cache: many readers in parallel, one writer at a time.
+class ConfigCache {
+public:
+    std::string get(const std::string&amp; key) const {
+        std::shared_lock&lt;std::shared_mutex&gt; lock(m);   // shared (read) lock
+        auto it = data.find(key);
+        return it == data.end() ? &quot;&quot; : it-&gt;second;
+    }
+    void set(const std::string&amp; key, std::string value) {
+        std::unique_lock&lt;std::shared_mutex&gt; lock(m);   // exclusive (write) lock
+        data[key] = std::move(value);
+    }
+private:
+    mutable std::shared_mutex m;
+    std::unordered_map&lt;std::string, std::string&gt; data;
+};
+
+int main() {
+    ConfigCache cache;
+    cache.set(&quot;mode&quot;, &quot;fast&quot;);
+    std::vector&lt;std::thread&gt; readers;
+    int hits[4] = {0, 0, 0, 0};
+    for (int t = 0; t &lt; 4; ++t)
+        readers.emplace_back([&amp;, t] {
+            for (int i = 0; i &lt; 1000; ++i)
+                if (!cache.get(&quot;mode&quot;).empty()) hits[t]++;
+        });
+    std::thread writer([&amp;] { for (int i = 0; i &lt; 100; ++i) cache.set(&quot;mode&quot;, i % 2 ? &quot;fast&quot; : &quot;safe&quot;); });
+    for (auto&amp; r : readers) r.join();
+    writer.join();
+    std::cout &lt;&lt; &quot;reads: &quot; &lt;&lt; hits[0] + hits[1] + hits[2] + hits[3] &lt;&lt; &quot;\n&quot;;   // 4000
+    return hits[0] + hits[1] + hits[2] + hits[3] == 4000 ? 0 : 1;
+}
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>lock_guard vs unique_lock?</summary><div class="callout-body"><p>lock_guard locks in its constructor and unlocks in its destructor, nothing else. unique_lock can be unlocked and relocked, deferred, moved, and is required by condition_variable::wait.</p></div></details>
+<details class="callout question"><summary>When would you use a shared_mutex?</summary><div class="callout-body"><p>When reads vastly outnumber writes, e.g. a configuration cache or routing table. Many readers can hold the shared lock at once, while writers take an exclusive lock.</p></div></details>
+<details class="callout question"><summary>Why must condition_variable::wait use a predicate?</summary><div class="callout-body"><p>Wakeups can be spurious, and another thread may consume the condition before this one reacquires the lock. Re-checking a predicate in a loop (or using the predicate overload) guarantees the condition actually holds.</p></div></details>
+<hr />
+<p><a href="../lld/lld-036-thread-safety-and-synchronization.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-038-deadlock-and-prevention-techniques.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

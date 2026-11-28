@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inner classes · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="oops/oops-023-inner-classes.html" data-default="0"> Mark as done</label><h1>Inner classes</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">OOPs</span> <span class="badge topic">Module 3: Advance OOPS features</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Java lets you define a class <strong>inside</strong> another class. There are four kinds:</p>
+<ul>
+<li><strong>Inner (non-static member) class:</strong> every instance is tied to an instance of the outer class and can read its fields, even private ones. Created with <code>outer.new Inner()</code>.</li>
+<li><strong>Static nested class:</strong> no link to an outer instance; it's just a class namespaced inside another (<code>Outer.Nested</code>). Created with <code>new Outer.Nested()</code>.</li>
+<li><strong>Local class:</strong> declared inside a method; can use the method's <strong>effectively final</strong> local variables.</li>
+<li><strong>Anonymous class:</strong> a one-off unnamed subclass or interface implementation, written inline. Since Java 8, a <strong>lambda</strong> replaces most anonymous classes for functional interfaces.</li>
+</ul>
+<p>C++ nested classes behave like Java's <strong>static nested</strong> classes: they have access to the outer class's private members but <strong>no implicit outer object</strong>, so you pass one in explicitly. C++ lambdas cover local and anonymous classes, capturing variables by value or reference.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Inner class instances hold a hidden reference <code>Outer.this</code>; that can keep the outer object alive (a memory-leak risk, e.g. in listeners).</li>
+<li>Prefer <strong>static nested</strong> classes unless you really need the outer instance (Effective Java item 24).</li>
+<li>Builders are usually static nested classes: <code>new Pizza.Builder().size(12).build()</code>.</li>
+<li>Local and anonymous classes and lambdas can only capture <strong>effectively final</strong> locals in Java.</li>
+<li>Inside an inner class, <code>this</code> is the inner object and <code>Outer.this</code> is the enclosing one.</li>
+<li>C++: a nested class is a member, so it can access the enclosing class's private members, but it needs an explicit pointer or reference to an outer object.</li>
+<li>C++ lambdas capture explicitly: <code>[x]</code> by value, <code>[&amp;x]</code> by reference, <code>[this]</code> for members.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">classDiagram
+    class Playlist {
+        -List~String~ songs
+        +add(String)
+        +iterator() Cursor
+    }
+    class Cursor {
+        &lt;&lt;inner&gt;&gt;
+        -int pos
+        +hasNext() bool
+        +next() String
+    }
+    class Stats {
+        &lt;&lt;static nested&gt;&gt;
+        +longest(List~String~) String
+    }
+    Playlist *-- Cursor
+    Playlist .. Stats
+</pre>
+<p><strong>Java</strong></p>
+<pre><code class="language-java">import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+class Playlist {
+    private final List&lt;String&gt; songs = new ArrayList&lt;&gt;();
+
+    void add(String s) { songs.add(s); }
+
+    class Cursor {                                    // inner: sees Playlist.this.songs
+        private int pos = 0;
+        boolean hasNext() { return pos &lt; songs.size(); }
+        String next() { return songs.get(pos++); }
+    }
+
+    static class Stats {                              // static nested: no outer instance
+        static String longest(List&lt;String&gt; list) {
+            return list.stream().max(Comparator.comparingInt(String::length)).orElse(&quot;&quot;);
+        }
+    }
+
+    Cursor cursor() { return new Cursor(); }
+    List&lt;String&gt; songs() { return songs; }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Playlist p = new Playlist();
+        p.add(&quot;Yellow&quot;);
+        p.add(&quot;Clocks&quot;);
+        p.add(&quot;Fix You&quot;);
+
+        Playlist.Cursor c = p.cursor();               // or: p.new Cursor()
+        while (c.hasNext()) System.out.println(&quot;Playing &quot; + c.next());
+
+        System.out.println(&quot;Longest: &quot; + Playlist.Stats.longest(p.songs()));
+
+        int limit = 6;                                // effectively final
+        Runnable report = () -&gt; System.out.println(&quot;Titles over &quot; + limit + &quot; chars: &quot;
+                + p.songs().stream().filter(s -&gt; s.length() &gt; limit).count());
+        report.run();
+    }
+}
+</code></pre>
+<p><strong>C++</strong></p>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;functional&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+class Playlist {
+    std::vector&lt;std::string&gt; songs;
+public:
+    void add(const std::string&amp; s) { songs.push_back(s); }
+
+    class Cursor {                                    // nested: no implicit outer object
+        const Playlist&amp; owner;                        // so it is passed in explicitly
+        size_t pos = 0;
+    public:
+        explicit Cursor(const Playlist&amp; p) : owner(p) {}
+        bool hasNext() const { return pos &lt; owner.songs.size(); }   // may read private songs
+        std::string next() { return owner.songs[pos++]; }
+    };
+
+    struct Stats {
+        static std::string longest(const std::vector&lt;std::string&gt;&amp; list) {
+            auto it = std::max_element(list.begin(), list.end(),
+                [](const std::string&amp; a, const std::string&amp; b) { return a.size() &lt; b.size(); });
+            return it == list.end() ? &quot;&quot; : *it;
+        }
+    };
+
+    Cursor cursor() const { return Cursor(*this); }
+    const std::vector&lt;std::string&gt;&amp; all() const { return songs; }
+};
+
+int main() {
+    Playlist p;
+    p.add(&quot;Yellow&quot;);
+    p.add(&quot;Clocks&quot;);
+    p.add(&quot;Fix You&quot;);
+
+    Playlist::Cursor c = p.cursor();
+    while (c.hasNext()) std::cout &lt;&lt; &quot;Playing &quot; &lt;&lt; c.next() &lt;&lt; '\n';
+
+    std::cout &lt;&lt; &quot;Longest: &quot; &lt;&lt; Playlist::Stats::longest(p.all()) &lt;&lt; '\n';
+
+    size_t limit = 6;
+    std::function&lt;void()&gt; report = [&amp;p, limit] {      // captures replace anonymous classes
+        auto n = std::count_if(p.all().begin(), p.all().end(),
+                               [limit](const std::string&amp; s) { return s.size() &gt; limit; });
+        std::cout &lt;&lt; &quot;Titles over &quot; &lt;&lt; limit &lt;&lt; &quot; chars: &quot; &lt;&lt; n &lt;&lt; '\n';
+    };
+    report();
+}
+</code></pre>
+<p>Both print:</p>
+<pre><code class="language-text">Playing Yellow
+Playing Clocks
+Playing Fix You
+Longest: Fix You
+Titles over 6 chars: 1
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Inner class vs static nested class in Java?</summary><div class="callout-body"><p>An inner class instance is bound to an instance of the outer class (it holds a hidden <code>Outer.this</code> reference) and can access its instance members; it's created with <code>outer.new Inner()</code>. A static nested class has no outer instance, can only access the outer class's static members directly, and is created with <code>new Outer.Nested()</code>.</p></div></details>
+<details class="callout question"><summary>Why must local variables captured by a lambda or anonymous class be effectively final?</summary><div class="callout-body"><p>The lambda gets a copy of the value, not the variable itself, and may run after the method returns. If the variable could change, the copy and the original could disagree, so Java forbids reassigning captured locals.</p></div></details>
+<details class="callout question"><summary>How is a C++ nested class different from a Java inner class?</summary><div class="callout-body"><p>A C++ nested class is like Java's static nested class: it can access the enclosing class's private members but has no implicit pointer to an enclosing object. To work with an outer instance it must be given a pointer or reference explicitly.</p></div></details>
+<hr />
+<p><a href="../oops/oops-022-practice-static-keyword.html">← Prev</a> · <a href="../oops/00-oops-index.html">OOPs</a> · <a href="../oops/oops-024-practice-inner-classes.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

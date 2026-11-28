@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CIDR - Classless Addressing · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-041-cidr-classless-addressing.html" data-default="0"> Mark as done</label><h1>CIDR - Classless Addressing</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 5: Network Layer: IP Addressing</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>CIDR (Classless Inter-Domain Routing)</strong> replaced classful addressing in 1993. Networks can have <strong>any prefix length</strong> (<code>/0</code>–<code>/32</code>), written as <code>address/prefix</code>, so allocations fit actual needs. CIDR also allows <strong>route aggregation (supernetting)</strong>: many contiguous networks advertised as <strong>one</strong> route, shrinking internet routing tables.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Notation: <code>203.0.113.0/26</code> → 26 network bits, 6 host bits (64 addresses, 62 usable).</li>
+<li>No classes: a /22 or /19 is just as valid as a /24.</li>
+<li><strong>Supernetting:</strong> combine 2ⁿ contiguous, aligned blocks into one shorter prefix.</li>
+<li><strong>Longest prefix match:</strong> routers choose the most specific route that matches the destination.</li>
+<li>Enables efficient ISP allocation and hierarchical routing.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Aggregation:</strong> 200.1.4.0/24, 200.1.5.0/24, 200.1.6.0/24, 200.1.7.0/24 share the first 22 bits → advertise <strong>200.1.4.0/22</strong> instead of four routes.</p>
+<p><strong>Longest prefix match:</strong> a router has routes <code>10.0.0.0/8 → A</code>, <code>10.1.0.0/16 → B</code> and <code>10.1.2.0/24 → C</code>. A packet for <code>10.1.2.9</code> matches all three, and goes to <strong>C</strong> (/24 is the longest match). A packet for <code>10.1.9.9</code> goes to <strong>B</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Prefix</th>
+<th>Mask</th>
+<th>Addresses</th>
+<th>Usable hosts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>/22</td>
+<td>255.255.252.0</td>
+<td>1,024</td>
+<td>1,022</td>
+</tr>
+<tr>
+<td>/24</td>
+<td>255.255.255.0</td>
+<td>256</td>
+<td>254</td>
+</tr>
+<tr>
+<td>/26</td>
+<td>255.255.255.192</td>
+<td>64</td>
+<td>62</td>
+</tr>
+<tr>
+<td>/28</td>
+<td>255.255.255.240</td>
+<td>16</td>
+<td>14</td>
+</tr>
+<tr>
+<td>/30</td>
+<td>255.255.255.252</td>
+<td>4</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is CIDR?</summary><div class="callout-body"><p>Classless Inter-Domain Routing: addressing with arbitrary prefix lengths instead of fixed classes, plus aggregation of contiguous networks into single routes.</p></div></details>
+<details class="callout question"><summary>What is longest prefix match?</summary><div class="callout-body"><p>When several routes match a destination, the router picks the one with the longest (most specific) prefix.</p></div></details>
+<details class="callout question"><summary>What is supernetting?</summary><div class="callout-body"><p>Combining several contiguous, aligned networks into one larger prefix (e.g. four /24s into a /22) so routers advertise one route instead of many.</p></div></details>
+<hr />
+<p><a href="../cn/cn-040-common-interview-questions.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-042-ipv6-introduction.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

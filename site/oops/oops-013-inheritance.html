@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inheritance · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="oops/oops-013-inheritance.html" data-default="0"> Mark as done</label><h1>Inheritance</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">OOPs</span> <span class="badge topic">Module 2: Core Principles of OOPS</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Inheritance</strong> lets a class (<strong>subclass / derived class</strong>) acquire the fields and methods of another (<strong>superclass / base class</strong>) and extend or specialise them. It models an <strong>"is-a"</strong> relationship and enables code reuse and polymorphism. Java allows <strong>single class inheritance</strong> (plus many interfaces); C++ allows <strong>multiple inheritance</strong>, which brings the <strong>diamond problem</strong>, solved with <code>virtual</code> inheritance.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Java: <code>class Dog extends Animal</code>; call the parent with <code>super(...)</code> / <code>super.method()</code>.</li>
+<li>C++: <code>class Dog : public Animal</code>; call the parent with <code>Animal(...)</code> in the initialiser list or <code>Animal::method()</code>.</li>
+<li>Types: single, multilevel, hierarchical; <strong>multiple</strong> only via interfaces in Java, directly in C++.</li>
+<li><strong>Diamond problem:</strong> <code>D</code> inherits <code>B</code> and <code>C</code>, both inheriting <code>A</code> → two copies of <code>A</code>. C++ fixes it with <code>virtual</code> base classes; Java avoids it (interfaces with default methods must resolve conflicts explicitly).</li>
+<li>Constructors run <strong>base first</strong>, then derived; destructors (C++) run in reverse.</li>
+<li>Prefer <strong>composition</strong> when the relationship is really "has-a"; deep inheritance trees are brittle.</li>
+<li>Java <code>final class</code> and C++ <code>final</code> prevent further inheritance.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">classDiagram
+    Animal &lt;|-- Dog
+    Animal &lt;|-- Cat
+    class Animal {
+        #String name
+        +Animal(String name)
+        +describe() String
+    }
+    class Dog {
+        +fetch() String
+    }
+    class Cat {
+        +describe() String
+    }
+</pre>
+<p><strong>Java</strong></p>
+<pre><code class="language-java">public class Main {
+    static class Animal {
+        protected String name;
+        Animal(String name) { this.name = name; System.out.println(&quot;Animal ctor: &quot; + name); }
+        String describe() { return name + &quot; is an animal&quot;; }
+    }
+
+    static class Dog extends Animal {
+        Dog(String name) { super(name); System.out.println(&quot;Dog ctor&quot;); }   // base runs first
+        String fetch() { return name + &quot; fetches the ball&quot;; }
+    }
+
+    static class Cat extends Animal {
+        Cat(String name) { super(name); }
+        @Override String describe() { return super.describe() + &quot; and ignores you&quot;; }
+    }
+
+    public static void main(String[] args) {
+        Dog d = new Dog(&quot;Rex&quot;);
+        System.out.println(d.describe());
+        System.out.println(d.fetch());
+        System.out.println(new Cat(&quot;Tom&quot;).describe());
+    }
+}
+</code></pre>
+<p><strong>C++</strong> (including the diamond problem and <code>virtual</code> inheritance)</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+class Animal {
+protected:
+    std::string name;
+public:
+    explicit Animal(std::string n) : name(std::move(n)) { std::cout &lt;&lt; &quot;Animal ctor: &quot; &lt;&lt; name &lt;&lt; &quot;\n&quot;; }
+    virtual ~Animal() = default;
+    virtual std::string describe() const { return name + &quot; is an animal&quot;; }
+};
+
+class Dog : public Animal {
+public:
+    explicit Dog(std::string n) : Animal(std::move(n)) { std::cout &lt;&lt; &quot;Dog ctor\n&quot;; }  // base runs first
+    std::string fetch() const { return name + &quot; fetches the ball&quot;; }
+};
+
+class Cat : public Animal {
+public:
+    explicit Cat(std::string n) : Animal(std::move(n)) {}
+    std::string describe() const override { return Animal::describe() + &quot; and ignores you&quot;; }
+};
+
+// Diamond: without `virtual`, Amphibian would contain two Vehicle sub-objects.
+struct Vehicle { int wheels = 0; };
+struct Car : virtual Vehicle {};
+struct Boat : virtual Vehicle {};
+struct Amphibian : Car, Boat {};
+
+int main() {
+    Dog d(&quot;Rex&quot;);
+    std::cout &lt;&lt; d.describe() &lt;&lt; &quot;\n&quot; &lt;&lt; d.fetch() &lt;&lt; &quot;\n&quot; &lt;&lt; Cat(&quot;Tom&quot;).describe() &lt;&lt; &quot;\n&quot;;
+    Amphibian a;
+    a.wheels = 4;                         // unambiguous: one shared Vehicle
+    std::cout &lt;&lt; &quot;wheels = &quot; &lt;&lt; a.wheels &lt;&lt; &quot;\n&quot;;
+}
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Why doesn't Java support multiple class inheritance?</summary><div class="callout-body"><p>To avoid the diamond problem and its ambiguity about which inherited implementation and state to use. Java allows multiple inheritance of type through interfaces instead; if two default methods clash, the class must override and choose explicitly.</p></div></details>
+<details class="callout question"><summary>What is the diamond problem and how does C++ solve it?</summary><div class="callout-body"><p>When a class inherits from two classes that share a common base, it gets two copies of that base, making member access ambiguous. C++ solves it with virtual inheritance, so the derived classes share a single base sub-object.</p></div></details>
+<details class="callout question"><summary>In what order do constructors run in inheritance?</summary><div class="callout-body"><p>Base-class constructors run first, then derived-class constructors (top of the hierarchy down). In C++, destructors run in the reverse order.</p></div></details>
+<hr />
+<p><a href="../oops/oops-012-practice-access-modifiers.html">← Prev</a> · <a href="../oops/00-oops-index.html">OOPs</a> · <a href="../oops/oops-014-practice-inheritance.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

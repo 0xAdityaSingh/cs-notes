@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distribution Helpers · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-182-distribution-helpers.html" data-default="0"> Mark as done</label><h1>Distribution Helpers</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 14: Window Functions</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Distribution functions</strong> tell you where a row sits relative to the rest of its partition: <code>PERCENT_RANK()</code> = (rank − 1) / (rows − 1), from 0 to 1; <code>CUME_DIST()</code> = fraction of rows with a value ≤ the current row's, from 1/n to 1. With <code>NTILE</code>, they answer percentile-style questions.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><code>PERCENT_RANK</code> = (RANK − 1) / (N − 1); first row is always 0, ties share a value.</li>
+<li><code>CUME_DIST</code> = (rows with value ≤ current, peers included) / N; last value is always 1.</li>
+<li>"Top 10%": <code>PERCENT_RANK() OVER (ORDER BY score DESC) &lt;= 0.1</code>, or <code>NTILE(10) … = 1</code>.</li>
+<li>A single-row partition gives <code>PERCENT_RANK</code> = 0 and <code>CUME_DIST</code> = 1.</li>
+<li>MySQL returns these as DOUBLE.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-sql">SELECT name, salary,
+       RANK()         OVER (ORDER BY salary) AS rnk,
+       PERCENT_RANK() OVER (ORDER BY salary) AS pct_rank,
+       CUME_DIST()    OVER (ORDER BY salary) AS cume_dist
+FROM emp
+ORDER BY salary, name
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>salary</th>
+<th>rnk</th>
+<th>pct_rank</th>
+<th>cume_dist</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gita</td>
+<td>70</td>
+<td>1</td>
+<td>0.00</td>
+<td>0.14</td>
+</tr>
+<tr>
+<td>Esha</td>
+<td>80</td>
+<td>2</td>
+<td>0.17</td>
+<td>0.43</td>
+</tr>
+<tr>
+<td>Farid</td>
+<td>80</td>
+<td>2</td>
+<td>0.17</td>
+<td>0.43</td>
+</tr>
+<tr>
+<td>Dev</td>
+<td>90</td>
+<td>4</td>
+<td>0.50</td>
+<td>0.57</td>
+</tr>
+<tr>
+<td>Ben</td>
+<td>100</td>
+<td>5</td>
+<td>0.67</td>
+<td>0.86</td>
+</tr>
+<tr>
+<td>Cara</td>
+<td>100</td>
+<td>5</td>
+<td>0.67</td>
+<td>0.86</td>
+</tr>
+<tr>
+<td>Asha</td>
+<td>120</td>
+<td>7</td>
+<td>1.00</td>
+<td>1.00</td>
+</tr>
+</tbody>
+</table>
+<p>Seven rows: Esha and Farid tie at 80 with rank 2 → <code>PERCENT_RANK</code> = (2 − 1) / 6 = 0.17; 3 of 7 salaries are ≤ 80 → <code>CUME_DIST</code> = 0.43.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>PERCENT_RANK vs CUME_DIST?</summary><div class="callout-body"><p>PERCENT_RANK is (rank − 1)/(n − 1): the relative rank, starting at 0. CUME_DIST is the fraction of rows with a value less than or equal to the current one, ending at 1.</p></div></details>
+<details class="callout question"><summary>How do you select the top 25% of rows by score?</summary><div class="callout-body"><p>Use NTILE(4) OVER (ORDER BY score DESC) = 1, or PERCENT_RANK() OVER (ORDER BY score DESC) &lt; 0.25, inside a CTE.</p></div></details>
+<details class="callout question"><summary>What does PERCENT_RANK return for a partition with one row?</summary><div class="callout-body"><p>0, since the formula defines (n − 1) = 0 as giving 0.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-181-value-window-functions.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-183-named-windows.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

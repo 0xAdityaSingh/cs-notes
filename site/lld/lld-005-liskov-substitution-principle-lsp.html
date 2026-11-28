@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liskov Substitution Principle (LSP) · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-005-liskov-substitution-principle-lsp.html" data-default="0"> Mark as done</label><h1>Liskov Substitution Principle (LSP)</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 2: Solid Principles</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The <strong>Liskov Substitution Principle (LSP)</strong> says objects of a subclass must be usable <strong>anywhere the base class is expected without breaking correctness</strong>. A subclass must honour the base class's <strong>contract</strong>: it can't strengthen preconditions, weaken postconditions, or throw on operations the base promises to support.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>"Is-a" in the real world doesn't guarantee is-a in code (the square/rectangle and penguin/bird problems).</li>
+<li>Violation symptoms: overridden methods that throw <code>not supported</code>, <code>instanceof</code>/<code>dynamic_cast</code> checks in callers, surprising side effects.</li>
+<li>Rules: same or weaker preconditions, same or stronger postconditions, preserve invariants.</li>
+<li>Fix: rethink the hierarchy, split interfaces (ISP), or use composition.</li>
+<li>LSP is what makes polymorphism safe; without it, OCP breaks down.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Violates LSP:</strong> <code>Penguin</code> is a <code>Bird</code>, but it can't honour <code>fly()</code>. Code written against <code>Bird</code> breaks.</p>
+<pre><code class="language-cpp">#include &lt;stdexcept&gt;
+
+class Bird {
+public:
+    virtual ~Bird() = default;
+    virtual void fly() { /* flap wings */ }
+};
+
+class Penguin : public Bird {
+public:
+    void fly() override { throw std::logic_error(&quot;penguins can't fly&quot;); }  // breaks the contract
+};
+</code></pre>
+<p><strong>Follows LSP:</strong> only birds that can fly promise to fly.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;vector&gt;
+
+class Bird {
+public:
+    virtual ~Bird() = default;
+    virtual void eat() const { std::cout &lt;&lt; &quot;eating\n&quot;; }
+};
+
+class FlyingBird : public Bird {
+public:
+    virtual void fly() const = 0;
+};
+
+class Sparrow : public FlyingBird {
+public:
+    void fly() const override { std::cout &lt;&lt; &quot;sparrow flies\n&quot;; }
+};
+
+class Penguin : public Bird {
+public:
+    void swim() const { std::cout &lt;&lt; &quot;penguin swims\n&quot;; }
+};
+
+void migrate(const std::vector&lt;std::shared_ptr&lt;FlyingBird&gt;&gt;&amp; flock) {
+    for (const auto&amp; b : flock) b-&gt;fly();   // safe for every FlyingBird
+}
+
+int main() {
+    migrate({std::make_shared&lt;Sparrow&gt;()});
+    Penguin().swim();
+}
+</code></pre>
+<pre class="mermaid">classDiagram
+    class Bird {
+        +eat()
+    }
+    class FlyingBird {
+        &lt;&lt;abstract&gt;&gt;
+        +fly()
+    }
+    class Sparrow {
+        +fly()
+    }
+    class Penguin {
+        +swim()
+    }
+    Bird &lt;|-- FlyingBird
+    FlyingBird &lt;|-- Sparrow
+    Bird &lt;|-- Penguin
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>State the Liskov Substitution Principle.</summary><div class="callout-body"><p>If S is a subtype of T, objects of type T may be replaced with objects of type S without altering the correctness of the program.</p></div></details>
+<details class="callout question"><summary>Why does a Square inheriting from Rectangle violate LSP?</summary><div class="callout-body"><p>Rectangle lets width and height be set independently. A Square must keep them equal, so setting the width also changes the height, breaking callers who expect <code>setWidth(5); setHeight(4); area() == 20</code>.</p></div></details>
+<details class="callout question"><summary>What are signs of an LSP violation?</summary><div class="callout-body"><p>Subclasses that throw for inherited methods, empty or no-op overrides of required behaviour, and client code that type-checks (<code>dynamic_cast</code>) to handle special subclasses.</p></div></details>
+<hr />
+<p><a href="../lld/lld-004-open-closed-principle-ocp.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-006-interface-segregation-principle-isp.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

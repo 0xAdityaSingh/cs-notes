@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product Selling Price Report · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-105-product-selling-price-report.html" data-default="0"> Mark as done</label><h1>Product Selling Price Report</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">SQL Practice</span> <span class="badge topic">Module 9: SQL Joins</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Prices change over time: each <code>Prices</code> row gives a product's price for a date range. Report each product's <strong>average selling price</strong>, rounded to 2 decimals:</p>
+<p><code>average_price = total revenue / total units sold</code>, where each sale is charged the price valid on its <code>purchase_date</code>.</p>
+<ul>
+<li>Products with no sales report <code>0</code>.</li>
+</ul></div></div>
+<h2>Tables</h2>
+<p><strong>Prices</strong></p>
+<table>
+<thead>
+<tr>
+<th>column</th>
+<th>type</th>
+<th>notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>product_id</td>
+<td>INT</td>
+<td></td>
+</tr>
+<tr>
+<td>start_date</td>
+<td>DATE</td>
+<td></td>
+</tr>
+<tr>
+<td>end_date</td>
+<td>DATE</td>
+<td>ranges never overlap per product</td>
+</tr>
+<tr>
+<td>price</td>
+<td>INT</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>UnitsSold</strong></p>
+<table>
+<thead>
+<tr>
+<th>column</th>
+<th>type</th>
+<th>notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>product_id</td>
+<td>INT</td>
+<td></td>
+</tr>
+<tr>
+<td>purchase_date</td>
+<td>DATE</td>
+<td></td>
+</tr>
+<tr>
+<td>units</td>
+<td>INT</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2>Example</h2>
+<p><strong>Prices</strong></p>
+<table>
+<thead>
+<tr>
+<th>product_id</th>
+<th>start_date</th>
+<th>end_date</th>
+<th>price</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>2019-02-17</td>
+<td>2019-02-28</td>
+<td>5</td>
+</tr>
+<tr>
+<td>1</td>
+<td>2019-03-01</td>
+<td>2019-03-22</td>
+<td>20</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2019-02-01</td>
+<td>2019-02-20</td>
+<td>15</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2019-02-21</td>
+<td>2019-03-31</td>
+<td>30</td>
+</tr>
+<tr>
+<td>3</td>
+<td>2019-02-21</td>
+<td>2019-03-31</td>
+<td>30</td>
+</tr>
+</tbody>
+</table>
+<p><strong>UnitsSold</strong></p>
+<table>
+<thead>
+<tr>
+<th>product_id</th>
+<th>purchase_date</th>
+<th>units</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>2019-02-25</td>
+<td>100</td>
+</tr>
+<tr>
+<td>1</td>
+<td>2019-03-01</td>
+<td>15</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2019-02-10</td>
+<td>200</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2019-03-22</td>
+<td>30</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Output</strong></p>
+<table>
+<thead>
+<tr>
+<th>product_id</th>
+<th>average_price</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>6.96</td>
+</tr>
+<tr>
+<td>2</td>
+<td>16.96</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0.0</td>
+</tr>
+</tbody>
+</table>
+<p>Product 1: (100 × 5 + 15 × 20) / 115 = 6.96. Product 2: (200 × 15 + 30 × 30) / 230 = 16.96. Product 3 was never sold, so it shows 0 (<code>0.00</code> in MySQL).</p>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Match each sale to the price row that was valid on that day: the join condition needs both <code>product_id</code> and a <strong>date range</strong> check.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Start from <code>Prices</code> with a <code>LEFT JOIN</code> so product 3 (never sold) survives, and turn its <code>NULL</code> average into 0 with <code>IFNULL</code>.</p></div></details>
+<h2>Approach</h2>
+<details class="callout note"><summary>Approach</summary><div class="callout-body"><p><code>Prices LEFT JOIN UnitsSold ON same product AND purchase_date BETWEEN start_date AND end_date</code> attaches each sale to exactly one price period. Group by product: <code>SUM(price * units) / SUM(units)</code> is the weighted average. Wrap it in <code>IFNULL(..., 0)</code> for unsold products and <code>ROUND(..., 2)</code>.</p></div></details>
+<h2>Solution</h2>
+<details class="callout success"><summary>SQL (MySQL)</summary><div class="callout-body"><pre><code class="language-sql">SELECT p.product_id,
+       ROUND(IFNULL(SUM(p.price * u.units) / SUM(u.units), 0), 2) AS average_price
+FROM Prices p
+LEFT JOIN UnitsSold u
+  ON u.product_id = p.product_id
+ AND u.purchase_date BETWEEN p.start_date AND p.end_date
+GROUP BY p.product_id;
+</code></pre></div></details>
+<hr />
+<p><a href="../dbms/dbms-104-a-b-buyers-without-c.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-106-updated-bank-balances.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

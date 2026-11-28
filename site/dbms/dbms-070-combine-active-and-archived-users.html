@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Combine Active and Archived Users · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-070-combine-active-and-archived-users.html" data-default="0"> Mark as done</label><h1>Combine Active and Archived Users</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">SQL Practice</span> <span class="badge topic">Module 8: Set Operations</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>A company keeps current users in <code>active_users</code> and old accounts in <code>archived_users</code>. Some users were copied into the archive while still active, so they appear in both tables.</p>
+<p>Return <strong>every user exactly once</strong> with their <code>user_id</code> and <code>email</code>, ordered by <code>user_id</code>.</p></div></div>
+<h2>Tables</h2>
+<p><code>active_users</code></p>
+<table>
+<thead>
+<tr>
+<th>column</th>
+<th>type</th>
+<th>notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>user_id</td>
+<td>INT</td>
+<td>primary key</td>
+</tr>
+<tr>
+<td>email</td>
+<td>VARCHAR(100)</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><code>archived_users</code></p>
+<table>
+<thead>
+<tr>
+<th>column</th>
+<th>type</th>
+<th>notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>user_id</td>
+<td>INT</td>
+<td>primary key</td>
+</tr>
+<tr>
+<td>email</td>
+<td>VARCHAR(100)</td>
+<td>may be NULL</td>
+</tr>
+</tbody>
+</table>
+<h2>Example</h2>
+<p><code>active_users</code></p>
+<table>
+<thead>
+<tr>
+<th>user_id</th>
+<th>email</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>a@x.com</td>
+</tr>
+<tr>
+<td>2</td>
+<td>b@x.com</td>
+</tr>
+<tr>
+<td>3</td>
+<td>c@x.com</td>
+</tr>
+</tbody>
+</table>
+<p><code>archived_users</code></p>
+<table>
+<thead>
+<tr>
+<th>user_id</th>
+<th>email</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3</td>
+<td>c@x.com</td>
+</tr>
+<tr>
+<td>4</td>
+<td>d@x.com</td>
+</tr>
+<tr>
+<td>5</td>
+<td>NULL</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Output</strong></p>
+<table>
+<thead>
+<tr>
+<th>user_id</th>
+<th>email</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>a@x.com</td>
+</tr>
+<tr>
+<td>2</td>
+<td>b@x.com</td>
+</tr>
+<tr>
+<td>3</td>
+<td>c@x.com</td>
+</tr>
+<tr>
+<td>4</td>
+<td>d@x.com</td>
+</tr>
+<tr>
+<td>5</td>
+<td>NULL</td>
+</tr>
+</tbody>
+</table>
+<p>User 3 is in both tables but appears once. User 5 has no email but is still a user.</p>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>You need rows from two tables with the same shape, stacked on top of each other.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Which set operator removes the duplicate row for user 3?</p></div></details>
+<h2>Approach</h2>
+<details class="callout note"><summary>Approach</summary><div class="callout-body"><p>Both tables have the same columns, so stack them with a set operator. <code>UNION</code> removes the duplicate <code>(3, 'c@x.com')</code> row, while <code>UNION ALL</code> would keep it twice. <code>ORDER BY</code> at the end sorts the combined result.</p></div></details>
+<h2>Solution</h2>
+<details class="callout success"><summary>SQL (MySQL)</summary><div class="callout-body"><pre><code class="language-sql">SELECT user_id, email FROM active_users
+UNION
+SELECT user_id, email FROM archived_users
+ORDER BY user_id;
+</code></pre></div></details>
+<hr />
+<p><a href="../dbms/dbms-069-intersection.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-071-merge-recent-orders-from-multiple-sources.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

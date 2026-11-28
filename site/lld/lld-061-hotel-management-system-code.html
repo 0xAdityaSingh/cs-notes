@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hotel Management System Code · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-061-hotel-management-system-code.html" data-default="0"> Mark as done</label><h1>Hotel Management System Code</h1>
+<p><span class="badge pro">Pro</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 12: Interview Problems (Part-2)</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The code implements the booking service from the design: rooms live in a <code>Hotel</code>, bookings are stored per room, availability is an <strong>overlap check over half-open date ranges</strong>, and checkout computes the bill and charges it through a <strong>payment strategy</strong>. A per-service mutex guards booking so two concurrent requests can't take the same room.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Days are plain integers (day 0, day 1, …) to keep the demo deterministic; swap in real dates later.</li>
+<li><code>Booking::overlaps</code> uses <code>in &lt; otherOut &amp;&amp; otherIn &lt; out</code> so check-out day is bookable.</li>
+<li>Only <code>RESERVED</code> and <code>CHECKED_IN</code> bookings block a room; cancelled and checked-out ones don't.</li>
+<li><code>book()</code> re-checks availability under the mutex, so search results can be stale without causing double booking.</li>
+<li>Payment is a <code>PaymentStrategy</code> passed in at checkout, so new methods need no change to the service.</li>
+<li>Invalid transitions (cancelling a checked-in booking, checking out twice) throw, keeping the lifecycle consistent.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;map&gt;
+#include &lt;memory&gt;
+#include &lt;mutex&gt;
+#include &lt;stdexcept&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+enum class RoomType { SINGLE, DOUBLE, SUITE };
+enum class Status { RESERVED, CHECKED_IN, CHECKED_OUT, CANCELLED };
+string typeName(RoomType t) { return t == RoomType::SINGLE ? &quot;SINGLE&quot; : t == RoomType::DOUBLE ? &quot;DOUBLE&quot; : &quot;SUITE&quot;; }
+
+struct Room { int number; RoomType type; int pricePerNight; };
+struct Guest { string id, name; };
+
+struct Booking {
+    int id; Room* room; Guest guest; int in, out; Status status = Status::RESERVED;
+    bool active() const { return status == Status::RESERVED || status == Status::CHECKED_IN; }
+    bool overlaps(int a, int b) const { return in &lt; b &amp;&amp; a &lt; out; }   // half-open [in, out)
+    int nights() const { return out - in; }
+};
+
+class PaymentStrategy {
+public:
+    virtual ~PaymentStrategy() = default;
+    virtual bool pay(int amount) = 0;
+};
+class CardPayment : public PaymentStrategy {
+public:
+    bool pay(int amount) override { cout &lt;&lt; &quot;    charged &quot; &lt;&lt; amount &lt;&lt; &quot; to card\n&quot;; return true; }
+};
+class CashPayment : public PaymentStrategy {
+public:
+    bool pay(int amount) override { cout &lt;&lt; &quot;    received &quot; &lt;&lt; amount &lt;&lt; &quot; in cash\n&quot;; return true; }
+};
+
+class Hotel {
+public:
+    vector&lt;Room&gt; rooms;
+    void addRoom(int n, RoomType t, int price) { rooms.push_back({n, t, price}); }
+};
+
+class BookingService {
+    Hotel&amp; hotel;
+    map&lt;int, Booking&gt; bookings;   // id -&gt; booking
+    int nextId = 1;
+    mutex m;   // ponytail: one lock for all rooms; per-room locks if booking throughput matters
+
+    bool freeLocked(const Room&amp; r, int in, int out) {
+        for (auto&amp; [id, b] : bookings)
+            if (b.room-&gt;number == r.number &amp;&amp; b.active() &amp;&amp; b.overlaps(in, out)) return false;
+        return true;
+    }
+    Booking&amp; get(int id) {
+        auto it = bookings.find(id);
+        if (it == bookings.end()) throw runtime_error(&quot;no such booking&quot;);
+        return it-&gt;second;
+    }
+public:
+    explicit BookingService(Hotel&amp; h) : hotel(h) {}
+
+    vector&lt;Room*&gt; search(RoomType t, int in, int out) {
+        lock_guard&lt;mutex&gt; lk(m);
+        vector&lt;Room*&gt; res;
+        for (auto&amp; r : hotel.rooms)
+            if (r.type == t &amp;&amp; freeLocked(r, in, out)) res.push_back(&amp;r);
+        return res;
+    }
+    int book(const Guest&amp; g, int roomNo, int in, int out) {
+        if (in &gt;= out) throw invalid_argument(&quot;check-out must be after check-in&quot;);
+        lock_guard&lt;mutex&gt; lk(m);
+        for (auto&amp; r : hotel.rooms)
+            if (r.number == roomNo) {
+                if (!freeLocked(r, in, out)) throw runtime_error(&quot;room &quot; + to_string(roomNo) + &quot; already booked&quot;);
+                int id = nextId++;
+                bookings.emplace(id, Booking{id, &amp;r, g, in, out});
+                return id;
+            }
+        throw runtime_error(&quot;no such room&quot;);
+    }
+    void cancel(int id) {
+        lock_guard&lt;mutex&gt; lk(m);
+        Booking&amp; b = get(id);
+        if (b.status != Status::RESERVED) throw runtime_error(&quot;only reserved bookings can be cancelled&quot;);
+        b.status = Status::CANCELLED;
+    }
+    void checkIn(int id) {
+        lock_guard&lt;mutex&gt; lk(m);
+        Booking&amp; b = get(id);
+        if (b.status != Status::RESERVED) throw runtime_error(&quot;cannot check in&quot;);
+        b.status = Status::CHECKED_IN;
+    }
+    int checkOut(int id, PaymentStrategy&amp; pay) {
+        lock_guard&lt;mutex&gt; lk(m);
+        Booking&amp; b = get(id);
+        if (b.status != Status::CHECKED_IN) throw runtime_error(&quot;cannot check out&quot;);
+        int bill = b.nights() * b.room-&gt;pricePerNight;
+        if (!pay.pay(bill)) throw runtime_error(&quot;payment failed&quot;);
+        b.status = Status::CHECKED_OUT;
+        return bill;
+    }
+};
+
+void show(const vector&lt;Room*&gt;&amp; rs) {
+    cout &lt;&lt; &quot;    available:&quot;;
+    for (auto* r : rs) cout &lt;&lt; &quot; &quot; &lt;&lt; r-&gt;number;
+    cout &lt;&lt; (rs.empty() ? &quot; none&quot; : &quot;&quot;) &lt;&lt; &quot;\n&quot;;
+}
+
+int main() {
+    Hotel hotel;
+    hotel.addRoom(101, RoomType::SINGLE, 2000);
+    hotel.addRoom(201, RoomType::DOUBLE, 3500);
+    hotel.addRoom(202, RoomType::DOUBLE, 3500);
+    hotel.addRoom(301, RoomType::SUITE, 8000);
+    BookingService svc(hotel);
+    Guest asha{&quot;G1&quot;, &quot;Asha&quot;}, ravi{&quot;G2&quot;, &quot;Ravi&quot;}, meera{&quot;G3&quot;, &quot;Meera&quot;};
+
+    cout &lt;&lt; &quot;Search DOUBLE days 5-8:\n&quot;; show(svc.search(RoomType::DOUBLE, 5, 8));
+    int b1 = svc.book(asha, 201, 5, 8);
+    cout &lt;&lt; &quot;Asha booked 201 (#&quot; &lt;&lt; b1 &lt;&lt; &quot;)\n&quot;;
+    try { svc.book(ravi, 201, 7, 9); } catch (exception&amp; e) { cout &lt;&lt; &quot;Ravi 201 days 7-9: &quot; &lt;&lt; e.what() &lt;&lt; &quot;\n&quot;; }
+    int b2 = svc.book(ravi, 201, 8, 10);   // check-out day is free
+    cout &lt;&lt; &quot;Ravi booked 201 days 8-10 (#&quot; &lt;&lt; b2 &lt;&lt; &quot;)\n&quot;;
+    cout &lt;&lt; &quot;Search DOUBLE days 6-9:\n&quot;; show(svc.search(RoomType::DOUBLE, 6, 9));
+
+    int b3 = svc.book(meera, 301, 1, 3);
+    svc.cancel(b3);
+    cout &lt;&lt; &quot;Meera cancelled suite; search SUITE days 1-3:\n&quot;; show(svc.search(RoomType::SUITE, 1, 3));
+
+    svc.checkIn(b1);
+    CardPayment card;
+    cout &lt;&lt; &quot;Asha checks out:\n&quot;;
+    int bill1 = svc.checkOut(b1, card);
+    cout &lt;&lt; &quot;    bill = &quot; &lt;&lt; bill1 &lt;&lt; &quot;\n&quot;;
+    try { svc.cancel(b1); } catch (exception&amp; e) { cout &lt;&lt; &quot;Cancel after checkout: &quot; &lt;&lt; e.what() &lt;&lt; &quot;\n&quot;; }
+
+    svc.checkIn(b2);
+    CashPayment cash;
+    cout &lt;&lt; &quot;Ravi checks out:\n&quot;;
+    int bill2 = svc.checkOut(b2, cash);
+    cout &lt;&lt; &quot;    bill = &quot; &lt;&lt; bill2 &lt;&lt; &quot;\n&quot;;
+}
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How would you add dynamic pricing (weekends, seasons)?</summary><div class="callout-body"><p>Introduce a <code>PricingStrategy</code> interface with <code>price(room, day)</code>, sum it over each night at checkout, and inject the strategy into the service. Existing booking logic stays the same.</p></div></details>
+<details class="callout question"><summary>How would you scale the single mutex?</summary><div class="callout-body"><p>Use a lock per room (a map of room number to mutex), since bookings for different rooms never conflict. In a database-backed system, rely on row locks or an exclusion constraint on (room, date range).</p></div></details>
+<details class="callout question"><summary>How would you add a waitlist when no room is available?</summary><div class="callout-body"><p>Store waitlist requests per room type and date range. When a booking is cancelled, the service (as a subject) notifies observers; a waitlist handler tries to book for the first matching request and notifies that guest.</p></div></details>
+<hr />
+<p><a href="../lld/lld-060-hotel-management-system-design.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-062-elevator-system-design.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

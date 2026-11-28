@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sleeping Barber Problem · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-053-sleeping-barber-problem.html" data-default="0"> Mark as done</label><h1>Sleeping Barber Problem</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 6: Process Synchronization and Concurrency Control</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The <strong>Sleeping Barber problem</strong>: a barbershop has <strong>one barber</strong>, <strong>one barber chair</strong> and <strong>N waiting chairs</strong>. If there are no customers, the barber sleeps. An arriving customer wakes the barber if he's asleep, waits if a chair is free, or <strong>leaves</strong> if all chairs are taken. It models a server with a bounded waiting queue.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Semaphores: <code>customers = 0</code> (waiting customers), <code>barber = 0</code> (barber ready), <code>mutex = 1</code> (protects <code>waiting</code>).</li>
+<li>Barber: <code>wait(customers)</code> → lock → <code>waiting--</code> → <code>signal(barber)</code> → unlock → cut hair.</li>
+<li>Customer: lock → if <code>waiting &lt; N</code>: <code>waiting++</code>, <code>signal(customers)</code>, unlock, <code>wait(barber)</code>, get haircut; else unlock and leave.</li>
+<li>Avoids the race where a customer arrives just as the barber decides to sleep.</li>
+<li>Real-world analogy: a server thread with a bounded request queue that drops overflow.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-c">sem_t customers = 0, barber = 0, mutex = 1;
+int waiting = 0;
+
+void barber_thread() {
+    while (1) {
+        sem_wait(&amp;customers);   // sleep until a customer arrives
+        sem_wait(&amp;mutex);
+        waiting--;
+        sem_post(&amp;barber);      // call the next customer
+        sem_post(&amp;mutex);
+        cut_hair();
+    }
+}
+
+void customer_thread() {
+    sem_wait(&amp;mutex);
+    if (waiting &lt; N) {
+        waiting++;
+        sem_post(&amp;customers);   // wake the barber if asleep
+        sem_post(&amp;mutex);
+        sem_wait(&amp;barber);      // wait for the barber
+        get_haircut();
+    } else {
+        sem_post(&amp;mutex);       // shop full, leave
+    }
+}
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What does the sleeping barber problem model?</summary><div class="callout-body"><p>A server (barber) and clients (customers) sharing a bounded waiting queue, where the server sleeps when idle and clients are turned away when the queue is full.</p></div></details>
+<details class="callout question"><summary>What race condition does the solution prevent?</summary><div class="callout-body"><p>A customer checking that the barber is busy just as the barber finishes and goes to sleep. Both could then wait forever; semaphores make the check and the wakeup consistent.</p></div></details>
+<details class="callout question"><summary>What happens when all waiting chairs are full?</summary><div class="callout-body"><p>The arriving customer releases the mutex and leaves without being served.</p></div></details>
+<hr />
+<p><a href="../os/os-052-readers-writers-problem.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-054-dining-philosophers-problem.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

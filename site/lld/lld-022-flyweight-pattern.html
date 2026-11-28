@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flyweight Pattern · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-022-flyweight-pattern.html" data-default="0"> Mark as done</label><h1>Flyweight Pattern</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 5: Structural Design Patterns</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The <strong>Flyweight</strong> pattern saves memory when you need <strong>huge numbers of similar objects</strong>. It splits object state into <strong>intrinsic</strong> state (shared, immutable, the same for many objects) and <strong>extrinsic</strong> state (unique per object, passed in or stored outside). A <strong>factory</strong> caches and reuses the shared flyweights.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Intrinsic state:</strong> shared and immutable (a tree species' texture, a glyph's font data).</li>
+<li><strong>Extrinsic state:</strong> context-specific, kept by the client (each tree's x, y position).</li>
+<li><strong>Flyweight factory:</strong> returns an existing flyweight for a key or creates one once.</li>
+<li>Flyweights must be <strong>immutable</strong>, since many objects share them.</li>
+<li>Real examples: character glyphs in text editors, game particles and trees, Java's <code>Integer</code> cache and string interning.</li>
+<li>Worth it only when object count is huge and most state is shareable.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Problem:</strong> a game forest has 100,000 trees but only a few species; storing the texture and colour in every tree wastes memory.</p>
+<pre class="mermaid">classDiagram
+    class TreeType {
+        -string name
+        -string color
+        -string texture
+        +draw(int x, int y)
+    }
+    class TreeFactory {
+        -map types
+        +get(string name, string color, string texture) TreeType
+    }
+    class Tree {
+        -int x
+        -int y
+        -TreeType type
+        +draw()
+    }
+    TreeFactory --&gt; TreeType : caches
+    Tree --&gt; TreeType : shares
+    Forest o--&gt; Tree
+</pre>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;unordered_map&gt;
+#include &lt;vector&gt;
+
+// Flyweight: intrinsic, shared, immutable state
+class TreeType {
+    std::string name, color, texture;
+public:
+    TreeType(std::string n, std::string c, std::string t)
+        : name(std::move(n)), color(std::move(c)), texture(std::move(t)) {}
+    void draw(int x, int y) const {
+        std::cout &lt;&lt; name &lt;&lt; &quot; at (&quot; &lt;&lt; x &lt;&lt; &quot;,&quot; &lt;&lt; y &lt;&lt; &quot;)&quot; &lt;&lt; std::endl;
+    }
+};
+
+class TreeFactory {
+    std::unordered_map&lt;std::string, std::shared_ptr&lt;TreeType&gt;&gt; types;
+public:
+    std::shared_ptr&lt;TreeType&gt; get(const std::string&amp; name, const std::string&amp; color, const std::string&amp; texture) {
+        std::string key = name + &quot;|&quot; + color + &quot;|&quot; + texture;
+        auto it = types.find(key);
+        if (it != types.end()) return it-&gt;second;          // reuse
+        auto type = std::make_shared&lt;TreeType&gt;(name, color, texture);
+        types[key] = type;
+        return type;
+    }
+    size_t count() const { return types.size(); }
+};
+
+// Context: extrinsic state (position) + pointer to the shared flyweight
+struct Tree {
+    int x, y;
+    std::shared_ptr&lt;TreeType&gt; type;
+    void draw() const { type-&gt;draw(x, y); }
+};
+
+int main() {
+    TreeFactory factory;
+    std::vector&lt;Tree&gt; forest;
+    for (int i = 0; i &lt; 100000; i++) {
+        bool oak = i % 2 == 0;
+        forest.push_back({i % 500, i / 500,
+                          oak ? factory.get(&quot;Oak&quot;, &quot;green&quot;, &quot;oak.png&quot;)
+                              : factory.get(&quot;Pine&quot;, &quot;dark green&quot;, &quot;pine.png&quot;)});
+    }
+    forest[0].draw();
+    forest[1].draw();
+    std::cout &lt;&lt; forest.size() &lt;&lt; &quot; trees share &quot; &lt;&lt; factory.count() &lt;&lt; &quot; tree types&quot; &lt;&lt; std::endl;
+}
+</code></pre>
+<p><strong>When to use:</strong> an application creates a very large number of objects whose state is mostly shared and can be made immutable.<br />
+<strong>Pitfalls:</strong> extra complexity and lookup cost; extrinsic state must be passed around correctly; any mutation of a shared flyweight affects every user.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What are intrinsic and extrinsic state in the Flyweight pattern?</summary><div class="callout-body"><p>Intrinsic state is shared, context-independent and immutable, so it lives inside the flyweight (e.g. a font glyph's shape). Extrinsic state depends on context and differs per use, so the client stores it and passes it in (e.g. the glyph's position on the page).</p></div></details>
+<details class="callout question"><summary>Why must flyweights be immutable?</summary><div class="callout-body"><p>The same flyweight instance is shared by many contexts. If one user changed it, every other user would see the change unexpectedly.</p></div></details>
+<details class="callout question"><summary>Give real-world uses of Flyweight.</summary><div class="callout-body"><p>Character glyphs in word processors, trees, bullets and particles in games, string interning, Java's Integer.valueOf cache for small values, and icon caches in UIs.</p></div></details>
+<hr />
+<p><a href="../lld/lld-021-bridge-pattern.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-023-iterator-pattern.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

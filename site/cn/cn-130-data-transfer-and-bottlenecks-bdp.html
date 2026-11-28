@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Transfer and Bottlenecks, BDP · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-130-data-transfer-and-bottlenecks-bdp.html" data-default="0"> Mark as done</label><h1>Data Transfer and Bottlenecks, BDP</h1>
+<p><span class="badge pro">Pro</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 14: Network Performance</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Moving data takes time for two reasons: <strong>pushing bits onto the link</strong> (limited by bandwidth) and <strong>waiting for them to travel</strong> (latency). The <strong>Bandwidth-Delay Product (BDP)</strong> is the amount of data "in flight" that fills the pipe: <code>BDP = bandwidth × RTT</code>. A sender must be allowed to have at least a BDP of unacknowledged data outstanding, or the link sits partly idle.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Transfer time ≈ <code>RTT-related setup + size / bottleneck bandwidth</code>.</li>
+<li><strong>Bottleneck:</strong> the slowest link on the path caps end-to-end throughput.</li>
+<li><strong>BDP = bandwidth × RTT</strong>, in bits (divide by 8 for bytes).</li>
+<li>TCP max throughput ≈ <code>window size / RTT</code>; a window smaller than the BDP leaves capacity unused.</li>
+<li>Fix for high-BDP paths (long fat networks): <strong>TCP window scaling</strong>, bigger socket buffers, parallel streams.</li>
+<li>Other bottlenecks: CPU, disk, NIC, server concurrency, not just the network.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Transfer time:</strong> a 1 GB file (8 × 10⁹ bits) over a 100 Mbps bottleneck takes 8 × 10⁹ / 10⁸ = <strong>80 s</strong>, ignoring setup.</p>
+<p><strong>Bottleneck:</strong> a path with links of 100, 10 and 50 Mbps delivers at most <strong>10 Mbps</strong>.</p>
+<p><strong>BDP:</strong> a 1 Gbps link with 50 ms RTT has BDP = 10⁹ × 0.05 = 5 × 10⁷ bits = <strong>6.25 MB</strong> in flight.</p>
+<p><strong>Window limit:</strong> with the classic 64 KB TCP window (65,535 bytes) on that path, max throughput = 65,535 × 8 / 0.05 s ≈ <strong>10.5 Mbps</strong>: about 1% of the link. Window scaling lets the window grow to the 6.25 MB needed.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is the bandwidth-delay product?</summary><div class="callout-body"><p>Bandwidth multiplied by round-trip time: the amount of data that must be in flight to keep the link fully used.</p></div></details>
+<details class="callout question"><summary>Why can't a TCP connection with a 64 KB window fill a 1 Gbps, 50 ms link?</summary><div class="callout-body"><p>Throughput is limited to window / RTT = 65,535 × 8 / 0.05 ≈ 10.5 Mbps. The sender stops and waits for ACKs long before the pipe is full. Window scaling is needed to reach the 6.25 MB BDP.</p></div></details>
+<details class="callout question"><summary>How do you find the bottleneck of a path?</summary><div class="callout-body"><p>End-to-end throughput can't exceed the slowest link, so measure throughput (iperf3) and per-hop behaviour (mtr) and check non-network limits too: CPU, disk, NIC and application concurrency.</p></div></details>
+<hr />
+<p><a href="../cn/cn-129-metrics-deep-dive.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-131-latency-sources-delay-and-ttfb.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

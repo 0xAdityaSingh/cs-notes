@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Query Quality Analysis · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-148-query-quality-analysis.html" data-default="0"> Mark as done</label><h1>Query Quality Analysis</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">SQL Practice</span> <span class="badge topic">Module 11: Functions (Math and Conditional)</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Each row of <code>queries</code> is one search result returned for a query, with its position in the result list and a rating from 1 to 5. For each <code>query_name</code>, compute:</p>
+<ul>
+<li><strong>quality</strong>: the average of <code>rating / position</code>, rounded to 2 decimals;</li>
+<li><strong>poor_query_percentage</strong>: the percentage of results with <code>rating &lt; 3</code>, rounded to 2 decimals.</li>
+</ul>
+<p>Return the result in any order.</p></div></div>
+<h2>Tables</h2>
+<p><strong>queries</strong></p>
+<table>
+<thead>
+<tr>
+<th>column</th>
+<th>type</th>
+<th>notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>query_name</td>
+<td>VARCHAR</td>
+<td></td>
+</tr>
+<tr>
+<td>result</td>
+<td>VARCHAR</td>
+<td></td>
+</tr>
+<tr>
+<td>position</td>
+<td>INT</td>
+<td>1 to 500</td>
+</tr>
+<tr>
+<td>rating</td>
+<td>INT</td>
+<td>1 to 5</td>
+</tr>
+</tbody>
+</table>
+<p>The table may contain duplicate rows.</p>
+<h2>Example</h2>
+<p><strong>queries</strong></p>
+<table>
+<thead>
+<tr>
+<th>query_name</th>
+<th>result</th>
+<th>position</th>
+<th>rating</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dog</td>
+<td>Golden Retriever</td>
+<td>1</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Dog</td>
+<td>German Shepherd</td>
+<td>2</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Dog</td>
+<td>Mule</td>
+<td>200</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Cat</td>
+<td>Shirazi</td>
+<td>5</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Cat</td>
+<td>Siamese</td>
+<td>3</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Cat</td>
+<td>Sphynx</td>
+<td>7</td>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Output</strong></p>
+<table>
+<thead>
+<tr>
+<th>query_name</th>
+<th>quality</th>
+<th>poor_query_percentage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dog</td>
+<td>2.50</td>
+<td>33.33</td>
+</tr>
+<tr>
+<td>Cat</td>
+<td>0.66</td>
+<td>33.33</td>
+</tr>
+</tbody>
+</table>
+<p>Dog quality = (5/1 + 5/2 + 1/200) / 3 = 2.50; one of three Dog results has rating &lt; 3.</p>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Both metrics are per query, so <code>GROUP BY query_name</code> and use <code>AVG</code>.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p><code>AVG(rating / position)</code> gives quality. For the poor percentage, average a 1/0 flag: <code>AVG(CASE WHEN rating &lt; 3 THEN 1 ELSE 0 END) * 100</code>. Use <code>1.0 *</code> to avoid integer division outside MySQL.</p></div></details>
+<h2>Approach</h2>
+<details class="callout note"><summary>Approach</summary><div class="callout-body"><p>Group by <code>query_name</code>. Quality is the average of <code>rating / position</code>; the poor percentage is the average of a 0/1 flag for <code>rating &lt; 3</code>, times 100. Round both to 2 decimals.</p>
+<p>MySQL's <code>/</code> already returns a decimal; multiplying by <code>1.0</code> keeps the same query correct in databases where int / int truncates.</p>
+<p><strong>Time:</strong> O(n) with hash grouping.</p></div></details>
+<h2>Solution</h2>
+<details class="callout success"><summary>SQL (MySQL)</summary><div class="callout-body"><pre><code class="language-sql">SELECT query_name,
+       ROUND(AVG(1.0 * rating / position), 2)                       AS quality,
+       ROUND(100.0 * AVG(CASE WHEN rating &lt; 3 THEN 1 ELSE 0 END), 2) AS poor_query_percentage
+FROM queries
+GROUP BY query_name;
+</code></pre></div></details>
+<hr />
+<p><a href="../dbms/dbms-147-apples-vs-oranges.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-149-string-functions.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Command Pattern · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-026-command-pattern.html" data-default="0"> Mark as done</label><h1>Command Pattern</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 6: Behavioural Design Patterns</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The <strong>Command</strong> pattern turns a <strong>request into an object</strong>. The object packages the action, its receiver and its parameters, so requests can be <strong>queued, logged, scheduled, retried and undone</strong>. The <strong>invoker</strong> (button, remote, job queue) just calls <code>execute()</code> without knowing what happens.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Participants: <strong>Command</strong> (<code>execute</code>, <code>undo</code>), <strong>ConcreteCommand</strong>, <strong>Receiver</strong> (does the real work), <strong>Invoker</strong> (triggers commands), <strong>Client</strong> (wires them up).</li>
+<li>Decouples the object that <strong>issues</strong> a request from the one that <strong>performs</strong> it.</li>
+<li><strong>Undo/redo:</strong> keep executed commands on a history stack; <code>undo()</code> reverses each one.</li>
+<li><strong>Macro commands:</strong> a command that runs a list of commands (Composite).</li>
+<li>Enables job queues, transactional logs and replay (event sourcing).</li>
+<li>Pitfall: undo needs enough saved state to reverse the action; some actions can't be undone.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Problem:</strong> a text editor needs undo/redo, and buttons and keyboard shortcuts should trigger the same actions.</p>
+<pre class="mermaid">classDiagram
+    class Command {
+        &lt;&lt;interface&gt;&gt;
+        +execute()
+        +undo()
+    }
+    class InsertText {
+        -doc Document
+        -text string
+        +execute()
+        +undo()
+    }
+    class Document {
+        -content string
+        +insert(text)
+        +erase(count)
+    }
+    class Editor {
+        -history stack~Command~
+        -redoStack stack~Command~
+        +run(Command)
+        +undo()
+        +redo()
+    }
+    Command &lt;|.. InsertText
+    InsertText --&gt; Document : receiver
+    Editor o-- Command : invoker
+</pre>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;stack&gt;
+#include &lt;string&gt;
+using namespace std;
+
+class Document {
+public:
+    string content;
+    void insert(const string&amp; t) { content += t; }
+    void erase(size_t n) { content.erase(content.size() - n); }
+};
+
+class Command {
+public:
+    virtual void execute() = 0;
+    virtual void undo() = 0;
+    virtual ~Command() = default;
+};
+
+class InsertText : public Command {
+    Document&amp; doc; string text;
+public:
+    InsertText(Document&amp; d, string t) : doc(d), text(move(t)) {}
+    void execute() override { doc.insert(text); }
+    void undo() override { doc.erase(text.size()); }
+};
+
+class Editor {
+    stack&lt;unique_ptr&lt;Command&gt;&gt; history, redoStack;
+public:
+    void run(unique_ptr&lt;Command&gt; c) {
+        c-&gt;execute();
+        history.push(move(c));
+        redoStack = {};                 // a new action clears redo
+    }
+    void undo() {
+        if (history.empty()) return;
+        history.top()-&gt;undo();
+        redoStack.push(move(history.top())); history.pop();
+    }
+    void redo() {
+        if (redoStack.empty()) return;
+        redoStack.top()-&gt;execute();
+        history.push(move(redoStack.top())); redoStack.pop();
+    }
+};
+
+int main() {
+    Document doc;
+    Editor ed;
+    ed.run(make_unique&lt;InsertText&gt;(doc, &quot;Hello&quot;));
+    ed.run(make_unique&lt;InsertText&gt;(doc, &quot;, world&quot;));
+    cout &lt;&lt; doc.content &lt;&lt; endl;   // Hello, world
+    ed.undo();
+    cout &lt;&lt; doc.content &lt;&lt; endl;   // Hello
+    ed.redo();
+    cout &lt;&lt; doc.content &lt;&lt; endl;   // Hello, world
+}
+</code></pre>
+<p><strong>When to use:</strong> undo/redo, queues of work, remote controls/menus, audit logs. <strong>Pitfalls:</strong> class explosion for trivial actions (a lambda may do); memory grows with long histories.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How does the Command pattern support undo?</summary><div class="callout-body"><p>Each command implements undo() that reverses its own execute(), saving whatever state it needs. The invoker keeps executed commands on a history stack; undo pops the top command and calls undo(), pushing it onto a redo stack.</p></div></details>
+<details class="callout question"><summary>What are the roles in the Command pattern?</summary><div class="callout-body"><p>Command (interface), ConcreteCommand (binds an action to a receiver), Receiver (knows how to do the work), Invoker (asks the command to execute, e.g. a button), and Client (creates and configures commands).</p></div></details>
+<details class="callout question"><summary>Command vs Strategy?</summary><div class="callout-body"><p>Both wrap behaviour in objects. A command represents a specific request (what to do, with its parameters and receiver), often stored and undone. A strategy represents an interchangeable way of doing one task (how to do it).</p></div></details>
+<hr />
+<p><a href="../lld/lld-025-strategy-pattern.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-027-template-method.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

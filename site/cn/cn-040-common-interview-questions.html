@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Common Interview Questions · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-040-common-interview-questions.html" data-default="0"> Mark as done</label><h1>Common Interview Questions</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 5: Network Layer: IP Addressing</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A set of <strong>frequently asked IP addressing questions</strong> that combine classful addressing, subnetting, CIDR and private/public ranges. Work them in binary or with the <strong>block size</strong> trick, and always say which addresses are network and broadcast. Related pages: <a href="../cn/cn-039-subnetting.html">Subnetting</a>, <a href="../cn/cn-041-cidr-classless-addressing.html">CIDR</a>, <a href="../cn/cn-038-classful-addressing.html">Classful Addressing</a>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Usable hosts = 2^(32 − prefix) − 2 (except /31 and /32).</li>
+<li>Block size = 256 − the mask's last non-255 octet.</li>
+<li>Network address = IP AND mask; broadcast = last address of the block.</li>
+<li>Two hosts are on the same subnet only if their network addresses (IP AND mask) match.</li>
+<li>Wildcard (host) mask = inverse of the subnet mask (used in ACLs and OSPF).</li>
+<li>/30 → 2 hosts, /29 → 6, /28 → 14, /27 → 30, /26 → 62, /25 → 126, /24 → 254, /22 → 1,022.</li>
+</ul>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What subnet mask gives exactly 1,022 usable hosts?</summary><div class="callout-body"><p>/22, i.e. 255.255.252.0: 2¹⁰ − 2 = 1,022.</p></div></details>
+<details class="callout question"><summary>Are 192.168.1.70 and 192.168.1.130 on the same /26 network?</summary><div class="callout-body"><p>No. With block size 64, 192.168.1.70 is in 192.168.1.64/26 (.64–.127) while 192.168.1.130 is in 192.168.1.128/26.</p></div></details>
+<details class="callout question"><summary>What is the wildcard mask of 255.255.255.192?</summary><div class="callout-body"><p>0.0.0.63 (255 − each octet of the mask).</p></div></details>
+<details class="callout question"><summary>What prefix should a point-to-point link use?</summary><div class="callout-body"><p>Traditionally /30 (2 usable hosts). /31 is also allowed for point-to-point links (RFC 3021), saving two addresses.</p></div></details>
+<details class="callout question"><summary>Can 200.1.4.0/24 through 200.1.7.0/24 be summarised into one route?</summary><div class="callout-body"><p>Yes: the four contiguous /24s aggregate into 200.1.4.0/22.</p></div></details>
+<details class="callout question"><summary>What is the broadcast address of 172.16.45.130/20?</summary><div class="callout-body"><p>172.16.47.255 (network 172.16.32.0/20).</p></div></details>
+<details class="callout question"><summary>What does 0.0.0.0/0 mean in a routing table?</summary><div class="callout-body"><p>The default route: it matches every destination and is used when no more specific route exists.</p></div></details>
+<details class="callout question"><summary>How many addresses does 172.16.0.0/12 contain, and is it private?</summary><div class="callout-body"><p>2²⁰ = 1,048,576 addresses, and yes, it's one of the three RFC 1918 private ranges (172.16.0.0 to 172.31.255.255).</p></div></details>
+<hr />
+<p><a href="../cn/cn-039-subnetting.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-041-cidr-classless-addressing.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

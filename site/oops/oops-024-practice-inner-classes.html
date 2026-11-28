@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice (Inner classes) · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="oops/oops-024-practice-inner-classes.html" data-default="0"> Mark as done</label><h1>Practice (Inner classes)</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Practice</span> <span class="badge topic">Module 3: Advance OOPS features</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Build a <code>Library</code> that uses an <strong>inner class</strong> for loans and a <strong>static nested class</strong> for its configuration.</p>
+<ul>
+<li><code>Library.Config</code> (static nested) holds <code>maxLoans</code> (set to <strong>2</strong> here).</li>
+<li><code>Library</code> keeps a list of <code>Loan</code> objects. <code>Loan</code> is an <strong>inner</strong> class with a <code>title</code> and a method <code>describe()</code> that returns <code>"&lt;title&gt; from &lt;library name&gt;"</code>, reading the outer library's name directly.</li>
+<li><code>Library.borrow(title)</code> creates a <code>Loan</code> if fewer than <code>maxLoans</code> are active and returns a message; otherwise it returns <code>"Limit reached for &lt;title&gt;"</code>.</li>
+<li>In <code>main</code>, create <code>Library("City Library", new Library.Config(2))</code>, borrow <code>"Dune"</code>, <code>"Emma"</code> and <code>"Ulysses"</code>, print each result, then print every loan's <code>describe()</code>.</li>
+</ul></div></div>
+<h2>Expected Output</h2>
+<pre><code class="language-text">Borrowed Dune
+Borrowed Emma
+Limit reached for Ulysses
+Dune from City Library
+Emma from City Library
+</code></pre>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p><code>Loan</code> needs the library's name, so make it a non-static inner class; inside it, <code>name</code> (or <code>Library.this.name</code>) refers to the outer library.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p><code>Config</code> doesn't need any particular library, so it's a <code>static</code> nested class created with <code>new Library.Config(2)</code>.</p></div></details>
+<h2>Approach</h2>
+<details class="callout note"><summary>Approach</summary><div class="callout-body"><p>Use the inner class where the object only makes sense attached to one outer object (a loan belongs to one library) and the static nested class for a helper that stands alone (configuration). In C++ the inner class gets an explicit reference to its library, since C++ nested classes have no implicit outer pointer.</p></div></details>
+<h2>Solution</h2>
+<details class="callout success"><summary>Java</summary><div class="callout-body"><pre><code class="language-java">import java.util.ArrayList;
+import java.util.List;
+
+class Library {
+    static class Config {
+        final int maxLoans;
+        Config(int maxLoans) { this.maxLoans = maxLoans; }
+    }
+
+    class Loan {
+        private final String title;
+        Loan(String title) { this.title = title; }
+        String describe() { return title + &quot; from &quot; + name; }   // reads the outer library's name
+    }
+
+    private final String name;
+    private final Config config;
+    private final List&lt;Loan&gt; loans = new ArrayList&lt;&gt;();
+
+    Library(String name, Config config) { this.name = name; this.config = config; }
+
+    String borrow(String title) {
+        if (loans.size() &gt;= config.maxLoans) return &quot;Limit reached for &quot; + title;
+        loans.add(new Loan(title));
+        return &quot;Borrowed &quot; + title;
+    }
+
+    List&lt;Loan&gt; loans() { return loans; }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Library lib = new Library(&quot;City Library&quot;, new Library.Config(2));
+        for (String t : new String[] { &quot;Dune&quot;, &quot;Emma&quot;, &quot;Ulysses&quot; })
+            System.out.println(lib.borrow(t));
+        for (Library.Loan l : lib.loans())
+            System.out.println(l.describe());
+    }
+}
+</code></pre></div></details>
+<details class="callout success"><summary>C++</summary><div class="callout-body"><pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+class Library {
+public:
+    struct Config {
+        int maxLoans;
+        explicit Config(int m) : maxLoans(m) {}
+    };
+
+    class Loan {
+        const Library&amp; lib;                  // explicit link to the outer object
+        std::string title;
+    public:
+        Loan(const Library&amp; l, std::string t) : lib(l), title(std::move(t)) {}
+        std::string describe() const { return title + &quot; from &quot; + lib.name; }
+    };
+
+    Library(std::string n, Config c) : name(std::move(n)), config(c) {}
+
+    std::string borrow(const std::string&amp; title) {
+        if ((int)loans.size() &gt;= config.maxLoans) return &quot;Limit reached for &quot; + title;
+        loans.emplace_back(*this, title);
+        return &quot;Borrowed &quot; + title;
+    }
+
+    const std::vector&lt;Loan&gt;&amp; all() const { return loans; }
+
+private:
+    std::string name;
+    Config config;
+    std::vector&lt;Loan&gt; loans;
+};
+
+int main() {
+    Library lib(&quot;City Library&quot;, Library::Config(2));
+    for (const char* t : {&quot;Dune&quot;, &quot;Emma&quot;, &quot;Ulysses&quot;})
+        std::cout &lt;&lt; lib.borrow(t) &lt;&lt; '\n';
+    for (const auto&amp; l : lib.all())
+        std::cout &lt;&lt; l.describe() &lt;&lt; '\n';
+}
+</code></pre></div></details>
+<hr />
+<p><a href="../oops/oops-023-inner-classes.html">← Prev</a> · <a href="../oops/00-oops-index.html">OOPs</a> · <a href="../oops/oops-025-association-aggregation-and-composition.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Serializability · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-233-serializability.html" data-default="0"> Mark as done</label><h1>Serializability</h1>
+<p><span class="badge topic">DBMS</span> <span class="badge topic">Module 22: Transaction Correctness and Concurrency</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A schedule is <strong>serializable</strong> if its result equals that of <strong>some serial schedule</strong> of the same transactions. The practical test is <strong>conflict serializability</strong>: build a <strong>precedence graph</strong> with an edge Ti → Tj for every pair of <strong>conflicting operations</strong> where Ti's comes first. The schedule is conflict serializable <strong>iff the graph has no cycle</strong>, and a topological order gives an equivalent serial order.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Two operations <strong>conflict</strong> if they belong to different transactions, access the <strong>same item</strong>, and at least one is a <strong>write</strong> (R-W, W-R, W-W).</li>
+<li>Swapping adjacent non-conflicting operations doesn't change the result; conflict-equivalent schedules are related by such swaps.</li>
+<li><strong>Precedence graph:</strong> nodes = transactions, edge Ti → Tj if an operation of Ti conflicts with and precedes an operation of Tj.</li>
+<li><strong>Acyclic</strong> → conflict serializable; equivalent serial order = topological sort.</li>
+<li><strong>View serializability</strong> is broader (allows blind writes) but testing it is NP-complete, so systems use conflict serializability.</li>
+<li>Databases don't check graphs at runtime; they enforce serializability with <strong>2PL</strong>, <strong>SSI</strong> or similar protocols.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Schedule S1:</strong> <code>R2(A) R1(B) W2(A) R3(A) W1(B) W3(A) R2(B) W2(B)</code></p>
+<p>Conflicts: W1(B) before R2(B)/W2(B) → <strong>T1 → T2</strong>; W2(A) before R3(A)/W3(A) → <strong>T2 → T3</strong>.</p>
+<pre class="mermaid">flowchart LR
+    T1 --&gt; T2 --&gt; T3
+</pre>
+<p>No cycle → <strong>conflict serializable</strong>, equivalent to the serial order <strong>T1, T2, T3</strong>.</p>
+<p><strong>Schedule S2:</strong> <code>R1(X) R2(Y) W3(X) R2(X) W1(Y) R3(Y)</code></p>
+<p>Conflicts: R1(X)→W3(X) gives <strong>T1 → T3</strong>; W3(X)→R2(X) gives <strong>T3 → T2</strong>; R2(Y)→W1(Y) gives <strong>T2 → T1</strong>.</p>
+<pre class="mermaid">flowchart LR
+    T1 --&gt; T3 --&gt; T2 --&gt; T1
+</pre>
+<p>Cycle T1 → T3 → T2 → T1 → <strong>not conflict serializable</strong>.</p>
+<p>(Both graphs were derived and checked for cycles with a script.)</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>When do two operations conflict?</summary><div class="callout-body"><p>When they're from different transactions, access the same data item, and at least one of them is a write.</p></div></details>
+<details class="callout question"><summary>How do you test whether a schedule is conflict serializable?</summary><div class="callout-body"><p>Draw the precedence graph: an edge Ti → Tj for each conflicting pair where Ti's operation comes first. The schedule is conflict serializable if and only if the graph is acyclic; a topological order gives the equivalent serial schedule.</p></div></details>
+<details class="callout question"><summary>Is every view-serializable schedule conflict serializable?</summary><div class="callout-body"><p>No. Conflict serializability implies view serializability, but some view-serializable schedules (involving blind writes) aren't conflict serializable.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-232-transaction-states-boundaries-schedules-and-anomalies.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-234-recoverable-cascadeless-and-strict-schedules.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

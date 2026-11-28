@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REPLACE() · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-156-replace.html" data-default="0"> Mark as done</label><h1>REPLACE()</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 11: Functions (Math and Conditional)</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><code>REPLACE(str, from_str, to_str)</code> returns <code>str</code> with <strong>every</strong> occurrence of <code>from_str</code> replaced by <code>to_str</code>. In MySQL the match is <strong>case-sensitive</strong>, even under a case-insensitive collation. It's used for data cleanup (removing characters, standardising formats), often inside an <code>UPDATE</code>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><code>REPLACE('a-b-c', '-', '')</code> = 'abc': replacing with an empty string deletes characters.</li>
+<li>All occurrences are replaced, not just the first.</li>
+<li>Case-sensitive: <code>REPLACE('Data DATA data', 'data', 'X')</code> = 'Data DATA X'.</li>
+<li>Nest calls to replace several things: <code>REPLACE(REPLACE(phone, '-', ''), ' ', '')</code>.</li>
+<li>For patterns, MySQL 8 has <code>REGEXP_REPLACE(str, pattern, replacement)</code>.</li>
+<li>In <code>UPDATE ... SET col = REPLACE(col, ...)</code>, always add a <code>WHERE col LIKE '%from%'</code> to touch only rows that change.</li>
+<li>Don't confuse it with <code>REPLACE INTO</code>, a different statement (delete + insert on key conflict).</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-sql">SELECT phone,
+       REPLACE(REPLACE(REPLACE(phone, '-', ''), ' ', ''), '+91', '') AS digits_only
+FROM contacts;
+
+UPDATE products
+SET    description = REPLACE(description, 'colour', 'color')
+WHERE  description LIKE '%colour%';
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>phone</th>
+<th>digits_only</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>+91 98765-43210</td>
+<td>9876543210</td>
+</tr>
+<tr>
+<td>98765 43211</td>
+<td>9876543211</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Does REPLACE replace all occurrences or only the first?</summary><div class="callout-body"><p>All occurrences of the search string.</p></div></details>
+<details class="callout question"><summary>Is REPLACE case-sensitive in MySQL?</summary><div class="callout-body"><p>Yes. It matches the search string exactly, regardless of the column's case-insensitive collation. Use REGEXP_REPLACE with a case-insensitive pattern for flexible matching.</p></div></details>
+<details class="callout question"><summary>What's the difference between the REPLACE() function and REPLACE INTO?</summary><div class="callout-body"><p>REPLACE() is a string function that substitutes text in a value. REPLACE INTO is a data-modification statement that inserts a row, first deleting any existing row with the same primary or unique key.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-155-locate-instr.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-157-pattern-matching-with-like.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

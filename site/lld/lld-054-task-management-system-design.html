@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Task Management System Design · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-054-task-management-system-design.html" data-default="0"> Mark as done</label><h1>Task Management System Design</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 11: Interview Problems (Part-1)</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Design a <strong>task management system</strong> (like a simple Jira or Trello). Users create tasks with a title, description, due date, priority and assignee. Tasks move through statuses (To Do, In Progress, Done), can be filtered and searched, and assignees are <strong>notified</strong> when a task is assigned or its status changes.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Functional:</strong> create, update and delete tasks; assign to users; change status; set priority and due date; search and filter (by assignee, status, priority); notify watchers on changes; keep an activity history.</li>
+<li><strong>Non-functional:</strong> consistent updates under concurrent edits, fast search, easy to add new filters or notification channels.</li>
+<li><strong>Core entities:</strong> <code>User</code>, <code>Task</code>, <code>TaskStatus</code> (enum), <code>Priority</code> (enum), <code>TaskManager</code> (service), <code>TaskFilter</code> (strategy), <code>TaskObserver</code> (notifications), <code>ActivityLog</code>.</li>
+<li><code>TaskManager</code> is the single entry point that validates operations and fires events.</li>
+<li>Status transitions can be validated (e.g. Done can only be reopened to To Do).</li>
+<li>Filters are composable strategies so new search criteria don't change <code>TaskManager</code>.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Class diagram</strong></p>
+<pre class="mermaid">classDiagram
+    class TaskManager {
+        -Map tasks
+        -List observers
+        +createTask(string title, Priority p, int dueDay) Task
+        +assign(int taskId, User u)
+        +updateStatus(int taskId, TaskStatus s)
+        +search(TaskFilter f) List
+        +addObserver(TaskObserver o)
+    }
+    class Task {
+        +int id
+        +string title
+        +TaskStatus status
+        +Priority priority
+        +int dueDay
+        +User assignee
+    }
+    class User {
+        +int id
+        +string name
+    }
+    class TaskStatus {
+        &lt;&lt;enumeration&gt;&gt;
+        TODO
+        IN_PROGRESS
+        DONE
+    }
+    class Priority {
+        &lt;&lt;enumeration&gt;&gt;
+        LOW
+        MEDIUM
+        HIGH
+    }
+    class TaskFilter {
+        &lt;&lt;interface&gt;&gt;
+        +matches(Task t) bool
+    }
+    class TaskObserver {
+        &lt;&lt;interface&gt;&gt;
+        +onEvent(Task t, string event)
+    }
+    class EmailNotifier
+    class ByAssignee
+    class ByStatus
+    TaskManager --&gt; Task
+    Task --&gt; User
+    Task --&gt; TaskStatus
+    Task --&gt; Priority
+    TaskManager ..&gt; TaskFilter
+    TaskManager --&gt; TaskObserver
+    TaskFilter &lt;|.. ByAssignee
+    TaskFilter &lt;|.. ByStatus
+    TaskObserver &lt;|.. EmailNotifier
+</pre>
+<p><strong>Assigning a task</strong></p>
+<pre class="mermaid">sequenceDiagram
+    participant C as Client
+    participant TM as TaskManager
+    participant T as Task
+    participant O as Observers
+    C-&gt;&gt;TM: assign(taskId, user)
+    TM-&gt;&gt;T: set assignee
+    TM-&gt;&gt;O: onEvent(task, &quot;assigned&quot;)
+    O--&gt;&gt;C: notification sent to assignee
+</pre>
+<p><strong>Patterns used</strong></p>
+<ul>
+<li><a href="../lld/lld-024-observer-pattern.html">Observer</a>: notifiers (email, Slack, in-app) subscribe to task events.</li>
+<li><a href="../lld/lld-025-strategy-pattern.html">Strategy</a>: each search filter is a strategy; filters can be combined.</li>
+<li><a href="../lld/lld-026-command-pattern.html">Command</a> (optional): wrap updates as commands for undo and the activity log.</li>
+</ul>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How do you design search so new filters are easy to add?</summary><div class="callout-body"><p>Define a <code>TaskFilter</code> interface with <code>matches(task)</code>. Each criterion (assignee, status, priority, due before) is a class. An <code>AndFilter</code> combines filters. <code>TaskManager::search</code> just applies the filter, so adding a criterion is a new class with no changes elsewhere.</p></div></details>
+<details class="callout question"><summary>How would you handle two users updating the same task at the same time?</summary><div class="callout-body"><p>Use optimistic locking: each task has a version number; an update succeeds only if the version hasn't changed since it was read, otherwise the client retries or is shown a conflict.</p></div></details>
+<details class="callout question"><summary>How would you support subtasks?</summary><div class="callout-body"><p>Give <code>Task</code> a list of child task IDs (or apply the Composite pattern), and define rules like 'a parent can't be Done until all subtasks are Done'.</p></div></details>
+<hr />
+<p><a href="../lld/lld-053-vending-machine-code.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-055-task-management-system-code.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

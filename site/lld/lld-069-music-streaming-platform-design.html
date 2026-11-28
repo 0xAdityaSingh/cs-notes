@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Music Streaming Platform Design · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-069-music-streaming-platform-design.html" data-default="0"> Mark as done</label><h1>Music Streaming Platform Design</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 13: Interview Problems (Part-3)</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Design a <strong>music streaming platform</strong> (like Spotify): users search the catalogue, <strong>play songs</strong>, create <strong>playlists</strong>, follow artists, and get recommendations. Playback supports play / pause / next / previous / shuffle / repeat. Free users hear ads; premium users can download songs. Audio is served in chunks at a bitrate suited to the network.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Functional:</strong> search songs / albums / artists, play controls, playlists (create, add, remove, share), queue, shuffle and repeat modes, likes, free vs premium.</li>
+<li><strong>Core entities:</strong> <code>User</code> (subscription), <code>Song</code> (title, duration, audio URL per bitrate), <code>Album</code>, <code>Artist</code>, <code>Playlist</code>, <code>Player</code> (current song, state, queue), <code>SearchService</code>, <code>StreamingService</code>.</li>
+<li><strong>Player state:</strong> STOPPED / PLAYING / PAUSED via the <a href="../lld/lld-028-state-pattern.html">State</a> pattern.</li>
+<li><strong>Play order</strong> (sequential, shuffle, repeat one) as a <a href="../lld/lld-025-strategy-pattern.html">Strategy</a>; walk playlists with an <a href="../lld/lld-023-iterator-pattern.html">Iterator</a>.</li>
+<li><strong>Play controls</strong> as <a href="../lld/lld-026-command-pattern.html">Commands</a> (also enables undo / history); new-release alerts via <a href="../lld/lld-024-observer-pattern.html">Observer</a>.</li>
+<li><strong>Streaming:</strong> audio chunks over HTTP with adaptive bitrate; see <a href="../lld/lld-070-streaming-protocols.html">Streaming Protocols</a>.</li>
+<li><strong>Non-functional:</strong> low start-up latency (CDN), high read throughput, catalogue rarely changes (cache heavily).</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">classDiagram
+    class User {
+        +string id
+        +Subscription plan
+        +List~Playlist~ playlists
+    }
+    class Song {
+        +string id
+        +string title
+        +int durationSec
+        +Artist artist
+        +urlFor(bitrate) string
+    }
+    class Artist {
+        +string id
+        +string name
+    }
+    class Playlist {
+        +string id
+        +string name
+        +List~Song~ songs
+        +add(song)
+        +remove(songId)
+    }
+    class Player {
+        +PlayerState state
+        +Song current
+        +play()
+        +pause()
+        +next()
+        +previous()
+        +setOrder(strategy)
+    }
+    class PlayOrderStrategy {
+        &lt;&lt;interface&gt;&gt;
+        +nextIndex(current, size) int
+    }
+    class SequentialOrder
+    class ShuffleOrder
+    class RepeatOneOrder
+    class StreamingService {
+        +stream(song, bandwidth) chunks
+    }
+    User &quot;1&quot; --&gt; &quot;*&quot; Playlist
+    Playlist &quot;1&quot; --&gt; &quot;*&quot; Song
+    Song --&gt; Artist
+    Player --&gt; Song
+    Player --&gt; PlayOrderStrategy
+    PlayOrderStrategy &lt;|.. SequentialOrder
+    PlayOrderStrategy &lt;|.. ShuffleOrder
+    PlayOrderStrategy &lt;|.. RepeatOneOrder
+    Player --&gt; StreamingService
+</pre>
+<pre class="mermaid">sequenceDiagram
+    participant U as User
+    participant P as Player
+    participant S as StreamingService
+    participant C as CDN
+    U-&gt;&gt;P: play(song)
+    P-&gt;&gt;P: state STOPPED to PLAYING
+    P-&gt;&gt;S: stream(song, bandwidth)
+    S-&gt;&gt;S: pick bitrate for bandwidth
+    S-&gt;&gt;C: GET chunk 1 at chosen bitrate
+    C--&gt;&gt;P: audio chunk
+    P--&gt;&gt;U: audio starts
+    loop every chunk
+        P-&gt;&gt;S: next chunk, report bandwidth
+        S-&gt;&gt;C: GET chunk n
+        C--&gt;&gt;P: audio chunk
+    end
+    U-&gt;&gt;P: next()
+    P-&gt;&gt;P: index from PlayOrderStrategy
+</pre>
+<p>Full implementation: <a href="../lld/lld-071-music-streaming-platform-code.html">Music Streaming Platform Code</a>.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Which patterns would you use for the player?</summary><div class="callout-body"><p>State for PLAYING / PAUSED / STOPPED (each state decides what play and pause mean), Strategy for play order (sequential, shuffle, repeat one), Command for user actions (play, pause, next) to support queues and undo, Iterator to traverse playlists, and Observer for notifications such as new releases.</p></div></details>
+<details class="callout question"><summary>How do you implement shuffle so every song plays once before repeating?</summary><div class="callout-body"><p>Generate a random permutation of the playlist indices (Fisher-Yates) when shuffle is turned on, then walk that permutation in order. When it's exhausted, reshuffle. Picking a random song each time would repeat songs and skip others.</p></div></details>
+<details class="callout question"><summary>How does the platform keep playback smooth on a weak network?</summary><div class="callout-body"><p>Songs are encoded at several bitrates and split into small chunks served from a CDN. The client measures throughput and buffer level and requests the next chunk at the highest bitrate it can sustain (adaptive bitrate), keeping a buffer ahead of the playhead.</p></div></details>
+<hr />
+<p><a href="../lld/lld-068-ride-booking-app-code.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-070-streaming-protocols.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

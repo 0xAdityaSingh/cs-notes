@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice (Attributes and Methods) · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="oops/oops-006-practice-attributes-and-methods.html" data-default="0"> Mark as done</label><h1>Practice (Attributes and Methods)</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Practice</span> <span class="badge topic">Module 1: Introduction to OOPS</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Create a class <code>BankAccount</code> with a private <code>balance</code> (int, starts at 0) and an <code>owner</code> name.</p>
+<p>Methods:</p>
+<ul>
+<li><code>deposit(int amount)</code>: adds the amount only if it's positive.</li>
+<li><code>withdraw(int amount)</code>: returns <code>true</code> and subtracts if the balance is enough; otherwise returns <code>false</code> and changes nothing.</li>
+<li><code>getBalance()</code>: returns the balance.</li>
+</ul>
+<p>In <code>main</code>, for owner <em>Asha</em>: deposit 1000, deposit -50, withdraw 300, withdraw 900, then print the balance. Print the result of each withdrawal.</p></div></div>
+<h2>Expected Output</h2>
+<pre><code class="language-text">Withdraw 300: true
+Withdraw 900: false
+Asha's balance: 700
+</code></pre>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p><code>withdraw</code> must check <code>amount &lt;= balance</code> before changing anything.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>The negative deposit should be silently ignored, so the balance after deposits is 1000.</p></div></details>
+<h2>Approach</h2>
+<details class="callout note"><summary>Approach</summary><div class="callout-body"><p>Keep <code>balance</code> private so only the methods can change it. <code>deposit</code> validates the amount, <code>withdraw</code> validates both the amount and the available balance and reports success as a boolean. Print the boolean results as <code>true</code>/<code>false</code> (C++ needs <code>std::boolalpha</code> to match Java).</p></div></details>
+<h2>Solution</h2>
+<details class="callout success"><summary>Java</summary><div class="callout-body"><pre><code class="language-java">public class Main {
+    static class BankAccount {
+        private final String owner;
+        private int balance = 0;
+
+        BankAccount(String owner) { this.owner = owner; }
+
+        void deposit(int amount) {
+            if (amount &gt; 0) balance += amount;
+        }
+
+        boolean withdraw(int amount) {
+            if (amount &lt;= 0 || amount &gt; balance) return false;
+            balance -= amount;
+            return true;
+        }
+
+        int getBalance() { return balance; }
+        String getOwner() { return owner; }
+    }
+
+    public static void main(String[] args) {
+        BankAccount acc = new BankAccount(&quot;Asha&quot;);
+        acc.deposit(1000);
+        acc.deposit(-50);
+        System.out.println(&quot;Withdraw 300: &quot; + acc.withdraw(300));
+        System.out.println(&quot;Withdraw 900: &quot; + acc.withdraw(900));
+        System.out.println(acc.getOwner() + &quot;'s balance: &quot; + acc.getBalance());
+    }
+}
+</code></pre></div></details>
+<details class="callout success"><summary>C++</summary><div class="callout-body"><pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+class BankAccount {
+    std::string owner;
+    int balance = 0;
+public:
+    explicit BankAccount(std::string owner) : owner(std::move(owner)) {}
+
+    void deposit(int amount) {
+        if (amount &gt; 0) balance += amount;
+    }
+
+    bool withdraw(int amount) {
+        if (amount &lt;= 0 || amount &gt; balance) return false;
+        balance -= amount;
+        return true;
+    }
+
+    int getBalance() const { return balance; }
+    const std::string&amp; getOwner() const { return owner; }
+};
+
+int main() {
+    BankAccount acc(&quot;Asha&quot;);
+    acc.deposit(1000);
+    acc.deposit(-50);
+    std::cout &lt;&lt; std::boolalpha;
+    std::cout &lt;&lt; &quot;Withdraw 300: &quot; &lt;&lt; acc.withdraw(300) &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;Withdraw 900: &quot; &lt;&lt; acc.withdraw(900) &lt;&lt; std::endl;
+    std::cout &lt;&lt; acc.getOwner() &lt;&lt; &quot;'s balance: &quot; &lt;&lt; acc.getBalance() &lt;&lt; std::endl;
+}
+</code></pre></div></details>
+<hr />
+<p><a href="../oops/oops-005-attributes-and-methods.html">← Prev</a> · <a href="../oops/00-oops-index.html">OOPs</a> · <a href="../oops/oops-007-constructors.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

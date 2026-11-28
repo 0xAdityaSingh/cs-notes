@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Access Modifiers · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="oops/oops-011-access-modifiers.html" data-default="0"> Mark as done</label><h1>Access Modifiers</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">OOPs</span> <span class="badge topic">Module 2: Core Principles of OOPS</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Access modifiers</strong> control <strong>who can see and use</strong> a class's members. Java has <strong>four</strong> levels: <code>public</code>, <code>protected</code>, <strong>package-private</strong> (no keyword) and <code>private</code>. C++ has <strong>three</strong> (<code>public</code>, <code>protected</code>, <code>private</code>), applied in sections, plus <code>friend</code> to grant a specific function or class full access.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Java <code>private</code>:</strong> only inside the same top-level class (nested classes share access).</li>
+<li><strong>Java package-private (default):</strong> any class in the same package. C++ has no equivalent.</li>
+<li><strong>Java <code>protected</code>:</strong> same package <strong>plus</strong> subclasses (even in other packages). C++ <code>protected</code>: only the class and its derived classes.</li>
+<li><strong><code>public</code>:</strong> everywhere.</li>
+<li>C++ <code>class</code> members default to <code>private</code>, <code>struct</code> members to <code>public</code>. Java top-level classes can only be <code>public</code> or package-private.</li>
+<li>C++ also has <strong>inheritance access</strong> (<code>class B : private A</code>), which Java lacks: Java inheritance is always public.</li>
+<li>Rule of thumb: start with the most restrictive level and widen only when needed.</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th>Access from</th>
+<th>Java <code>private</code></th>
+<th>Java default</th>
+<th>Java <code>protected</code></th>
+<th>Java <code>public</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Same class</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Same package</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Subclass, other package</td>
+<td>No</td>
+<td>No</td>
+<td>Yes (via inheritance)</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Anywhere else</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Access from</th>
+<th>C++ <code>private</code></th>
+<th>C++ <code>protected</code></th>
+<th>C++ <code>public</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Same class / <code>friend</code></td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Derived class</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Anywhere else</td>
+<td>No</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Java</strong></p>
+<pre><code class="language-java">// file: Main.java
+public class Main {
+    static class Account {
+        public String owner = &quot;Asha&quot;;     // anyone
+        protected int tier = 1;           // package + subclasses
+        int branch = 42;                  // package-private: same package only
+        private double pin = 1234;        // this top-level class only (Main and its nested classes)
+    }
+
+    static class Premium extends Account {
+        int upgrade() { return ++tier; }  // protected is visible to subclasses
+    }
+
+    public static void main(String[] args) {
+        Premium p = new Premium();
+        System.out.println(p.owner + &quot; &quot; + p.upgrade() + &quot; &quot; + p.branch);
+        // p.pin is visible here only because Main encloses Account;
+        // from another top-level class it would not compile.
+    }
+}
+</code></pre>
+<p><strong>C++</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+class Account {
+public:
+    std::string owner = &quot;Asha&quot;;
+protected:
+    int tier = 1;
+private:
+    int pin = 1234;
+    friend void audit(const Account&amp; a);   // friend may read private members
+};
+
+class Premium : public Account {
+public:
+    int upgrade() { return ++tier; }       // protected is visible to derived classes
+    // int leak() { return pin; }          // error: pin is private to Account
+};
+
+void audit(const Account&amp; a) { std::cout &lt;&lt; &quot;pin ends in &quot; &lt;&lt; a.pin % 10 &lt;&lt; &quot;\n&quot;; }
+
+int main() {
+    Premium p;
+    std::cout &lt;&lt; p.owner &lt;&lt; &quot; &quot; &lt;&lt; p.upgrade() &lt;&lt; &quot;\n&quot;;
+    audit(p);
+}
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What are Java's four access levels?</summary><div class="callout-body"><p>public (everywhere), protected (same package plus subclasses), package-private / default with no keyword (same package only) and private (only inside the top-level class).</p></div></details>
+<details class="callout question"><summary>How does Java's protected differ from C++'s protected?</summary><div class="callout-body"><p>Java's protected also grants access to every class in the same package; C++'s protected is limited to the class itself, its derived classes and friends.</p></div></details>
+<details class="callout question"><summary>What is a friend in C++, and does Java have it?</summary><div class="callout-body"><p>A friend function or class is given full access to another class's private and protected members. Java has no friend keyword; the closest is package-private access or nesting classes.</p></div></details>
+<hr />
+<p><a href="../oops/oops-010-practice-encapsulation.html">← Prev</a> · <a href="../oops/00-oops-index.html">OOPs</a> · <a href="../oops/oops-012-practice-access-modifiers.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

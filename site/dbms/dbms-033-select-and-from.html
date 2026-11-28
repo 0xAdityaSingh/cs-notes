@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SELECT AND FROM · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-033-select-and-from.html" data-default="0"> Mark as done</label><h1>SELECT AND FROM</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 6: Querying Essentials</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><code>SELECT</code> chooses <strong>which columns</strong> (or computed expressions) appear in the result, and <code>FROM</code> names <strong>which table</strong> they come from. They're the minimum for any query: everything else narrows, groups or orders what these two produce.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><code>SELECT *</code> returns every column; fine for exploring, avoid in production code (fetches extra data, breaks when columns change).</li>
+<li>List columns explicitly: <code>SELECT name, dept FROM employees;</code>.</li>
+<li>Expressions are allowed: <code>SELECT name, salary / 1000 AS salary_k</code>.</li>
+<li>Column order in the result follows the order in the SELECT list.</li>
+<li><code>FROM</code> can be a table, a view, a subquery (derived table) or a join of several tables.</li>
+<li>MySQL allows <code>SELECT 1 + 1;</code> with no FROM (SQL standard uses <code>FROM DUAL</code>).</li>
+</ul>
+<h2>Example</h2>
+<p>Examples on this page use this <code>employees</code> table:</p>
+<table>
+<thead>
+<tr>
+<th>id</th>
+<th>name</th>
+<th>dept</th>
+<th>salary</th>
+<th>manager_id</th>
+<th>email</th>
+<th>hired</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Asha</td>
+<td>Eng</td>
+<td>90000</td>
+<td>NULL</td>
+<td>asha@corp.com</td>
+<td>2019-03-01</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Ben</td>
+<td>Eng</td>
+<td>75000</td>
+<td>1</td>
+<td>ben@corp.com</td>
+<td>2020-07-15</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Chen</td>
+<td>Sales</td>
+<td>60000</td>
+<td>NULL</td>
+<td>chen@corp.com</td>
+<td>2018-01-10</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Dia</td>
+<td>Sales</td>
+<td>52000</td>
+<td>3</td>
+<td>NULL</td>
+<td>2021-05-20</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Eli</td>
+<td>HR</td>
+<td>48000</td>
+<td>NULL</td>
+<td>eli@mail.org</td>
+<td>2022-09-01</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Fay</td>
+<td>Eng</td>
+<td>NULL</td>
+<td>1</td>
+<td>fay@corp.com</td>
+<td>2023-02-11</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sql">SELECT name, dept, salary
+FROM employees;
+</code></pre>
+<p>Result:</p>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>dept</th>
+<th>salary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Asha</td>
+<td>Eng</td>
+<td>90000</td>
+</tr>
+<tr>
+<td>Ben</td>
+<td>Eng</td>
+<td>75000</td>
+</tr>
+<tr>
+<td>Chen</td>
+<td>Sales</td>
+<td>60000</td>
+</tr>
+<tr>
+<td>Dia</td>
+<td>Sales</td>
+<td>52000</td>
+</tr>
+<tr>
+<td>Eli</td>
+<td>HR</td>
+<td>48000</td>
+</tr>
+<tr>
+<td>Fay</td>
+<td>Eng</td>
+<td>NULL</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Why avoid SELECT * in application code?</summary><div class="callout-body"><p>It transfers columns you don't need, prevents covering-index optimisations, and silently changes the result shape when someone adds or reorders columns.</p></div></details>
+<details class="callout question"><summary>Can SELECT return values that aren't stored columns?</summary><div class="callout-body"><p>Yes: expressions, constants, function calls and aliases, e.g. <code>SELECT name, salary * 12 AS yearly</code>.</p></div></details>
+<details class="callout question"><summary>What does FROM accept besides a table name?</summary><div class="callout-body"><p>A view, a derived table (subquery in parentheses with an alias), or several tables combined with joins.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-032-query-fundamentals.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-034-where.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

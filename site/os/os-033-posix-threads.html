@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>POSIX Threads · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-033-posix-threads.html" data-default="0"> Mark as done</label><h1>POSIX Threads</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 5: Threads and Multithreading in Operating System</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>POSIX Threads (pthreads)</strong> is the standard C API for creating and synchronising threads on UNIX-like systems. Its key calls create a thread, wait for it to finish, and protect shared data with mutexes and condition variables.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><code>pthread_create(&amp;tid, attr, func, arg)</code>: start a thread running <code>func(arg)</code>.</li>
+<li><code>pthread_join(tid, &amp;ret)</code>: wait for a thread to finish and get its return value.</li>
+<li><code>pthread_exit(ret)</code>: end the calling thread.</li>
+<li><code>pthread_detach(tid)</code>: the thread's resources are freed automatically when it ends (no join).</li>
+<li>Synchronization: <code>pthread_mutex_lock/unlock</code>, <code>pthread_cond_wait/signal</code>, <code>pthread_rwlock_*</code>.</li>
+<li>Compile with <code>-pthread</code>.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-c">#include &lt;pthread.h&gt;
+#include &lt;stdio.h&gt;
+
+int counter = 0;
+pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+
+void* work(void* arg) {
+    for (int i = 0; i &lt; 100000; i++) {
+        pthread_mutex_lock(&amp;lock);
+        counter++;                 // protected update
+        pthread_mutex_unlock(&amp;lock);
+    }
+    return NULL;
+}
+
+int main() {
+    pthread_t t1, t2;
+    pthread_create(&amp;t1, NULL, work, NULL);
+    pthread_create(&amp;t2, NULL, work, NULL);
+    pthread_join(t1, NULL);
+    pthread_join(t2, NULL);
+    printf(&quot;%d\n&quot;, counter);      // 200000
+}
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What does pthread_join do?</summary><div class="callout-body"><p>It blocks the calling thread until the target thread terminates, and optionally retrieves its return value. It also releases the finished thread's resources.</p></div></details>
+<details class="callout question"><summary>Difference between joinable and detached threads?</summary><div class="callout-body"><p>A joinable thread must be joined to reclaim its resources and obtain its result; a detached thread's resources are released automatically when it ends, and it can't be joined.</p></div></details>
+<details class="callout question"><summary>What happens if two threads increment a shared counter without a mutex?</summary><div class="callout-body"><p><code>counter++</code> is a read-modify-write sequence, so the updates can interleave and some increments are lost. The final value ends up below what's expected.</p></div></details>
+<hr />
+<p><a href="../os/os-032-multithreading-models-in-os.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-034-thread-pools.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

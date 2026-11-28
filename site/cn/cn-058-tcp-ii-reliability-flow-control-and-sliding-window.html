@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TCP-II: Reliability, Flow Control and Sliding Window · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-058-tcp-ii-reliability-flow-control-and-sliding-window.html" data-default="0"> Mark as done</label><h1>TCP-II: Reliability, Flow Control and Sliding Window</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 7: Transport Layer</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>TCP delivers a <strong>reliable, ordered byte stream</strong> over an unreliable network. It uses <strong>acknowledgements</strong>, <strong>retransmission timers</strong> and <strong>checksums</strong> for reliability, and a <strong>sliding window</strong> so many segments can be in flight at once. <strong>Flow control</strong> stops a fast sender from overwhelming a slow receiver: the receiver advertises its free buffer space as the <strong>receive window (rwnd)</strong>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Cumulative ACKs:</strong> ACK n means "I've received every byte before n".</li>
+<li><strong>Retransmission:</strong> on a <strong>timeout (RTO)</strong>, computed from smoothed RTT and its variance, or on <strong>3 duplicate ACKs</strong> (fast retransmit).</li>
+<li><strong>SACK</strong> (selective acknowledgement) lets the receiver report exactly which blocks arrived, so only missing ones are resent.</li>
+<li><strong>Sliding window:</strong> the sender may have up to <code>min(rwnd, cwnd)</code> unacknowledged bytes in flight.</li>
+<li><strong>Flow control:</strong> the receiver advertises rwnd in each ACK; <strong>rwnd = 0</strong> pauses the sender, which then sends <strong>window probes</strong>.</li>
+<li>Sliding-window protocols: <strong>Go-Back-N</strong> (resend everything from the lost segment) vs <strong>Selective Repeat</strong> (resend only the lost one). TCP with SACK behaves like selective repeat.</li>
+<li>Throughput limit: at most one window per RTT, so max throughput ≈ window / RTT.</li>
+</ul>
+<h2>Example</h2>
+<p>Window of 4 segments; segment 2 is lost.</p>
+<pre class="mermaid">sequenceDiagram
+    participant S as Sender
+    participant R as Receiver
+    S-&gt;&gt;R: Seg 1
+    S-xR: Seg 2 (lost)
+    S-&gt;&gt;R: Seg 3
+    S-&gt;&gt;R: Seg 4
+    R-&gt;&gt;S: ACK 2 (expecting seg 2)
+    R-&gt;&gt;S: ACK 2 (duplicate)
+    R-&gt;&gt;S: ACK 2 (duplicate)
+    Note over S: Duplicate ACKs or timeout: retransmit
+    S-&gt;&gt;R: Seg 2 (retransmitted)
+    R-&gt;&gt;S: ACK 5 (segments 3 and 4 were buffered)
+</pre>
+<ul>
+<li><strong>Go-Back-N</strong> would resend segments 2, 3 and 4.</li>
+<li><strong>Selective Repeat</strong> (TCP with SACK, and buffering at the receiver) resends only segment 2.</li>
+</ul>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How does TCP ensure reliable delivery?</summary><div class="callout-body"><p>Sequence numbers to order and detect missing data, checksums to detect corruption, acknowledgements to confirm receipt, and retransmission on timeout or triple duplicate ACK. Duplicates are discarded using sequence numbers.</p></div></details>
+<details class="callout question"><summary>What is TCP flow control?</summary><div class="callout-body"><p>A mechanism that stops the sender overrunning the receiver's buffer: the receiver advertises its available buffer space (rwnd) in every ACK, and the sender keeps unacknowledged data within that window.</p></div></details>
+<details class="callout question"><summary>Go-Back-N vs Selective Repeat?</summary><div class="callout-body"><p>Go-Back-N retransmits the lost segment and every segment sent after it, and the receiver discards out-of-order segments. Selective Repeat retransmits only the lost segment, and the receiver buffers out-of-order segments, which uses bandwidth better but needs more buffering and bookkeeping.</p></div></details>
+<hr />
+<p><a href="../cn/cn-057-tcp-i-connection-setup-and-numbering.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-059-tcp-iii-congestion-control-and-connection-closing.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

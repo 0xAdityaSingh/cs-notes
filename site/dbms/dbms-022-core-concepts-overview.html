@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Core Concepts (Overview) · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-022-core-concepts-overview.html" data-default="0"> Mark as done</label><h1>Core Concepts (Overview)</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 4: Database Design</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Database design uses a small set of core concepts: <strong>entities</strong> (things you store data about), <strong>attributes</strong> (their properties), <strong>relationships</strong> (how entities are connected), <strong>keys</strong> (how rows are identified and linked), <strong>constraints</strong> (rules) and <strong>normalization</strong> (removing redundancy). The rest of this module goes through each in depth.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Entity:</strong> a real-world thing or concept, e.g. Customer, Order, Product.</li>
+<li><strong>Attribute:</strong> a property of an entity, e.g. name, price.</li>
+<li><strong>Relationship:</strong> an association, e.g. Customer <em>places</em> Order.</li>
+<li><strong>Cardinality:</strong> how many: one-to-one, one-to-many, many-to-many.</li>
+<li><strong>Keys:</strong> primary, candidate, foreign, composite, surrogate.</li>
+<li><strong>Normalization:</strong> organise tables to avoid redundancy and anomalies (1NF, 2NF, 3NF, BCNF).</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">erDiagram
+    CUSTOMER ||--o{ ORDER : places
+    ORDER ||--|{ ORDER_ITEM : contains
+    PRODUCT ||--o{ ORDER_ITEM : &quot;is in&quot;
+    CUSTOMER {
+        int id PK
+        string name
+        string email
+    }
+    ORDER {
+        int id PK
+        int customer_id FK
+        date placed_on
+    }
+    ORDER_ITEM {
+        int order_id PK
+        int product_id PK
+        int quantity
+    }
+    PRODUCT {
+        int id PK
+        string name
+        decimal price
+    }
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is an entity versus an attribute?</summary><div class="callout-body"><p>An entity is a thing with independent existence you store data about (Customer); an attribute is a property describing it (customer name).</p></div></details>
+<details class="callout question"><summary>How is a many-to-many relationship stored in tables?</summary><div class="callout-body"><p>With a junction (associative) table holding foreign keys to both sides, e.g. order_items(order_id, product_id, quantity).</p></div></details>
+<details class="callout question"><summary>What is the purpose of normalization?</summary><div class="callout-body"><p>To organise data so each fact is stored once, removing redundancy and the update, insert and delete anomalies it causes.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-021-importance-raw-data-and-pain.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-023-mental-model-first-principle.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

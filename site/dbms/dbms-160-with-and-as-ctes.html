@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WITH and AS (CTEs) · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-160-with-and-as-ctes.html" data-default="0"> Mark as done</label><h1>WITH and AS (CTEs)</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 12: CTEs and Temp Structures</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A CTE starts with <strong><code>WITH name AS (subquery)</code></strong> and is followed by the main query that uses it. You can define <strong>several CTEs</strong> in one <code>WITH</code>, separated by commas, and each can refer to the ones defined before it. Optionally list column names: <code>WITH name (col1, col2) AS (...)</code>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Syntax: <code>WITH cte_name AS (SELECT ...) SELECT ... FROM cte_name;</code></li>
+<li>Multiple CTEs: <code>WITH a AS (...), b AS (SELECT ... FROM a) SELECT ...</code> (only one <code>WITH</code> keyword).</li>
+<li>A later CTE can reference an earlier one, not the other way round (unless <code>RECURSIVE</code>).</li>
+<li>Column list form: <code>WITH totals (dept, total) AS (SELECT dept, SUM(salary) ...)</code>.</li>
+<li>CTEs also work at the start of <code>INSERT ... SELECT</code>, <code>UPDATE</code> and <code>DELETE</code> statements in MySQL 8.</li>
+<li>The optimizer may <strong>merge</strong> a CTE into the main query or <strong>materialize</strong> it once; you write it for clarity either way.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-sql">WITH eng AS (                       -- step 1: filter
+    SELECT * FROM employees WHERE dept = 'Eng'
+),
+stats AS (                          -- step 2: summarise step 1
+    SELECT COUNT(*) AS headcount, MAX(salary) AS top_salary
+    FROM eng
+)
+SELECT headcount, top_salary FROM stats;
+</code></pre>
+<p>With <code>employees</code> = Asha (Eng, 120000), Ben (Eng, 90000), Cara (Sales, 70000), Dev (Eng, 80000), Eli (Sales, 60000), Fay (Eng, 70000):</p>
+<table>
+<thead>
+<tr>
+<th>headcount</th>
+<th>top_salary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4</td>
+<td>120000</td>
+</tr>
+</tbody>
+</table>
+<pre class="mermaid">flowchart LR
+    T[(employees)] --&gt; A[&quot;eng: WHERE dept = 'Eng'&quot;]
+    A --&gt; B[&quot;stats: COUNT, MAX&quot;]
+    B --&gt; R[Final SELECT]
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How do you define two CTEs in one query?</summary><div class="callout-body"><p>Use a single WITH followed by comma-separated definitions: <code>WITH a AS (...), b AS (...) SELECT ...</code>. Writing WITH twice is a syntax error.</p></div></details>
+<details class="callout question"><summary>Can a CTE reference another CTE?</summary><div class="callout-body"><p>Yes, a CTE can use any CTE defined earlier in the same WITH clause. Referring to a later one (or itself) needs WITH RECURSIVE.</p></div></details>
+<details class="callout question"><summary>Does a CTE improve performance?</summary><div class="callout-body"><p>Not by itself. It's mainly for readability. MySQL may merge it into the outer query or materialize it once; when it's referenced several times, materialization can avoid recomputing it.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-159-ctes-and-temporary-tables.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-161-non-recursive-ctes.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

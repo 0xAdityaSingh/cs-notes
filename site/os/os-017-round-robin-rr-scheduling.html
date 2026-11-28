@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Round Robin (RR) Scheduling · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-017-round-robin-rr-scheduling.html" data-default="0"> Mark as done</label><h1>Round Robin (RR) Scheduling</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 3: CPU Scheduling Algorithms in Operating System</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Round Robin (RR)</strong> gives each ready process a fixed <strong>time quantum</strong> (time slice) in turn. If a process doesn't finish within its quantum, it's preempted and goes to the <strong>back</strong> of the ready queue. It's the classic algorithm for <strong>time-sharing</strong> systems because it gives good response time.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Preemptive FCFS with a time quantum <code>q</code>.</li>
+<li>No starvation; every process gets the CPU within <code>(n−1)·q</code> time.</li>
+<li><strong>Large q</strong> → behaves like FCFS. <strong>Small q</strong> → too many context switches.</li>
+<li>Rule of thumb: ~80% of CPU bursts should be shorter than <code>q</code>.</li>
+<li>Average waiting time is often higher than SJF, but response time is much better.</li>
+<li>Convention when times tie: a newly arrived process enters the queue <strong>before</strong> the preempted one.</li>
+</ul>
+<h2>Example</h2>
+<p>Time quantum = 2.</p>
+<table>
+<thead>
+<tr>
+<th>Process</th>
+<th>AT</th>
+<th>BT</th>
+<th>CT</th>
+<th>TAT</th>
+<th>WT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1</td>
+<td>0</td>
+<td>5</td>
+<td>11</td>
+<td>11</td>
+<td>6</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>1</td>
+<td>3</td>
+<td>10</td>
+<td>9</td>
+<td>6</td>
+</tr>
+<tr>
+<td>P3</td>
+<td>2</td>
+<td>1</td>
+<td>5</td>
+<td>3</td>
+<td>2</td>
+</tr>
+<tr>
+<td>P4</td>
+<td>3</td>
+<td>2</td>
+<td>9</td>
+<td>6</td>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+<p><img src="../assets/gantt-6e36e700.svg" alt="gantt-6e36e700.svg" loading="lazy"></p>
+<p>Average TAT = 29/4 = <strong>7.25</strong>, average WT = 18/4 = <strong>4.5</strong>.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How does the time quantum affect Round Robin?</summary><div class="callout-body"><p>Too large and RR degenerates into FCFS with poor response time; too small and context-switch overhead dominates. It should be large relative to the context-switch time but small enough for good responsiveness.</p></div></details>
+<details class="callout question"><summary>Does Round Robin cause starvation?</summary><div class="callout-body"><p>No. Each process gets a turn every cycle through the ready queue.</p></div></details>
+<details class="callout question"><summary>Why is RR used in time-sharing systems?</summary><div class="callout-body"><p>It bounds how long any process waits for its next turn, giving every user quick, fair response.</p></div></details>
+<hr />
+<p><a href="../os/os-016-highest-response-ratio-next-hrrn-scheduling.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-018-priority-scheduling.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

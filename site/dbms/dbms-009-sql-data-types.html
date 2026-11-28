@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Data Types · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-009-sql-data-types.html" data-default="0"> Mark as done</label><h1>SQL Data Types</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 2: Core Foundations</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Every column has a <strong>data type</strong> that decides what values it can hold, how much space it uses and how it compares and sorts. Choosing the smallest correct type saves storage and memory and makes indexes faster.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Integers:</strong> <code>TINYINT</code> (1 B), <code>SMALLINT</code> (2 B), <code>MEDIUMINT</code> (3 B), <code>INT</code> (4 B), <code>BIGINT</code> (8 B); <code>UNSIGNED</code> doubles the positive range.</li>
+<li><strong>Exact decimals:</strong> <code>DECIMAL(p, s)</code> for money (never <code>FLOAT</code>).</li>
+<li><strong>Approximate:</strong> <code>FLOAT</code>, <code>DOUBLE</code> for scientific values.</li>
+<li><strong>Strings:</strong> <code>CHAR(n)</code> fixed length, <code>VARCHAR(n)</code> variable length, <code>TEXT</code> for long text; <code>ENUM</code> for a fixed set.</li>
+<li><strong>Date/time:</strong> <code>DATE</code>, <code>TIME</code>, <code>DATETIME</code> (no time zone), <code>TIMESTAMP</code> (stored in UTC, range 1970–2038), <code>YEAR</code>.</li>
+<li><strong>Other:</strong> <code>BOOLEAN</code> (alias of <code>TINYINT(1)</code>), <code>JSON</code>, <code>BLOB</code> for binary data.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-sql">CREATE TABLE products (
+    id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    sku         CHAR(8)        NOT NULL,      -- always 8 characters
+    name        VARCHAR(100)   NOT NULL,
+    price       DECIMAL(10, 2) NOT NULL,      -- up to 99,999,999.99, exact
+    in_stock    BOOLEAN        DEFAULT TRUE,
+    category    ENUM('book', 'toy', 'food'),
+    attributes  JSON,
+    created_at  DATETIME       DEFAULT CURRENT_TIMESTAMP
+);
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Use</th>
+<th>Avoid</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Money</td>
+<td><code>DECIMAL(10,2)</code></td>
+<td><code>FLOAT</code> (rounding errors)</td>
+</tr>
+<tr>
+<td>Age</td>
+<td><code>TINYINT UNSIGNED</code></td>
+<td><code>INT</code> (wastes space)</td>
+</tr>
+<tr>
+<td>Phone number</td>
+<td><code>VARCHAR(15)</code></td>
+<td><code>INT</code> (loses leading zeros, '+')</td>
+</tr>
+<tr>
+<td>Country code</td>
+<td><code>CHAR(2)</code></td>
+<td><code>VARCHAR(255)</code></td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>CHAR vs VARCHAR?</summary><div class="callout-body"><p>CHAR(n) always uses n characters (padded with spaces), good for fixed-length codes. VARCHAR(n) stores only the actual length plus 1–2 bytes, good for variable-length text.</p></div></details>
+<details class="callout question"><summary>Why use DECIMAL instead of FLOAT for money?</summary><div class="callout-body"><p>FLOAT and DOUBLE are binary approximations, so values like 0.1 can't be stored exactly and sums drift. DECIMAL stores exact base-10 values.</p></div></details>
+<details class="callout question"><summary>DATETIME vs TIMESTAMP?</summary><div class="callout-body"><p>DATETIME stores the date and time as given, with no time-zone conversion, range year 1000–9999. TIMESTAMP is converted to UTC for storage and back to the session time zone on read, and its range ends in 2038.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-008-working-with-databases-in-sql.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-010-creating-and-managing-tables-in-sql.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

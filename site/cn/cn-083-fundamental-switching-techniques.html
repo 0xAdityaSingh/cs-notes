@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fundamental Switching Techniques · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-083-fundamental-switching-techniques.html" data-default="0"> Mark as done</label><h1>Fundamental Switching Techniques</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 10: Switching Techniques</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The three fundamental switching techniques differ in <strong>when resources are reserved</strong> and <strong>what unit is forwarded</strong>. <strong>Circuit switching</strong> reserves a dedicated path before sending. <strong>Message switching</strong> sends the <strong>entire message</strong> hop by hop, storing it fully at each node. <strong>Packet switching</strong> splits data into <strong>packets</strong> that are stored and forwarded individually, sharing links with other traffic.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Circuit switching:</strong> setup → data transfer → teardown; bandwidth reserved even when idle.</li>
+<li><strong>Message switching:</strong> no setup; whole message is <strong>stored and forwarded</strong>; needs big buffers; large delays.</li>
+<li><strong>Packet switching:</strong> data broken into packets; <strong>statistical multiplexing</strong> of links; pipelining across hops.</li>
+<li>Packet switching has two flavours: <strong>datagram</strong> (each packet routed independently) and <strong>virtual circuit</strong> (path set up, packets follow it).</li>
+<li>Store-and-forward applies to message and packet switching, not to circuit switching.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart TD
+    S[Switching techniques] --&gt; C[Circuit switching]
+    S --&gt; M[Message switching]
+    S --&gt; P[Packet switching]
+    P --&gt; DG[Datagram]
+    P --&gt; VC[Virtual circuit]
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Which switching techniques use store-and-forward?</summary><div class="callout-body"><p>Message switching and packet switching. Circuit switching sends data straight through the reserved path without storing it at intermediate nodes.</p></div></details>
+<details class="callout question"><summary>What are the two types of packet switching?</summary><div class="callout-body"><p>Datagram (connectionless, each packet routed independently) and virtual circuit (connection-oriented, a logical path is set up and all packets follow it).</p></div></details>
+<details class="callout question"><summary>Which technique reserves resources in advance?</summary><div class="callout-body"><p>Circuit switching (and, to a lesser extent, virtual circuits, which may reserve buffers or bandwidth at setup).</p></div></details>
+<hr />
+<p><a href="../cn/cn-082-what-is-switching-and-why.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-084-circuit-switching.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

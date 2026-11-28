@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dates: Functions and Filtering · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-165-dates-functions-and-filtering.html" data-default="0"> Mark as done</label><h1>Dates: Functions and Filtering</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 13: Dates and Time</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Dates and times are some of the most queried columns: "orders this month", "users inactive for 30 days", "latest login". MySQL stores them in dedicated types (<code>DATE</code>, <code>DATETIME</code>, <code>TIMESTAMP</code>, <code>TIME</code>, <code>YEAR</code>) and provides functions to <strong>extract parts</strong>, <strong>shift</strong> dates, <strong>compute differences</strong>, <strong>format</strong> them and get the <strong>current</strong> time. Getting comparisons right, especially at day boundaries, is the main skill.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><code>DATE</code> = <code>'YYYY-MM-DD'</code>; <code>DATETIME</code> = <code>'YYYY-MM-DD hh:mm:ss'</code> (no time zone); <code>TIMESTAMP</code> is stored in UTC and converted to the session time zone.</li>
+<li>Extract parts: <code>YEAR()</code>, <code>MONTH()</code>, <code>DAY()</code>, <code>HOUR()</code>, <code>DAYNAME()</code>, <code>EXTRACT(unit FROM d)</code>.</li>
+<li>Shift: <code>DATE_ADD(d, INTERVAL 7 DAY)</code>, <code>DATE_SUB(d, INTERVAL 1 MONTH)</code>, or <code>d + INTERVAL 1 DAY</code>.</li>
+<li>Difference: <code>DATEDIFF(a, b)</code> (days) and <code>TIMESTAMPDIFF(unit, start, end)</code>.</li>
+<li>Format: <code>DATE_FORMAT(d, '%Y-%m')</code>; parse: <code>STR_TO_DATE('15/03/2024', '%d/%m/%Y')</code>.</li>
+<li>Prefer <strong>range filters</strong> (<code>d &gt;= '2024-03-01' AND d &lt; '2024-04-01'</code>) over wrapping the column in a function: they're correct for DATETIME and can use an index.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-sql">SELECT order_id,
+       DATE(created_at)                    AS order_day,
+       DATE_FORMAT(created_at, '%Y-%m')    AS order_month,
+       DATEDIFF(CURDATE(), created_at)     AS days_ago,
+       created_at + INTERVAL 7 DAY         AS return_deadline
+FROM orders
+WHERE created_at &gt;= '2024-03-01'
+  AND created_at &lt;  '2024-04-01';           -- all of March, index-friendly
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Part of a date</td>
+<td><code>YEAR()</code>, <code>MONTH()</code>, <code>DAY()</code>, <code>EXTRACT()</code></td>
+</tr>
+<tr>
+<td>Add / subtract time</td>
+<td><code>DATE_ADD</code>, <code>DATE_SUB</code>, <code>+ INTERVAL</code></td>
+</tr>
+<tr>
+<td>Gap between dates</td>
+<td><code>DATEDIFF</code>, <code>TIMESTAMPDIFF</code></td>
+</tr>
+<tr>
+<td>Display as text</td>
+<td><code>DATE_FORMAT</code></td>
+</tr>
+<tr>
+<td>Text to date</td>
+<td><code>STR_TO_DATE</code></td>
+</tr>
+<tr>
+<td>Now</td>
+<td><code>NOW()</code>, <code>CURDATE()</code>, <code>CURRENT_TIMESTAMP</code></td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>DATETIME vs TIMESTAMP in MySQL?</summary><div class="callout-body"><p>DATETIME stores the literal date and time with no time zone (range 1000–9999). TIMESTAMP is stored as UTC and converted to and from the session time zone (range 1970–2038), so the same row can display differently for users in different time zones.</p></div></details>
+<details class="callout question"><summary>Why is <code>WHERE YEAR(created_at) = 2024</code> worse than a range filter?</summary><div class="callout-body"><p>Wrapping the column in a function prevents MySQL from using an index on created_at, so it scans every row. <code>created_at &gt;= '2024-01-01' AND created_at &lt; '2025-01-01'</code> gives the same rows and can use the index.</p></div></details>
+<details class="callout question"><summary>How do you add 30 days to a date in MySQL?</summary><div class="callout-body"><p><code>DATE_ADD(d, INTERVAL 30 DAY)</code> or simply <code>d + INTERVAL 30 DAY</code>.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-164-find-missing-subtasks-for-each-task.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-166-date-and-time-part-extraction-using-year-month-day-hour-minute-and-second.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

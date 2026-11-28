@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Basics of Wireless Networking · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-119-basics-of-wireless-networking.html" data-default="0"> Mark as done</label><h1>Basics of Wireless Networking</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 13: Wireless Networking</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A Wi-Fi network is built around <strong>access points (APs)</strong> that bridge wireless clients (<strong>stations</strong>) to the wired network. Stations and an AP form a <strong>BSS</strong> identified by the AP's MAC address (<strong>BSSID</strong>); several APs sharing one network name (<strong>SSID</strong>) form an <strong>ESS</strong> that clients can roam across. Data travels on a <strong>channel</strong> within a frequency <strong>band</strong>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>SSID:</strong> the network name. <strong>BSSID:</strong> the MAC address of one AP radio. <strong>ESS:</strong> multiple APs, same SSID, one network.</li>
+<li><strong>Infrastructure mode</strong> (via an AP) vs <strong>ad hoc / IBSS</strong> (device to device) vs <strong>mesh</strong> (APs relay to each other).</li>
+<li><strong>2.4 GHz:</strong> longer range, crowded, only 3 non-overlapping 20 MHz channels (1, 6, 11).</li>
+<li><strong>5 GHz:</strong> many more channels, wider channels (40/80/160 MHz), shorter range; some channels need <strong>DFS</strong> (radar avoidance).</li>
+<li><strong>6 GHz</strong> (Wi-Fi 6E / 7): lots of clean spectrum, WPA3 required, shortest range.</li>
+<li>Signal quality: <strong>RSSI</strong> in dBm (−50 excellent, −70 usable, −80 poor) and <strong>SNR</strong>; better SNR → higher <strong>MCS</strong> (modulation like 1024-QAM) → faster rates.</li>
+<li><strong>MIMO:</strong> multiple antennas carry multiple <strong>spatial streams</strong> at once.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart LR
+    subgraph ESS[&quot;ESS: SSID HomeNet&quot;]
+        subgraph BSS1[&quot;BSS 1: BSSID aa:bb:cc:00:00:01&quot;]
+            AP1[AP 1]
+            L[Laptop] -.-&gt; AP1
+            P[Phone] -.-&gt; AP1
+        end
+        subgraph BSS2[&quot;BSS 2: BSSID aa:bb:cc:00:00:02&quot;]
+            AP2[AP 2]
+            T[Tablet] -.-&gt; AP2
+        end
+    end
+    AP1 --- SW[Switch / router]
+    AP2 --- SW
+    SW --- NET((Internet))
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Difference between SSID and BSSID?</summary><div class="callout-body"><p>The SSID is the human-readable network name, which can be shared by many APs. The BSSID is the MAC address of a specific AP radio and uniquely identifies one BSS.</p></div></details>
+<details class="callout question"><summary>Why are channels 1, 6 and 11 recommended on 2.4 GHz?</summary><div class="callout-body"><p>2.4 GHz channels are only 5 MHz apart but about 20 MHz wide, so neighbouring channels overlap. 1, 6 and 11 are the only three that don't overlap each other (in most regions).</p></div></details>
+<details class="callout question"><summary>2.4 GHz vs 5 GHz?</summary><div class="callout-body"><p>2.4 GHz travels further and through walls better but is crowded, with few channels and more interference. 5 GHz offers many more, wider channels and higher speeds, but has shorter range.</p></div></details>
+<hr />
+<p><a href="../cn/cn-118-wireless-networking-introduction.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-120-wi-fi-joining-flow.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

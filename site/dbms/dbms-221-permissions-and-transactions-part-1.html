@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Permissions and Transactions Part-1 · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-221-permissions-and-transactions-part-1.html" data-default="0"> Mark as done</label><h1>Permissions and Transactions Part-1</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 21: Transactions and Access Control</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A production database is shared by many users and applications, so two questions matter on every request: <strong>is this user allowed to do this?</strong> (<strong>access control</strong>: users, privileges, roles) and <strong>does this group of changes happen completely or not at all?</strong> (<strong>transactions</strong>). This part covers the first; Part 2 covers transactions.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>A MySQL account is <code>'user'@'host'</code>: the same name from different hosts is a different account.</li>
+<li><strong>Privileges</strong> control actions: SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, ALTER, INDEX, EXECUTE, GRANT OPTION, etc.</li>
+<li>Privilege levels: <strong>global</strong> (<code>*.*</code>), <strong>database</strong> (<code>db.*</code>), <strong>table</strong>, <strong>column</strong>, <strong>routine</strong>.</li>
+<li><strong>Roles</strong> (MySQL 8.0+) bundle privileges so you grant a role instead of many privileges per user.</li>
+<li><strong>Principle of least privilege:</strong> each app/user gets only what it needs (e.g. the web app gets no DROP).</li>
+<li>Manage with <code>CREATE USER</code>, <code>GRANT</code>, <code>REVOKE</code>, <code>ALTER USER</code>, <code>SHOW GRANTS</code>.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart LR
+    U1[&quot;'app'@'10.0.%'&quot;] --&gt; R1[role: app_rw]
+    U2[&quot;'analyst'@'%'&quot;] --&gt; R2[role: read_only]
+    R1 --&gt; P1[&quot;SELECT, INSERT, UPDATE, DELETE on shop.*&quot;]
+    R2 --&gt; P2[&quot;SELECT on shop.*&quot;]
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What identifies a MySQL account?</summary><div class="callout-body"><p>A user name plus a host pattern, written 'user'@'host'. The same user name connecting from a different host matches a different account with its own password and privileges.</p></div></details>
+<details class="callout question"><summary>What is the principle of least privilege?</summary><div class="callout-body"><p>Give each user or application only the minimum privileges needed for its job, so that a compromised or buggy client can do limited damage.</p></div></details>
+<details class="callout question"><summary>At what levels can privileges be granted in MySQL?</summary><div class="callout-body"><p>Global (<em>.</em>), database (db.*), table (db.tbl), column (specific columns of a table) and stored routine level.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-220-parameterized-queries-and-sql-injection.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-222-privileges-and-roles.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

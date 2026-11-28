@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTTP methods and status codes · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-063-http-methods-and-status-codes.html" data-default="0"> Mark as done</label><h1>HTTP methods and status codes</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 8: Application Layer</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>An <strong>HTTP method</strong> says <strong>what action</strong> the client wants on a resource (read, create, replace, update, delete). A <strong>status code</strong> in the response says <strong>what happened</strong>, grouped into five classes by the first digit.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>GET</strong> read; <strong>POST</strong> create / submit; <strong>PUT</strong> replace; <strong>PATCH</strong> partial update; <strong>DELETE</strong> remove; <strong>HEAD</strong> headers only; <strong>OPTIONS</strong> allowed methods (CORS preflight).</li>
+<li><strong>Safe</strong> methods don't change state: GET, HEAD, OPTIONS.</li>
+<li><strong>Idempotent</strong> methods give the same result if repeated: GET, HEAD, PUT, DELETE, OPTIONS. POST (and usually PATCH) are not.</li>
+<li><strong>1xx</strong> informational, <strong>2xx</strong> success, <strong>3xx</strong> redirection, <strong>4xx</strong> client error, <strong>5xx</strong> server error.</li>
+<li>Common codes: 200 OK, 201 Created, 204 No Content, 301 / 302 / 304, 400, 401, 403, 404, 409, 429, 500, 502, 503, 504.</li>
+<li>401 means not authenticated (who are you?); 403 means authenticated but not allowed.</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+<th>Typical cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200 OK</td>
+<td>Success</td>
+<td>GET returned data</td>
+</tr>
+<tr>
+<td>201 Created</td>
+<td>New resource made</td>
+<td>POST created a user</td>
+</tr>
+<tr>
+<td>204 No Content</td>
+<td>Success, empty body</td>
+<td>DELETE succeeded</td>
+</tr>
+<tr>
+<td>301 / 308</td>
+<td>Moved permanently</td>
+<td>URL changed for good</td>
+</tr>
+<tr>
+<td>302 / 307</td>
+<td>Temporary redirect</td>
+<td>Login redirect</td>
+</tr>
+<tr>
+<td>304 Not Modified</td>
+<td>Use your cached copy</td>
+<td>Conditional GET with ETag</td>
+</tr>
+<tr>
+<td>400 Bad Request</td>
+<td>Malformed request</td>
+<td>Invalid JSON</td>
+</tr>
+<tr>
+<td>401 Unauthorized</td>
+<td>Not authenticated</td>
+<td>Missing or expired token</td>
+</tr>
+<tr>
+<td>403 Forbidden</td>
+<td>Not permitted</td>
+<td>Valid user, no access</td>
+</tr>
+<tr>
+<td>404 Not Found</td>
+<td>No such resource</td>
+<td>Wrong URL</td>
+</tr>
+<tr>
+<td>409 Conflict</td>
+<td>State conflict</td>
+<td>Duplicate username</td>
+</tr>
+<tr>
+<td>429 Too Many Requests</td>
+<td>Rate limited</td>
+<td>Too many calls</td>
+</tr>
+<tr>
+<td>500 Internal Server Error</td>
+<td>Server bug</td>
+<td>Unhandled exception</td>
+</tr>
+<tr>
+<td>502 Bad Gateway</td>
+<td>Bad upstream reply</td>
+<td>Proxy can't reach the app</td>
+</tr>
+<tr>
+<td>503 Service Unavailable</td>
+<td>Overloaded / down</td>
+<td>Maintenance</td>
+</tr>
+<tr>
+<td>504 Gateway Timeout</td>
+<td>Upstream too slow</td>
+<td>Slow backend</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Difference between PUT and PATCH?</summary><div class="callout-body"><p>PUT replaces the entire resource with the request body and is idempotent. PATCH applies a partial update to some fields and isn't guaranteed to be idempotent.</p></div></details>
+<details class="callout question"><summary>Which HTTP methods are idempotent?</summary><div class="callout-body"><p>GET, HEAD, OPTIONS, PUT and DELETE. Repeating them leaves the server in the same state as sending them once. POST is not idempotent.</p></div></details>
+<details class="callout question"><summary>401 vs 403?</summary><div class="callout-body"><p>401 Unauthorized means the request lacks valid authentication; 403 Forbidden means the client is authenticated but doesn't have permission for the resource.</p></div></details>
+<hr />
+<p><a href="../cn/cn-062-http-request-response-model.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-064-http-versions.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

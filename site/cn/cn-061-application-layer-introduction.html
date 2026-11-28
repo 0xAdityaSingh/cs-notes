@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Application Layer Introduction · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-061-application-layer-introduction.html" data-default="0"> Mark as done</label><h1>Application Layer Introduction</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 8: Application Layer</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The <strong>application layer</strong> is the top layer, where network applications and their <strong>protocols</strong> live: the web (HTTP), email (SMTP, IMAP), name lookup (DNS), file transfer (FTP) and many more. It defines the <strong>messages</strong> applications exchange (their format, order and meaning) and relies on the transport layer (TCP or UDP) underneath to deliver them.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Application-layer protocols define message types, syntax, semantics and rules for when to send what.</li>
+<li>Two architectures: <strong>client-server</strong> (web, email) and <strong>peer-to-peer</strong> (BitTorrent, some VoIP).</li>
+<li>Processes talk through <strong>sockets</strong>, addressed by <strong>IP address + port</strong> (HTTP 80, HTTPS 443, DNS 53, SMTP 25).</li>
+<li>Each app picks a transport based on its needs: reliability (TCP), low latency / tolerance to loss (UDP), or QUIC for both.</li>
+<li>Open protocols are defined in <strong>RFCs</strong> (HTTP, SMTP); proprietary ones are app-specific (e.g. some messaging apps).</li>
+<li>In the TCP/IP model this layer also covers the OSI presentation and session layers (encoding, encryption, sessions).</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th>Application</th>
+<th>Protocol</th>
+<th>Transport</th>
+<th>Default port</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Web</td>
+<td>HTTP / HTTPS</td>
+<td>TCP (HTTP/3: QUIC over UDP)</td>
+<td>80 / 443</td>
+</tr>
+<tr>
+<td>Name lookup</td>
+<td>DNS</td>
+<td>UDP (TCP for large replies)</td>
+<td>53</td>
+</tr>
+<tr>
+<td>Sending email</td>
+<td>SMTP</td>
+<td>TCP</td>
+<td>25 / 587</td>
+</tr>
+<tr>
+<td>Reading email</td>
+<td>IMAP / POP3</td>
+<td>TCP</td>
+<td>143 (993) / 110 (995)</td>
+</tr>
+<tr>
+<td>File transfer</td>
+<td>FTP</td>
+<td>TCP</td>
+<td>21 (control), 20 (data)</td>
+</tr>
+<tr>
+<td>Remote shell</td>
+<td>SSH</td>
+<td>TCP</td>
+<td>22</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What does the application layer do?</summary><div class="callout-body"><p>It provides network services directly to applications and defines the protocols (message formats and rules) they use to communicate, such as HTTP, DNS, SMTP and FTP.</p></div></details>
+<details class="callout question"><summary>Client-server vs peer-to-peer architecture?</summary><div class="callout-body"><p>Client-server has an always-on server with a fixed address that serves many clients. Peer-to-peer has end hosts communicating directly, each acting as both client and server, which scales with the number of peers but is harder to manage.</p></div></details>
+<details class="callout question"><summary>How does an application choose between TCP and UDP?</summary><div class="callout-body"><p>TCP if it needs reliable, ordered delivery (web pages, email, file transfer). UDP if it values low latency and can tolerate or handle loss itself (DNS queries, VoIP, gaming, streaming), or QUIC to get reliability with lower latency.</p></div></details>
+<hr />
+<p><a href="../cn/cn-060-when-to-choose-tcp-udp.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-062-http-request-response-model.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

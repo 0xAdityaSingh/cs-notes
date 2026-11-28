@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitoring in OS · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-051-monitoring-in-os.html" data-default="0"> Mark as done</label><h1>Monitoring in OS</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 6: Process Synchronization and Concurrency Control</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A <strong>monitor</strong> is a high-level synchronization construct: an object or module that bundles <strong>shared data</strong>, the <strong>procedures</strong> that operate on it, and <strong>condition variables</strong>, with the guarantee that <strong>only one thread is active inside the monitor at a time</strong>. The compiler or runtime inserts the locking, so programmers can't forget it.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Mutual exclusion is <strong>automatic</strong> for all monitor procedures.</li>
+<li>Condition variables inside the monitor: <code>x.wait()</code> and <code>x.signal()</code>.</li>
+<li><strong>Hoare semantics:</strong> the signalled thread runs immediately. <strong>Mesa semantics:</strong> the signaller continues and the waiter re-checks later (used in practice).</li>
+<li>Java: every object is a monitor (<code>synchronized</code>, <code>wait()</code>, <code>notify()</code>, <code>notifyAll()</code>).</li>
+<li>Safer than raw semaphores: less risk of a mismatched wait/signal.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-java">class BoundedCounter {
+    private int count = 0;
+    private final int max = 10;
+
+    public synchronized void increment() throws InterruptedException {
+        while (count == max) wait();   // releases the monitor lock
+        count++;
+        notifyAll();
+    }
+
+    public synchronized void decrement() throws InterruptedException {
+        while (count == 0) wait();
+        count--;
+        notifyAll();
+    }
+}
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is a monitor?</summary><div class="callout-body"><p>A synchronization construct that encapsulates shared data with the procedures that access it, ensuring only one thread executes inside at a time, plus condition variables for waiting.</p></div></details>
+<details class="callout question"><summary>Monitor vs semaphore?</summary><div class="callout-body"><p>Semaphores are low-level and error-prone (you must place every wait and signal correctly). Monitors provide built-in mutual exclusion and structured condition waiting at the language level.</p></div></details>
+<details class="callout question"><summary>Hoare vs Mesa monitor semantics?</summary><div class="callout-body"><p>Hoare: on signal, the waiting thread runs immediately and the signaller waits. Mesa: the signaller continues; the woken thread is merely made runnable and must re-check its condition (hence while loops).</p></div></details>
+<hr />
+<p><a href="../os/os-050-condition-variables-in-os.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-052-readers-writers-problem.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

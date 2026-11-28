@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schema Design · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-024-schema-design.html" data-default="0"> Mark as done</label><h1>Schema Design</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 4: Database Design</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Schema design</strong> turns the conceptual model into concrete tables: choosing tables, column names and types, primary and foreign keys, constraints and naming conventions. A well-designed schema is self-documenting, enforces business rules, and supports the expected queries efficiently.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Consistent naming: plural or singular table names (pick one), <code>snake_case</code>, <code>&lt;table&gt;_id</code> for FKs.</li>
+<li>Every table gets a primary key; every relationship gets a foreign key.</li>
+<li>Choose the tightest correct type (<code>DECIMAL</code> for money, <code>DATE</code> for dates, not strings).</li>
+<li>Put business rules in constraints (<code>NOT NULL</code>, <code>UNIQUE</code>, <code>CHECK</code>).</li>
+<li>Add audit columns where needed: <code>created_at</code>, <code>updated_at</code>.</li>
+<li>Plan indexes from the query patterns: FKs, frequent filters and sort columns.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-sql">CREATE TABLE customers (
+    id          BIGINT AUTO_INCREMENT PRIMARY KEY,
+    email       VARCHAR(120) NOT NULL UNIQUE,
+    full_name   VARCHAR(100) NOT NULL,
+    created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE orders (
+    id           BIGINT AUTO_INCREMENT PRIMARY KEY,
+    customer_id  BIGINT NOT NULL,
+    status       ENUM('pending', 'paid', 'shipped', 'cancelled') NOT NULL DEFAULT 'pending',
+    total        DECIMAL(12, 2) NOT NULL CHECK (total &gt;= 0),
+    placed_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (customer_id) REFERENCES customers(id),
+    INDEX idx_orders_customer_placed (customer_id, placed_at)
+);
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What decisions go into schema design?</summary><div class="callout-body"><p>Tables and their columns, data types, primary keys, foreign keys and relationships, constraints, naming conventions, and indexes based on query patterns.</p></div></details>
+<details class="callout question"><summary>Why name foreign keys like customer_id?</summary><div class="callout-body"><p>It makes relationships obvious when reading queries and the schema, and keeps joins predictable (orders.customer_id = customers.id).</p></div></details>
+<details class="callout question"><summary>Should you add indexes during schema design?</summary><div class="callout-body"><p>Yes, for known access paths: foreign keys, frequent WHERE and ORDER BY columns. But avoid speculative indexes, since each one slows writes.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-023-mental-model-first-principle.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-025-entity-and-attributes.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

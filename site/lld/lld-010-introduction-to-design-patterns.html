@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introduction to Design Patterns · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-010-introduction-to-design-patterns.html" data-default="0"> Mark as done</label><h1>Introduction to Design Patterns</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 4: Creational Design Patterns</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A <strong>design pattern</strong> is a reusable, named solution to a problem that keeps coming up in object-oriented design. It isn't finished code you paste in: it's a <strong>template</strong> for arranging classes and objects, described by its intent, participants and trade-offs. The classic catalogue is the <strong>Gang of Four (GoF)</strong> book (1994), which groups 23 patterns into <strong>creational</strong>, <strong>structural</strong> and <strong>behavioural</strong> families.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Patterns give teams a <strong>shared vocabulary</strong>: "use a Strategy here" says a lot in three words.</li>
+<li><strong>Creational</strong> patterns control <em>how objects are created</em>; <strong>structural</strong> patterns control <em>how classes and objects are composed</em>; <strong>behavioural</strong> patterns control <em>how objects communicate and share responsibility</em>.</li>
+<li>Each pattern has: <strong>intent</strong>, <strong>problem</strong>, <strong>solution (participants)</strong>, <strong>consequences</strong>.</li>
+<li>Most patterns lean on two principles: <strong>program to an interface, not an implementation</strong>, and <strong>favour composition over inheritance</strong>.</li>
+<li>Patterns support SOLID: Strategy and Decorator → Open/Closed; Factory and DI → Dependency Inversion.</li>
+<li>Over-using patterns is an anti-pattern: add one when the problem it solves actually exists.</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Question it answers</th>
+<th>Patterns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Creational</strong></td>
+<td>How are objects created?</td>
+<td>Singleton, Factory Method, Abstract Factory, Builder, Prototype</td>
+</tr>
+<tr>
+<td><strong>Structural</strong></td>
+<td>How are classes and objects combined?</td>
+<td>Adapter, Decorator, Facade, Composite, Proxy, Bridge, Flyweight</td>
+</tr>
+<tr>
+<td><strong>Behavioural</strong></td>
+<td>How do objects talk and divide work?</td>
+<td>Iterator, Observer, Strategy, Command, Template Method, State, Chain of Responsibility, Visitor, Mediator, Memento (+ Interpreter)</td>
+</tr>
+</tbody>
+</table>
+<pre class="mermaid">flowchart TD
+    P[Design patterns] --&gt; C[Creational]
+    P --&gt; S[Structural]
+    P --&gt; B[Behavioural]
+    C --&gt; C1[&quot;Singleton, Factory Method, Abstract Factory, Builder, Prototype&quot;]
+    S --&gt; S1[&quot;Adapter, Decorator, Facade, Composite, Proxy, Bridge, Flyweight&quot;]
+    B --&gt; B1[&quot;Observer, Strategy, Command, State, Iterator, Template Method, ...&quot;]
+</pre>
+<p><strong>How to pick one in an interview:</strong> first name the <em>change</em> you expect (new types? new behaviours? new steps?), then pick the pattern that isolates that change behind an interface.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is a design pattern?</summary><div class="callout-body"><p>A general, reusable solution to a commonly occurring problem in software design. It describes how to structure classes and objects to solve that problem, not a specific piece of code.</p></div></details>
+<details class="callout question"><summary>What are the three categories of GoF design patterns?</summary><div class="callout-body"><p>Creational (object creation: Singleton, Factory Method, Abstract Factory, Builder, Prototype), structural (composition of classes and objects: Adapter, Decorator, Facade, Composite, Proxy, Bridge, Flyweight) and behavioural (communication and responsibility: Observer, Strategy, Command, State, Iterator, and others).</p></div></details>
+<details class="callout question"><summary>Can design patterns be harmful?</summary><div class="callout-body"><p>Yes. Applying a pattern where its problem doesn't exist adds indirection and classes with no benefit. Use a pattern when it removes real duplication or isolates a change you actually expect.</p></div></details>
+<hr />
+<p><a href="../lld/lld-009-class-uml-diagrams.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-011-singleton-design-pattern.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

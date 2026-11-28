@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interview Exercise · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-031-interview-exercise.html" data-default="0"> Mark as done</label><h1>Interview Exercise</h1>
+<p><span class="badge topic">DBMS</span> <span class="badge topic">Module 5: ER Modeling and Formal Database Design</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A typical design interview gives you a short product description and asks for a schema. Interviewers look for a structured approach: clarify requirements, identify entities and relationships, choose keys and constraints, normalize, then discuss indexes and trade-offs. Here's a worked exercise: design the database for a <strong>food-delivery app</strong>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Clarify scope: customers, restaurants, menu items, orders, delivery partners, payments, ratings.</li>
+<li>Entities and relationships first; tables second.</li>
+<li>State cardinalities out loud: one order belongs to one customer and one restaurant; an order has many items.</li>
+<li>Snapshot volatile data: store the <strong>price at order time</strong> in <code>order_items</code>, not just a link to the menu.</li>
+<li>Discuss indexes for the main queries (a customer's recent orders, a restaurant's active orders).</li>
+<li>Mention trade-offs: denormalized order totals, soft deletes, status history.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">erDiagram
+    CUSTOMER ||--o{ ORDER : places
+    RESTAURANT ||--o{ MENU_ITEM : offers
+    RESTAURANT ||--o{ ORDER : receives
+    ORDER ||--|{ ORDER_ITEM : contains
+    MENU_ITEM ||--o{ ORDER_ITEM : &quot;ordered as&quot;
+    DELIVERY_PARTNER |o--o{ ORDER : delivers
+    ORDER ||--o| PAYMENT : &quot;paid by&quot;
+    CUSTOMER {
+        bigint id PK
+        string phone UK
+        string name
+    }
+    RESTAURANT {
+        bigint id PK
+        string name
+        string city
+    }
+    MENU_ITEM {
+        bigint id PK
+        bigint restaurant_id FK
+        string name
+        decimal price
+        bool available
+    }
+    ORDER {
+        bigint id PK
+        bigint customer_id FK
+        bigint restaurant_id FK
+        bigint partner_id FK
+        string status
+        decimal total
+        datetime placed_at
+    }
+    ORDER_ITEM {
+        bigint order_id PK
+        bigint menu_item_id PK
+        int quantity
+        decimal unit_price &quot;price at order time&quot;
+    }
+    PAYMENT {
+        bigint id PK
+        bigint order_id FK
+        string method
+        string status
+    }
+    DELIVERY_PARTNER {
+        bigint id PK
+        string name
+        string vehicle_no
+    }
+</pre>
+<pre><code class="language-sql">-- index for &quot;show my recent orders&quot;
+CREATE INDEX idx_orders_customer_time ON orders (customer_id, placed_at DESC);
+-- index for &quot;restaurant dashboard: active orders&quot;
+CREATE INDEX idx_orders_restaurant_status ON orders (restaurant_id, status);
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Why store unit_price in order_items instead of reading it from menu_items?</summary><div class="callout-body"><p>Menu prices change. The order must record what the customer actually paid at the time, so the price is snapshotted into the order line.</p></div></details>
+<details class="callout question"><summary>How would you track every status change of an order?</summary><div class="callout-body"><p>Add an order_status_history(order_id, status, changed_at) table: append a row per change, keeping the current status on orders for fast reads.</p></div></details>
+<details class="callout question"><summary>What would you index first in this schema?</summary><div class="callout-body"><p>Foreign keys used in joins, and composite indexes for the main access paths: (customer_id, placed_at) for order history and (restaurant_id, status) for restaurant dashboards.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-030-choose-keys-from-business-rules.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-032-query-fundamentals.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

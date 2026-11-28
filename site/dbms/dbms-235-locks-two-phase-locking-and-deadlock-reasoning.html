@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Locks, two-phase locking and deadlock reasoning · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-235-locks-two-phase-locking-and-deadlock-reasoning.html" data-default="0"> Mark as done</label><h1>Locks, two-phase locking and deadlock reasoning</h1>
+<p><span class="badge topic">DBMS</span> <span class="badge topic">Module 22: Transaction Correctness and Concurrency</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Locks</strong> control concurrent access: a <strong>shared (S)</strong> lock allows reading, an <strong>exclusive (X)</strong> lock allows writing. <strong>Two-Phase Locking (2PL)</strong> guarantees conflict serializability: each transaction has a <strong>growing phase</strong> (acquire locks, release none) followed by a <strong>shrinking phase</strong> (release locks, acquire none). <strong>Strict 2PL</strong> holds exclusive locks until commit, which also gives strict (cascadeless) schedules. 2PL can <strong>deadlock</strong>, so systems detect or prevent cycles.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Compatibility: S–S compatible; S–X and X–X conflict.</li>
+<li><strong>Basic 2PL</strong> → conflict serializable, but cascading aborts are possible.</li>
+<li><strong>Strict 2PL:</strong> X locks held until commit/abort → strict schedules. <strong>Rigorous 2PL:</strong> all locks held until commit (used by most DBMSs).</li>
+<li><strong>Lock point:</strong> the moment a transaction acquires its last lock; ordering transactions by lock point gives the equivalent serial order.</li>
+<li>Deadlock handling: <strong>detection</strong> with a wait-for graph (InnoDB), <strong>timeouts</strong>, or <strong>prevention</strong> schemes (wait-die, wound-wait using timestamps).</li>
+<li><strong>Wait-die:</strong> older waits for younger; younger requesting from older dies. <strong>Wound-wait:</strong> older wounds (aborts) younger; younger waits for older.</li>
+<li>InnoDB adds <strong>intention locks</strong>, <strong>gap</strong> and <strong>next-key</strong> locks to prevent phantoms.</li>
+</ul>
+<h2>Example</h2>
+<p>2PL phases for T1 (reads A, writes B):</p>
+<p><img src="../assets/gantt-9036ba5d.svg" alt="gantt-9036ba5d.svg" loading="lazy"></p>
+<p>Growing phase up to t=2 (lock point), shrinking phase at commit (strict 2PL releases everything at once).</p>
+<p>Deadlock under 2PL:</p>
+<pre class="mermaid">flowchart LR
+    T1 --&gt;|&quot;waits for X(B), held by&quot;| T2
+    T2 --&gt;|&quot;waits for X(A), held by&quot;| T1
+</pre>
+<p>A cycle in the wait-for graph means deadlock: abort one transaction (the victim) and retry it.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is two-phase locking?</summary><div class="callout-body"><p>A protocol where each transaction acquires all its locks in a growing phase and releases them in a shrinking phase, never acquiring a lock after releasing one. It guarantees conflict-serializable schedules.</p></div></details>
+<details class="callout question"><summary>Why do databases use strict 2PL rather than basic 2PL?</summary><div class="callout-body"><p>Basic 2PL can release write locks before commit, letting others read uncommitted data and causing cascading aborts. Strict 2PL holds exclusive locks until commit, giving strict, easily recoverable schedules.</p></div></details>
+<details class="callout question"><summary>Explain wait-die and wound-wait.</summary><div class="callout-body"><p>Both use transaction timestamps (older = higher priority). Wait-die: an older transaction waits for a younger one; a younger one requesting a lock held by an older one aborts (dies). Wound-wait: an older transaction aborts (wounds) a younger lock holder; a younger one waits for an older one. Neither allows a cycle, so no deadlock.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-234-recoverable-cascadeless-and-strict-schedules.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-236-isolation-levels-and-mvcc.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

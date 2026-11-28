@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security Goals of Cryptography · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-104-security-goals-of-cryptography.html" data-default="0"> Mark as done</label><h1>Security Goals of Cryptography</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 12: Cryptography and Secure Protocols</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Cryptography aims to provide a few core <strong>security goals</strong>: <strong>confidentiality</strong> (only the right people can read the data), <strong>integrity</strong> (the data hasn't been changed), <strong>authentication</strong> (you know who you're talking to) and <strong>non-repudiation</strong> (a sender can't later deny sending a message). Each goal is met by a different cryptographic tool.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Confidentiality:</strong> encryption (AES, ChaCha20).</li>
+<li><strong>Integrity:</strong> hashes, MACs/HMACs, AEAD modes like AES-GCM.</li>
+<li><strong>Authentication:</strong> MACs (shared key), digital signatures and certificates (public key).</li>
+<li><strong>Non-repudiation:</strong> digital signatures, since only the private-key holder could have produced them. MACs can't provide it, because both sides share the key.</li>
+<li><strong>Availability</strong> is part of the CIA triad but isn't something encryption provides.</li>
+<li>Real protocols (TLS) combine all of these in one handshake.</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Question it answers</th>
+<th>Tool</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Confidentiality</td>
+<td>Can anyone else read it?</td>
+<td>Symmetric / asymmetric encryption</td>
+</tr>
+<tr>
+<td>Integrity</td>
+<td>Was it modified?</td>
+<td>Hash, MAC, AEAD</td>
+</tr>
+<tr>
+<td>Authentication</td>
+<td>Who sent it?</td>
+<td>MAC, digital signature, certificate</td>
+</tr>
+<tr>
+<td>Non-repudiation</td>
+<td>Can the sender deny it?</td>
+<td>Digital signature</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What are the main goals of cryptography?</summary><div class="callout-body"><p>Confidentiality, integrity, authentication and non-repudiation.</p></div></details>
+<details class="callout question"><summary>Why can't a MAC provide non-repudiation?</summary><div class="callout-body"><p>Both sender and receiver share the same key, so either could have produced the MAC. A third party can't tell who created it. A digital signature uses a private key only the signer holds.</p></div></details>
+<details class="callout question"><summary>Does encryption alone guarantee integrity?</summary><div class="callout-body"><p>No. Without an integrity check, an attacker can flip ciphertext bits and change the decrypted plaintext undetected. That's why modern protocols use authenticated encryption (AEAD) or encrypt-then-MAC.</p></div></details>
+<hr />
+<p><a href="../cn/cn-103-introduction-of-cryptography.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-105-basic-cryptography-terms.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

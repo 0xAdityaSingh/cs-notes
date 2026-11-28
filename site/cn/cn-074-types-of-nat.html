@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Types of NAT · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-074-types-of-nat.html" data-default="0"> Mark as done</label><h1>Types of NAT</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 9: NAT and Internet Edge Networking</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>NAT comes in three main forms. <strong>Static NAT</strong> maps one private IP to one fixed public IP. <strong>Dynamic NAT</strong> maps private IPs to public IPs taken from a <strong>pool</strong> as needed. <strong>PAT (Port Address Translation, NAT overload)</strong> maps many private IPs to <strong>one</strong> public IP using different <strong>ports</strong>, which is what home routers do.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Static NAT:</strong> one-to-one, permanent; used for servers that must be reachable from outside.</li>
+<li><strong>Dynamic NAT:</strong> one-to-one but temporary, from a pool; if the pool runs out, new hosts can't get out.</li>
+<li><strong>PAT / NAPT:</strong> many-to-one using ports; about 64K ports per public IP per protocol.</li>
+<li>Behaviour types also matter for peer-to-peer apps: <strong>full cone</strong>, <strong>restricted cone</strong>, <strong>port-restricted cone</strong> and <strong>symmetric</strong> NAT.</li>
+<li>Symmetric NAT uses a different mapping per destination, which breaks simple NAT traversal and needs relays (TURN).</li>
+<li><strong>CGNAT</strong> (carrier-grade NAT): the ISP adds another NAT layer shared by many customers.</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Mapping</th>
+<th>Public IPs needed</th>
+<th>Typical use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Static NAT</td>
+<td>1 private ↔ 1 public, fixed</td>
+<td>One per host</td>
+<td>Hosting a server</td>
+</tr>
+<tr>
+<td>Dynamic NAT</td>
+<td>1 private ↔ 1 public from a pool</td>
+<td>Pool</td>
+<td>Older enterprise setups</td>
+</tr>
+<tr>
+<td>PAT (overload)</td>
+<td>Many private → 1 public, by port</td>
+<td>One</td>
+<td>Home and office routers</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Static vs dynamic NAT?</summary><div class="callout-body"><p>Static NAT is a permanent one-to-one mapping between a private and public IP; dynamic NAT assigns a public IP from a pool to a private host temporarily, as needed.</p></div></details>
+<details class="callout question"><summary>What is PAT?</summary><div class="callout-body"><p>Port Address Translation (NAT overload): many private hosts share one public IP, distinguished by unique source ports in the translation table.</p></div></details>
+<details class="callout question"><summary>Why does symmetric NAT make peer-to-peer connections hard?</summary><div class="callout-body"><p>It creates a different public port for each destination, so a peer can't predict the port to reach you from your mapping with a STUN server. Connections then fall back to a relay (TURN).</p></div></details>
+<hr />
+<p><a href="../cn/cn-073-nat-packet-flow.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-075-snat-dnat-and-port-forwarding.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

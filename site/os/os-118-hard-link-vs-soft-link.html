@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hard Link vs Soft Link · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-118-hard-link-vs-soft-link.html" data-default="0"> Mark as done</label><h1>Hard Link vs Soft Link</h1>
+<p><span class="badge topic">Operating Systems</span> <span class="badge topic">Module 12: File System in Operating System</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A <strong>hard link</strong> is an additional <strong>directory entry pointing to the same inode</strong>: two names for the same file, and the data survives until every name is deleted. A <strong>soft (symbolic) link</strong> is a separate small file that contains the <strong>path</strong> of another file, like a shortcut; if the target is deleted, the symlink <strong>dangles</strong>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Hard link: same inode number; increments the inode's <strong>link count</strong>; data freed only when the count hits 0 and no process has it open.</li>
+<li>Hard links can't cross file systems and (normally) can't point to directories (to avoid cycles).</li>
+<li>Soft link: its own inode; stores a path; can point to directories and across file systems.</li>
+<li>Soft links break if the target is moved or deleted; hard links don't.</li>
+<li>Commands: <code>ln target name</code> (hard), <code>ln -s target name</code> (soft).</li>
+<li>Deleting a file (<code>rm</code>) actually just <strong>unlinks</strong> a name; that's why the system call is <code>unlink()</code>.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart LR
+    A[&quot;a.txt&quot;] --&gt; I[(inode 501: data)]
+    B[&quot;b.txt (hard link)&quot;] --&gt; I
+    S[&quot;s.txt (symlink)&quot;] --&gt;|&quot;stores the path a.txt&quot;| A
+</pre>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Hard link</th>
+<th>Soft link</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Points to</td>
+<td>Inode</td>
+<td>Path name</td>
+</tr>
+<tr>
+<td>Own inode</td>
+<td>No (shares one)</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Cross file systems</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Link to directories</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Target deleted</td>
+<td>Data still accessible</td>
+<td>Link dangles</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is the difference between a hard link and a soft link?</summary><div class="callout-body"><p>A hard link is another directory entry for the same inode, so it's indistinguishable from the original name. A soft link is a separate file containing a path to the target, so it breaks if the target is removed.</p></div></details>
+<details class="callout question"><summary>What happens to the data when you delete the original file but a hard link exists?</summary><div class="callout-body"><p>Nothing: deleting removes one name and decrements the link count. The data stays until the link count reaches zero and no process holds the file open.</p></div></details>
+<details class="callout question"><summary>Why can't hard links point to directories?</summary><div class="callout-body"><p>It could create cycles in the directory tree, breaking tools that traverse it and making the reference counting for directory deletion ambiguous.</p></div></details>
+<hr />
+<p><a href="../os/os-117-inode-fcb-and-file-metadata.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-119-file-permissions-and-acls.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

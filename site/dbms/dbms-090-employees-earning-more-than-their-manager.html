@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Employees Earning More Than Their Manager · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-090-employees-earning-more-than-their-manager.html" data-default="0"> Mark as done</label><h1>Employees Earning More Than Their Manager</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">SQL Practice</span> <span class="badge topic">Module 9: SQL Joins</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Each row of <code>employee</code> stores the employee's salary and the id of their manager (<code>NULL</code> for top-level managers). Managers are employees too.</p>
+<p>Return the <code>name</code> of every employee who earns <strong>strictly more</strong> than their manager.</p></div></div>
+<h2>Tables</h2>
+<p><code>employee</code></p>
+<table>
+<thead>
+<tr>
+<th>column</th>
+<th>type</th>
+<th>notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>INT</td>
+<td>primary key</td>
+</tr>
+<tr>
+<td>name</td>
+<td>VARCHAR(50)</td>
+<td></td>
+</tr>
+<tr>
+<td>salary</td>
+<td>INT</td>
+<td></td>
+</tr>
+<tr>
+<td>manager_id</td>
+<td>INT</td>
+<td>references <code>employee.id</code>; NULL if no manager</td>
+</tr>
+</tbody>
+</table>
+<h2>Example</h2>
+<p><code>employee</code></p>
+<table>
+<thead>
+<tr>
+<th>id</th>
+<th>name</th>
+<th>salary</th>
+<th>manager_id</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Joe</td>
+<td>70000</td>
+<td>3</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Henry</td>
+<td>80000</td>
+<td>4</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Sam</td>
+<td>60000</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Max</td>
+<td>90000</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Lia</td>
+<td>60000</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Output</strong></p>
+<table>
+<thead>
+<tr>
+<th>name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Joe</td>
+</tr>
+</tbody>
+</table>
+<p>Joe (70000) earns more than Sam (60000). Henry (80000) earns less than Max (90000). Lia (60000) earns the same as Sam, which is not <em>more</em>.</p>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>The employee and the manager live in the same table. Use it twice with two aliases.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Join each employee row to its manager's row, then compare the two salaries.</p></div></details>
+<h2>Approach</h2>
+<details class="callout note"><summary>Approach</summary><div class="callout-body"><p>Self join: alias the table as <code>e</code> (employee) and <code>m</code> (manager), matching <code>e.manager_id = m.id</code>. An inner join drops people with no manager, which is fine since they can't out-earn a manager. Keep rows where <code>e.salary &gt; m.salary</code>; equal salaries don't qualify.</p></div></details>
+<h2>Solution</h2>
+<details class="callout success"><summary>SQL (MySQL)</summary><div class="callout-body"><pre><code class="language-sql">SELECT e.name
+FROM employee e
+JOIN employee m ON e.manager_id = m.id
+WHERE e.salary &gt; m.salary;
+</code></pre></div></details>
+<hr />
+<p><a href="../dbms/dbms-089-match-employees-with-their-salaries.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-091-students-enrolled-in-courses.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

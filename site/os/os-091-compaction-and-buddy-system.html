@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compaction and Buddy System · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-091-compaction-and-buddy-system.html" data-default="0"> Mark as done</label><h1>Compaction and Buddy System</h1>
+<p><span class="badge pro">Pro</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 9: Memory Management in Operating System</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Compaction</strong> shuffles memory contents to <strong>merge all free holes into one big block</strong>, fixing external fragmentation. The <strong>buddy system</strong> is an allocator that splits memory into blocks of <strong>power-of-two sizes</strong>; freed blocks are merged with their "buddy" when both are free, making coalescing very fast.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Compaction</strong> needs <strong>dynamic (execution-time) relocation</strong>; it's expensive (copying memory, pausing processes).</li>
+<li><strong>Buddy system:</strong> a request of size n gets a block of size 2^k ≥ n, splitting larger blocks in halves as needed.</li>
+<li>Each block's buddy address differs in exactly one bit → fast merge check.</li>
+<li>Pros: fast allocation and coalescing. Cons: <strong>internal fragmentation</strong> (a 33 KB request gets 64 KB).</li>
+<li>Linux uses a buddy allocator for physical pages, with the <strong>slab allocator</strong> on top for small kernel objects.</li>
+</ul>
+<h2>Example</h2>
+<p>Allocating <strong>100 KB</strong> from a <strong>1 MB</strong> block with the buddy system:</p>
+<pre class="mermaid">flowchart TD
+    A[1024 KB] --&gt; B[512 KB]
+    A --&gt; B2[512 KB free]
+    B --&gt; C[256 KB]
+    B --&gt; C2[256 KB free]
+    C --&gt; D[&quot;128 KB: allocated for the 100 KB request&quot;]
+    C --&gt; D2[128 KB free]
+</pre>
+<p>The 100 KB request wastes 28 KB to internal fragmentation. When it's freed, each 128 KB block merges with its free buddy, all the way back up to 1 MB.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is compaction and what does it require?</summary><div class="callout-body"><p>Moving allocated memory blocks together so free space forms one contiguous block. It requires that processes be relocatable at execution time and costs significant copying time.</p></div></details>
+<details class="callout question"><summary>How does the buddy system allocate memory?</summary><div class="callout-body"><p>It rounds the request up to the next power of two and recursively splits a larger free block in half until a block of that size exists. Freed blocks merge with their buddy if the buddy is free.</p></div></details>
+<details class="callout question"><summary>What is the drawback of the buddy system?</summary><div class="callout-body"><p>Internal fragmentation from rounding up to powers of two: up to almost 50% waste for a request just above a power of two.</p></div></details>
+<hr />
+<p><a href="../os/os-090-internal-vs-external-fragmentation.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-092-paging-in-operating-system.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dependency Inversion Principle (DIP) · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-007-dependency-inversion-principle-dip.html" data-default="0"> Mark as done</label><h1>Dependency Inversion Principle (DIP)</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 2: Solid Principles</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The <strong>Dependency Inversion Principle (DIP)</strong> says <strong>high-level modules shouldn't depend on low-level modules; both should depend on abstractions</strong>, and abstractions shouldn't depend on details. Business logic talks to an interface (<code>MessageSender</code>), and concrete details (<code>EmailSender</code>, <code>SmsSender</code>) implement it and are <strong>injected</strong> from outside.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Without DIP: <code>OrderService</code> creates <code>MySqlDatabase</code> directly, so it can't be tested or switched to another DB.</li>
+<li>With DIP: <code>OrderService</code> depends on <code>Database</code> (interface); the concrete class is passed in.</li>
+<li>Usually implemented with <strong>dependency injection</strong> (constructor injection is the clearest).</li>
+<li>Makes code testable (inject fakes/mocks) and swappable.</li>
+<li>The interface is owned by the high-level policy, not the low-level detail ("inversion").</li>
+<li>DIP ≠ DI: DIP is the principle; DI is a technique to achieve it.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Violates DIP:</strong> the service is hard-wired to email.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+class EmailSender {
+public:
+    void send(const std::string&amp; msg) { std::cout &lt;&lt; &quot;email: &quot; &lt;&lt; msg &lt;&lt; &quot;\n&quot;; }
+};
+
+class NotificationService {
+public:
+    void notify(const std::string&amp; msg) { email_.send(msg); }  // concrete dependency
+private:
+    EmailSender email_;
+};
+</code></pre>
+<p><strong>Follows DIP:</strong> the service depends on an abstraction, and the concrete sender is injected.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+
+class MessageSender {                    // abstraction owned by the high-level module
+public:
+    virtual ~MessageSender() = default;
+    virtual void send(const std::string&amp; msg) = 0;
+};
+
+class EmailSender : public MessageSender {
+public:
+    void send(const std::string&amp; msg) override { std::cout &lt;&lt; &quot;email: &quot; &lt;&lt; msg &lt;&lt; &quot;\n&quot;; }
+};
+
+class SmsSender : public MessageSender {
+public:
+    void send(const std::string&amp; msg) override { std::cout &lt;&lt; &quot;sms: &quot; &lt;&lt; msg &lt;&lt; &quot;\n&quot;; }
+};
+
+class NotificationService {
+public:
+    explicit NotificationService(std::unique_ptr&lt;MessageSender&gt; s) : sender_(std::move(s)) {}
+    void notify(const std::string&amp; msg) { sender_-&gt;send(msg); }
+private:
+    std::unique_ptr&lt;MessageSender&gt; sender_;
+};
+
+int main() {
+    NotificationService viaEmail(std::make_unique&lt;EmailSender&gt;());
+    NotificationService viaSms(std::make_unique&lt;SmsSender&gt;());
+    viaEmail.notify(&quot;order shipped&quot;);
+    viaSms.notify(&quot;order shipped&quot;);
+}
+</code></pre>
+<pre class="mermaid">classDiagram
+    class NotificationService {
+        -sender_: unique_ptr~MessageSender~
+        +notify(msg)
+    }
+    class MessageSender {
+        &lt;&lt;interface&gt;&gt;
+        +send(msg)
+    }
+    class EmailSender
+    class SmsSender
+    NotificationService --&gt; MessageSender : depends on
+    MessageSender &lt;|.. EmailSender
+    MessageSender &lt;|.. SmsSender
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What does the Dependency Inversion Principle state?</summary><div class="callout-body"><p>High-level modules should not depend on low-level modules; both should depend on abstractions. Abstractions should not depend on details; details should depend on abstractions.</p></div></details>
+<details class="callout question"><summary>What's the difference between DIP and dependency injection?</summary><div class="callout-body"><p>DIP is a design principle about the direction of dependencies (toward abstractions). Dependency injection is a technique (passing dependencies in via constructor, setter or framework) commonly used to implement DIP.</p></div></details>
+<details class="callout question"><summary>How does DIP improve testability?</summary><div class="callout-body"><p>Because the class depends on an interface, tests can inject a fake or mock implementation (e.g. an in-memory repository) instead of a real database, network or file system.</p></div></details>
+<hr />
+<p><a href="../lld/lld-006-interface-segregation-principle-isp.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-008-unified-modeling-language-uml.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

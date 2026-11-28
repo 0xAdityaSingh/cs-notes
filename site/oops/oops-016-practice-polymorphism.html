@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice (Polymorphism) · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="oops/oops-016-practice-polymorphism.html" data-default="0"> Mark as done</label><h1>Practice (Polymorphism)</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Practice</span> <span class="badge topic">Module 2: Core Principles of OOPS</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Build a payment system that uses <strong>runtime polymorphism</strong>:</p>
+<ul>
+<li>An abstract <code>Payment</code> with an amount and an abstract method <code>fee()</code>, plus a concrete method <code>total()</code> that returns <code>amount + fee()</code>.</li>
+<li><code>CardPayment</code> charges a <strong>2%</strong> fee; <code>UpiPayment</code> charges <strong>no</strong> fee; <code>WalletPayment</code> charges a flat <strong>5</strong> if the amount is under 100, otherwise nothing.</li>
+</ul>
+<p>Also add an <strong>overloaded</strong> helper <code>receipt(Payment p)</code> and <code>receipt(Payment p, String note)</code>.</p>
+<p>In <code>main</code>, process a card payment of 500, a UPI payment of 500 and a wallet payment of 80 through a single list of <code>Payment</code>, then print a receipt with the note <code>refund later</code> for the wallet payment. Print amounts with <strong>two decimals</strong>.</p></div></div>
+<h2>Expected Output</h2>
+<pre><code class="language-text">CardPayment: 500.00 + fee 10.00 = 510.00
+UpiPayment: 500.00 + fee 0.00 = 500.00
+WalletPayment: 80.00 + fee 5.00 = 85.00
+WalletPayment: 85.00 (refund later)
+</code></pre>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Put the shared <code>total()</code> logic in the base class and leave only <code>fee()</code> abstract (pure <code>virtual</code> in C++).</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Store the objects in a base-type collection (<code>List&lt;Payment&gt;</code> / <code>std::vector&lt;std::unique_ptr&lt;Payment&gt;&gt;</code>) so each call dispatches to the right <code>fee()</code>.</p></div></details>
+<h2>Approach</h2>
+<details class="callout note"><summary>Approach</summary><div class="callout-body"><p><code>total()</code> is written once in the base class and calls the abstract <code>fee()</code>, so each subclass only supplies the part that differs (a template-method style design). Iterating over a list of base references shows dynamic dispatch, and the two <code>receipt</code> versions show compile-time overloading.</p></div></details>
+<h2>Solution</h2>
+<details class="callout success"><summary>Java</summary><div class="callout-body"><pre><code class="language-java">import java.util.List;
+
+public class Main {
+    static abstract class Payment {
+        protected final double amount;
+        Payment(double amount) { this.amount = amount; }
+        abstract double fee();
+        double total() { return amount + fee(); }
+        String name() { return getClass().getSimpleName(); }
+    }
+
+    static class CardPayment extends Payment {
+        CardPayment(double amount) { super(amount); }
+        @Override double fee() { return amount * 0.02; }
+    }
+
+    static class UpiPayment extends Payment {
+        UpiPayment(double amount) { super(amount); }
+        @Override double fee() { return 0; }
+    }
+
+    static class WalletPayment extends Payment {
+        WalletPayment(double amount) { super(amount); }
+        @Override double fee() { return amount &lt; 100 ? 5 : 0; }
+    }
+
+    static void receipt(Payment p) {
+        System.out.printf(&quot;%s: %.2f + fee %.2f = %.2f%n&quot;, p.name(), p.amount, p.fee(), p.total());
+    }
+
+    static void receipt(Payment p, String note) {
+        System.out.printf(&quot;%s: %.2f (%s)%n&quot;, p.name(), p.total(), note);
+    }
+
+    public static void main(String[] args) {
+        List&lt;Payment&gt; payments = List.of(new CardPayment(500), new UpiPayment(500), new WalletPayment(80));
+        for (Payment p : payments) receipt(p);
+        receipt(payments.get(2), &quot;refund later&quot;);
+    }
+}
+</code></pre></div></details>
+<details class="callout success"><summary>C++</summary><div class="callout-body"><pre><code class="language-cpp">#include &lt;iomanip&gt;
+#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+class Payment {
+protected:
+    double amount;
+public:
+    explicit Payment(double a) : amount(a) {}
+    virtual ~Payment() = default;
+    virtual double fee() const = 0;
+    virtual std::string name() const = 0;
+    double total() const { return amount + fee(); }
+    double getAmount() const { return amount; }
+};
+
+class CardPayment : public Payment {
+public:
+    using Payment::Payment;
+    double fee() const override { return amount * 0.02; }
+    std::string name() const override { return &quot;CardPayment&quot;; }
+};
+
+class UpiPayment : public Payment {
+public:
+    using Payment::Payment;
+    double fee() const override { return 0; }
+    std::string name() const override { return &quot;UpiPayment&quot;; }
+};
+
+class WalletPayment : public Payment {
+public:
+    using Payment::Payment;
+    double fee() const override { return amount &lt; 100 ? 5 : 0; }
+    std::string name() const override { return &quot;WalletPayment&quot;; }
+};
+
+void receipt(const Payment&amp; p) {
+    std::cout &lt;&lt; p.name() &lt;&lt; &quot;: &quot; &lt;&lt; p.getAmount() &lt;&lt; &quot; + fee &quot; &lt;&lt; p.fee() &lt;&lt; &quot; = &quot; &lt;&lt; p.total() &lt;&lt; &quot;\n&quot;;
+}
+
+void receipt(const Payment&amp; p, const std::string&amp; note) {
+    std::cout &lt;&lt; p.name() &lt;&lt; &quot;: &quot; &lt;&lt; p.total() &lt;&lt; &quot; (&quot; &lt;&lt; note &lt;&lt; &quot;)\n&quot;;
+}
+
+int main() {
+    std::cout &lt;&lt; std::fixed &lt;&lt; std::setprecision(2);
+    std::vector&lt;std::unique_ptr&lt;Payment&gt;&gt; payments;
+    payments.push_back(std::make_unique&lt;CardPayment&gt;(500));
+    payments.push_back(std::make_unique&lt;UpiPayment&gt;(500));
+    payments.push_back(std::make_unique&lt;WalletPayment&gt;(80));
+    for (const auto&amp; p : payments) receipt(*p);
+    receipt(*payments[2], &quot;refund later&quot;);
+}
+</code></pre></div></details>
+<hr />
+<p><a href="../oops/oops-015-polymorphism.html">← Prev</a> · <a href="../oops/00-oops-index.html">OOPs</a> · <a href="../oops/oops-017-abstraction.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

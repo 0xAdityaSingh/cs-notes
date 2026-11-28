@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Containers vs Virtual Machines · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-150-containers-vs-virtual-machines.html" data-default="0"> Mark as done</label><h1>Containers vs Virtual Machines</h1>
+<p><span class="badge topic">Operating Systems</span> <span class="badge topic">Module 14: OS Security, Virtualization, Containers, and Interview Revision</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>VMs virtualize hardware</strong>: each VM runs a full guest OS on a hypervisor. <strong>Containers virtualize the operating system</strong>: they're isolated processes sharing the host kernel. Containers are lighter and faster; VMs give stronger isolation and can run a different OS.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Kernel:</strong> each VM has its own; all containers share the host's.</li>
+<li><strong>Startup:</strong> VMs take seconds to minutes; containers take milliseconds.</li>
+<li><strong>Size:</strong> VM images are GBs; container images are often MBs.</li>
+<li><strong>Isolation:</strong> VMs have a hardware-enforced boundary (smaller attack surface); containers rely on kernel features.</li>
+<li><strong>OS flexibility:</strong> a VM can run Windows on a Linux host; a Linux container needs a Linux kernel.</li>
+<li>Common hybrid: containers inside VMs (cloud Kubernetes nodes), or micro-VMs like <strong>Firecracker</strong> and <strong>Kata Containers</strong> for VM isolation with container speed.</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Virtual machine</th>
+<th>Container</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Virtualizes</td>
+<td>Hardware</td>
+<td>OS (kernel features)</td>
+</tr>
+<tr>
+<td>Guest kernel</td>
+<td>Yes, one per VM</td>
+<td>No, shared host kernel</td>
+</tr>
+<tr>
+<td>Startup time</td>
+<td>Seconds to minutes</td>
+<td>Milliseconds</td>
+</tr>
+<tr>
+<td>Image size</td>
+<td>GBs</td>
+<td>MBs</td>
+</tr>
+<tr>
+<td>Isolation</td>
+<td>Strong (hypervisor)</td>
+<td>Weaker (namespaces, cgroups)</td>
+</tr>
+<tr>
+<td>Density per host</td>
+<td>Tens</td>
+<td>Hundreds to thousands</td>
+</tr>
+<tr>
+<td>Different OS than host</td>
+<td>Yes</td>
+<td>No (same kernel type)</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Main difference between containers and VMs?</summary><div class="callout-body"><p>A VM emulates hardware and runs its own guest kernel on a hypervisor; a container is an isolated group of processes sharing the host kernel. Containers are lighter and faster; VMs isolate more strongly.</p></div></details>
+<details class="callout question"><summary>Can you run a Windows container on a Linux host?</summary><div class="callout-body"><p>Not natively: containers share the host kernel, so Windows containers need a Windows kernel. Docker Desktop runs Linux containers on Mac and Windows by starting a lightweight Linux VM.</p></div></details>
+<details class="callout question"><summary>When would you choose a VM over a container?</summary><div class="callout-body"><p>When you need strong isolation between untrusted tenants, a different OS or kernel version, or kernel-level customisation.</p></div></details>
+<hr />
+<p><a href="../os/os-149-containers-in-operating-system.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-151-namespaces-and-cgroups.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

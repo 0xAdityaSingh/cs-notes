@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Everything about Window Functions · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-176-everything-about-window-functions.html" data-default="0"> Mark as done</label><h1>Everything about Window Functions</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 14: Window Functions</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A <strong>window function</strong> computes a value for each row using a <strong>set of related rows</strong> (the <em>window</em>) without collapsing them. <code>GROUP BY</code> turns many rows into one per group; a window function keeps every row and adds a column such as a rank, a running total, or the previous row's value. The syntax is always <code>function(...) OVER (...)</code>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Window functions <strong>don't reduce rows</strong>: the output has as many rows as the input.</li>
+<li><code>OVER ()</code> with nothing inside → the window is the whole result set.</li>
+<li><code>PARTITION BY</code> splits rows into independent groups; <code>ORDER BY</code> inside <code>OVER</code> orders rows within each partition.</li>
+<li>Families: <strong>aggregate</strong> (<code>SUM</code>, <code>AVG</code>, <code>COUNT</code> … <code>OVER</code>), <strong>ranking</strong> (<code>ROW_NUMBER</code>, <code>RANK</code>, <code>DENSE_RANK</code>, <code>NTILE</code>), <strong>offset</strong> (<code>LAG</code>, <code>LEAD</code>), <strong>value</strong> (<code>FIRST_VALUE</code>, <code>LAST_VALUE</code>, <code>NTH_VALUE</code>), <strong>distribution</strong> (<code>PERCENT_RANK</code>, <code>CUME_DIST</code>).</li>
+<li>Evaluated <strong>after</strong> <code>WHERE</code>, <code>GROUP BY</code> and <code>HAVING</code>, <strong>before</strong> the final <code>ORDER BY</code> and <code>LIMIT</code>, so you can't filter on them in <code>WHERE</code>; wrap them in a subquery or CTE.</li>
+<li>Available in MySQL 8.0+, PostgreSQL, SQL Server, Oracle and SQLite 3.25+.</li>
+</ul>
+<h2>Example</h2>
+<p>Sample table <code>emp</code>:</p>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>dept</th>
+<th>salary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Asha</td>
+<td>Eng</td>
+<td>120</td>
+</tr>
+<tr>
+<td>Ben</td>
+<td>Eng</td>
+<td>100</td>
+</tr>
+<tr>
+<td>Cara</td>
+<td>Eng</td>
+<td>100</td>
+</tr>
+<tr>
+<td>Dev</td>
+<td>Eng</td>
+<td>90</td>
+</tr>
+<tr>
+<td>Esha</td>
+<td>Sales</td>
+<td>80</td>
+</tr>
+<tr>
+<td>Farid</td>
+<td>Sales</td>
+<td>80</td>
+</tr>
+<tr>
+<td>Gita</td>
+<td>Sales</td>
+<td>70</td>
+</tr>
+</tbody>
+</table>
+<p><code>GROUP BY</code> collapses each department to one row:</p>
+<pre><code class="language-sql">SELECT dept, AVG(salary) AS avg_sal FROM emp GROUP BY dept
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>dept</th>
+<th>avg_sal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Eng</td>
+<td>102.50</td>
+</tr>
+<tr>
+<td>Sales</td>
+<td>76.67</td>
+</tr>
+</tbody>
+</table>
+<p>A window function keeps every employee and adds the department average beside them:</p>
+<pre><code class="language-sql">SELECT name, dept, salary,
+       AVG(salary) OVER (PARTITION BY dept) AS dept_avg
+FROM emp
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>dept</th>
+<th>salary</th>
+<th>dept_avg</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Asha</td>
+<td>Eng</td>
+<td>120</td>
+<td>102.50</td>
+</tr>
+<tr>
+<td>Ben</td>
+<td>Eng</td>
+<td>100</td>
+<td>102.50</td>
+</tr>
+<tr>
+<td>Cara</td>
+<td>Eng</td>
+<td>100</td>
+<td>102.50</td>
+</tr>
+<tr>
+<td>Dev</td>
+<td>Eng</td>
+<td>90</td>
+<td>102.50</td>
+</tr>
+<tr>
+<td>Esha</td>
+<td>Sales</td>
+<td>80</td>
+<td>76.67</td>
+</tr>
+<tr>
+<td>Farid</td>
+<td>Sales</td>
+<td>80</td>
+<td>76.67</td>
+</tr>
+<tr>
+<td>Gita</td>
+<td>Sales</td>
+<td>70</td>
+<td>76.67</td>
+</tr>
+</tbody>
+</table>
+<pre class="mermaid">flowchart LR
+    A[FROM / JOIN] --&gt; B[WHERE] --&gt; C[GROUP BY] --&gt; D[HAVING] --&gt; E[&quot;Window functions&quot;] --&gt; F[SELECT list] --&gt; G[ORDER BY] --&gt; H[LIMIT]
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Window function vs GROUP BY?</summary><div class="callout-body"><p>GROUP BY collapses each group into one output row. A window function computes a value over a group of rows but returns every input row, so you can show detail and aggregate side by side.</p></div></details>
+<details class="callout question"><summary>Why can't you use a window function in WHERE?</summary><div class="callout-body"><p>WHERE runs before window functions are computed. Compute the window value in a subquery or CTE, then filter on it in the outer query.</p></div></details>
+<details class="callout question"><summary>What does OVER () with empty parentheses mean?</summary><div class="callout-body"><p>The window is the entire result set, e.g. <code>SUM(x) OVER ()</code> puts the grand total on every row.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-175-inactive-sellers.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-177-core-mental-model-over-partition-by-order-by.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

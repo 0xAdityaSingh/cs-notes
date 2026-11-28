@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dekker&#x27;s Algorithm · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-040-dekkers-algorithm.html" data-default="0"> Mark as done</label><h1>Dekker's Algorithm</h1>
+<p><span class="badge pro">Pro</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 6: Process Synchronization and Concurrency Control</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Dekker's algorithm</strong> was the first correct <strong>software</strong> solution to the critical section problem for <strong>two processes</strong>. It combines <strong>intent flags</strong> (<code>flag[i]</code>: I want to enter) with a <strong>turn</strong> variable that decides who backs off when both want in at the same time.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Two processes, P0 and P1; shared <code>bool flag[2]</code> and <code>int turn</code>.</li>
+<li>A process sets its flag, then waits while the other's flag is set.</li>
+<li>If it's not its turn, it <strong>lowers its flag</strong>, waits for its turn, then raises it again.</li>
+<li>Satisfies mutual exclusion, progress and bounded waiting.</li>
+<li>More complicated than Peterson's algorithm, which achieves the same thing more simply.</li>
+<li>Like all pure software solutions, it can break on modern CPUs without <strong>memory barriers</strong> (instruction reordering).</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-c">// Process i (j = 1 - i)
+flag[i] = true;
+while (flag[j]) {
+    if (turn == j) {
+        flag[i] = false;        // back off
+        while (turn == j) ;     // wait for my turn
+        flag[i] = true;
+    }
+}
+/* critical section */
+turn = j;
+flag[i] = false;
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What problem does Dekker's algorithm solve?</summary><div class="callout-body"><p>Mutual exclusion for two processes using only shared memory reads and writes, without special hardware instructions.</p></div></details>
+<details class="callout question"><summary>What is the role of the turn variable?</summary><div class="callout-body"><p>It breaks ties when both processes want to enter: the process whose turn it isn't backs off by lowering its flag.</p></div></details>
+<details class="callout question"><summary>Why don't pure software algorithms like Dekker's work reliably on modern hardware?</summary><div class="callout-body"><p>CPUs and compilers reorder memory operations, so one process may not see the other's flag write in time. Memory fences or atomic instructions are needed.</p></div></details>
+<hr />
+<p><a href="../os/os-039-critical-section-problem-and-mutual-exclusion.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-041-petersons-algorithm.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

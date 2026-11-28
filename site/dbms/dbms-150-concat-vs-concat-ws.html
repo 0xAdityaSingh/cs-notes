@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CONCAT() vs. CONCAT_WS() · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-150-concat-vs-concat-ws.html" data-default="0"> Mark as done</label><h1>CONCAT() vs. CONCAT_WS()</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 11: Functions (Math and Conditional)</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><code>CONCAT(a, b, ...)</code> glues strings together; <code>CONCAT_WS(separator, a, b, ...)</code> ("with separator") puts the separator <strong>between</strong> the values. The key difference is <strong>NULL handling</strong>: <code>CONCAT</code> returns NULL if <strong>any</strong> argument is NULL, while <code>CONCAT_WS</code> simply <strong>skips</strong> NULL values.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><code>CONCAT('Asha', ' ', 'Rao')</code> = 'Asha Rao'.</li>
+<li><code>CONCAT('Asha', NULL)</code> = <strong>NULL</strong>: one missing piece wipes out the whole result.</li>
+<li><code>CONCAT_WS('-', '2024', '01', '15')</code> = '2024-01-15'.</li>
+<li><code>CONCAT_WS(' ', 'Asha', NULL, 'Rao')</code> = 'Asha Rao': NULLs are skipped, with no doubled separator. Empty strings are <strong>not</strong> skipped.</li>
+<li>If the <strong>separator</strong> itself is NULL, <code>CONCAT_WS</code> returns NULL.</li>
+<li>Numbers are converted to strings automatically: <code>CONCAT('ID-', 42)</code> = 'ID-42'.</li>
+<li>Standard SQL uses <code>||</code> for concatenation; in MySQL <code>||</code> means OR unless <code>PIPES_AS_CONCAT</code> is enabled.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-sql">SELECT first_name, middle_name, last_name,
+       CONCAT(first_name, ' ', middle_name, ' ', last_name) AS with_concat,
+       CONCAT_WS(' ', first_name, middle_name, last_name)   AS with_concat_ws
+FROM people;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>first_name</th>
+<th>middle_name</th>
+<th>last_name</th>
+<th>with_concat</th>
+<th>with_concat_ws</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Asha</td>
+<td>Devi</td>
+<td>Rao</td>
+<td>Asha Devi Rao</td>
+<td>Asha Devi Rao</td>
+</tr>
+<tr>
+<td>Ravi</td>
+<td>NULL</td>
+<td>Kumar</td>
+<td>NULL</td>
+<td>Ravi Kumar</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What does CONCAT return if one argument is NULL?</summary><div class="callout-body"><p>NULL. Wrap nullable arguments in IFNULL/COALESCE, or use CONCAT_WS, which skips NULLs.</p></div></details>
+<details class="callout question"><summary>CONCAT vs CONCAT_WS?</summary><div class="callout-body"><p>CONCAT joins values directly and returns NULL if any value is NULL. CONCAT_WS inserts a separator between values and skips NULL values (but not empty strings); it returns NULL only if the separator is NULL.</p></div></details>
+<details class="callout question"><summary>Does <code>||</code> concatenate strings in MySQL?</summary><div class="callout-body"><p>Not by default: in MySQL <code>||</code> is a logical OR. It means concatenation only when the PIPES_AS_CONCAT SQL mode is on; use CONCAT for portable MySQL code.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-149-string-functions.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-151-lower-upper.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

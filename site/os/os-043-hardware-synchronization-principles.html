@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hardware Synchronization Principles · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-043-hardware-synchronization-principles.html" data-default="0"> Mark as done</label><h1>Hardware Synchronization Principles</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 6: Process Synchronization and Concurrency Control</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Software solutions are slow and fragile on modern CPUs, so hardware provides <strong>atomic instructions</strong>: operations that read and modify memory as <strong>one indivisible step</strong>. These are the building blocks for locks, semaphores and lock-free data structures.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Disabling interrupts:</strong> works on a single CPU only, and is privileged.</li>
+<li><strong>Atomic read-modify-write instructions:</strong> <code>test_and_set</code>, <code>compare_and_swap</code>, <code>fetch_and_add</code>, <code>exchange</code>.</li>
+<li><strong>Memory barriers (fences):</strong> stop the CPU and compiler reordering loads and stores across a point.</li>
+<li>Atomicity is enforced by the CPU (cache coherence, bus locking) even across cores.</li>
+<li>Building block for <strong>spinlocks</strong>, and the fast path of mutexes.</li>
+<li>Spinning is fine for short critical sections on multicore; sleeping locks suit long waits.</li>
+</ul>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Why are hardware instructions needed for synchronization?</summary><div class="callout-body"><p>Ordinary loads and stores can interleave or be reordered. Atomic read-modify-write instructions make 'check and update' one indivisible step across all CPUs.</p></div></details>
+<details class="callout question"><summary>Why doesn't disabling interrupts work on multiprocessors?</summary><div class="callout-body"><p>It only stops preemption on the current CPU; threads on other CPUs can still enter the critical section. It's also slow to coordinate and a privileged operation.</p></div></details>
+<details class="callout question"><summary>What is a memory barrier?</summary><div class="callout-body"><p>An instruction that forces memory operations before it to complete (become visible) before those after it, preventing CPU or compiler reordering.</p></div></details>
+<hr />
+<p><a href="../os/os-042-bakery-algorithm.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-044-test-and-set.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

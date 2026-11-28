@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find Missing Subtasks for Each Task · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-164-find-missing-subtasks-for-each-task.html" data-default="0"> Mark as done</label><h1>Find Missing Subtasks for Each Task</h1>
+<p><span class="badge pro">Pro</span> <span class="badge topic">SQL Practice</span> <span class="badge topic">Module 12: CTEs and Temp Structures</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Every task is split into subtasks numbered <code>1</code> to <code>subtasks_count</code>. The <code>Executed</code> table lists the subtasks that have already run. Find every <strong>subtask that has not been executed</strong>.</p>
+<p>Return <code>task_id</code> and <code>subtask_id</code>, in any order.</p></div></div>
+<h2>Tables</h2>
+<p><strong>Tasks</strong></p>
+<table>
+<thead>
+<tr>
+<th>column</th>
+<th>type</th>
+<th>notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>task_id</td>
+<td>INT</td>
+<td>primary key</td>
+</tr>
+<tr>
+<td>subtasks_count</td>
+<td>INT</td>
+<td>between 2 and 20</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Executed</strong></p>
+<table>
+<thead>
+<tr>
+<th>column</th>
+<th>type</th>
+<th>notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>task_id</td>
+<td>INT</td>
+<td></td>
+</tr>
+<tr>
+<td>subtask_id</td>
+<td>INT</td>
+<td>1 ≤ subtask_id ≤ subtasks_count</td>
+</tr>
+</tbody>
+</table>
+<h2>Example</h2>
+<p><strong>Tasks</strong></p>
+<table>
+<thead>
+<tr>
+<th>task_id</th>
+<th>subtasks_count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>3</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>3</td>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Executed</strong></p>
+<table>
+<thead>
+<tr>
+<th>task_id</th>
+<th>subtask_id</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>2</td>
+</tr>
+<tr>
+<td>3</td>
+<td>3</td>
+</tr>
+<tr>
+<td>3</td>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Output</strong></p>
+<table>
+<thead>
+<tr>
+<th>task_id</th>
+<th>subtask_id</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>3</td>
+</tr>
+<tr>
+<td>2</td>
+<td>1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<p>Task 1 ran only subtask 2, task 2 ran nothing, and task 3 ran everything.</p>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>The missing rows don't exist anywhere yet: you need to generate every possible (task, subtask) pair first.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>A recursive CTE can produce the numbers 1 to the largest <code>subtasks_count</code>. Join it to <code>Tasks</code>, then anti-join <code>Executed</code>.</p></div></details>
+<h2>Approach</h2>
+<details class="callout note"><summary>Approach</summary><div class="callout-body"><ol>
+<li>Recursive CTE <code>nums</code>: start at 1 and add 1 until reaching <code>MAX(subtasks_count)</code>.</li>
+<li>Join <code>Tasks</code> to <code>nums</code> on <code>subtask_id &lt;= subtasks_count</code> to list every expected subtask.</li>
+<li><code>LEFT JOIN Executed</code> and keep rows where no execution matched (<code>e.task_id IS NULL</code>).</li>
+</ol></div></details>
+<h2>Solution</h2>
+<details class="callout success"><summary>SQL (MySQL)</summary><div class="callout-body"><pre><code class="language-sql">WITH RECURSIVE nums AS (
+    SELECT 1 AS subtask_id
+    UNION ALL
+    SELECT subtask_id + 1
+    FROM nums
+    WHERE subtask_id &lt; (SELECT MAX(subtasks_count) FROM Tasks)
+)
+SELECT t.task_id, n.subtask_id
+FROM Tasks t
+JOIN nums n ON n.subtask_id &lt;= t.subtasks_count
+LEFT JOIN Executed e
+       ON e.task_id = t.task_id AND e.subtask_id = n.subtask_id
+WHERE e.task_id IS NULL;
+</code></pre></div></details>
+<hr />
+<p><a href="../dbms/dbms-163-most-frequently-ordered-product-s-for-each-customer.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-165-dates-functions-and-filtering.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

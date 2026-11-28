@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merging Query Results · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-065-merging-query-results.html" data-default="0"> Mark as done</label><h1>Merging Query Results</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 8: Set Operations</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Set operations</strong> combine the results of two or more <code>SELECT</code> statements <strong>vertically</strong>: rows from one query are stacked on rows from another. Joins combine tables <strong>side by side</strong> (more columns); set operations combine them <strong>top to bottom</strong> (more rows). SQL has <code>UNION</code>, <code>UNION ALL</code>, <code>INTERSECT</code> and <code>EXCEPT</code>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Every query must return the <strong>same number of columns</strong>, with <strong>compatible types</strong>, in the <strong>same order</strong>.</li>
+<li>Column names in the result come from the <strong>first</strong> query.</li>
+<li><code>ORDER BY</code> and <code>LIMIT</code> apply to the <strong>whole combined result</strong> and go at the very end.</li>
+<li><code>UNION</code> removes duplicates; <code>UNION ALL</code> keeps them; <code>INTERSECT</code> keeps rows in both; <code>EXCEPT</code> keeps rows in the first but not the second.</li>
+<li>MySQL supports <code>INTERSECT</code> and <code>EXCEPT</code> only from <strong>8.0.31</strong>; older versions need <code>IN</code> / <code>EXISTS</code> / joins instead.</li>
+<li>Typical uses: merging data split across tables (archive + live, per-region tables), unpivoting columns into rows, comparing two lists.</li>
+</ul>
+<h2>Example</h2>
+<p><code>customers_2023</code></p>
+<table>
+<thead>
+<tr>
+<th>name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Asha</td>
+</tr>
+<tr>
+<td>Ravi</td>
+</tr>
+<tr>
+<td>Meera</td>
+</tr>
+</tbody>
+</table>
+<p><code>customers_2024</code></p>
+<table>
+<thead>
+<tr>
+<th>name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ravi</td>
+</tr>
+<tr>
+<td>John</td>
+</tr>
+<tr>
+<td>Meera</td>
+</tr>
+</tbody>
+</table>
+<pre class="mermaid">flowchart LR
+    A[&quot;Query 1 rows&quot;] --&gt; U{&quot;Set operator&quot;}
+    B[&quot;Query 2 rows&quot;] --&gt; U
+    U --&gt;|UNION| R1[&quot;All distinct rows: 4&quot;]
+    U --&gt;|UNION ALL| R2[&quot;All rows: 6&quot;]
+    U --&gt;|INTERSECT| R3[&quot;Rows in both: Meera, Ravi&quot;]
+    U --&gt;|EXCEPT| R4[&quot;Only in first: Asha&quot;]
+</pre>
+<pre><code class="language-sql">SELECT name FROM customers_2023
+UNION
+SELECT name FROM customers_2024
+ORDER BY name;   -- applies to the combined result
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What rules must queries follow to be combined with UNION?</summary><div class="callout-body"><p>They must return the same number of columns, with compatible data types, in the same order. The result's column names come from the first query.</p></div></details>
+<details class="callout question"><summary>Join vs set operation?</summary><div class="callout-body"><p>A join combines tables horizontally, adding columns by matching rows on a condition. A set operation combines query results vertically, adding rows from one result to another.</p></div></details>
+<details class="callout question"><summary>Where does ORDER BY go in a UNION query?</summary><div class="callout-body"><p>Once, at the end; it sorts the combined result. To sort an individual branch (e.g. with LIMIT), wrap that branch in parentheses.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-064-email-duplicates.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-066-union.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

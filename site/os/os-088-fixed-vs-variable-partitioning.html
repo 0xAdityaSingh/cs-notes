@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fixed vs. Variable Partitioning · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-088-fixed-vs-variable-partitioning.html" data-default="0"> Mark as done</label><h1>Fixed vs. Variable Partitioning</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 9: Memory Management in Operating System</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Fixed partitioning</strong> divides memory into partitions of predetermined sizes at boot; each partition holds one process. <strong>Variable (dynamic) partitioning</strong> creates partitions of <strong>exactly the size a process needs</strong> when it arrives. Fixed suffers from <strong>internal fragmentation</strong>; variable suffers from <strong>external fragmentation</strong>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Fixed:</strong> simple; the degree of multiprogramming = number of partitions; a process larger than the biggest partition can't run.</li>
+<li>Fixed partitions can be equal or unequal sizes.</li>
+<li><strong>Variable:</strong> no internal fragmentation; holes form as processes leave → external fragmentation.</li>
+<li>Variable needs a placement algorithm (first/best/worst/next fit) and may need <strong>compaction</strong>.</li>
+<li>Both were used before paging; today they appear in embedded systems.</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Fixed partitioning</th>
+<th>Variable partitioning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Partition size</td>
+<td>Set in advance</td>
+<td>Equal to process size</td>
+</tr>
+<tr>
+<td>Internal fragmentation</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td>External fragmentation</td>
+<td>No (mostly)</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Max process size</td>
+<td>Largest partition</td>
+<td>Largest free hole</td>
+</tr>
+<tr>
+<td>Complexity</td>
+<td>Low</td>
+<td>Higher (hole tracking, compaction)</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Fixed vs variable partitioning?</summary><div class="callout-body"><p>Fixed partitioning uses predefined partitions, wasting space inside partitions (internal fragmentation). Variable partitioning allocates exactly what's needed but leaves scattered holes (external fragmentation).</p></div></details>
+<details class="callout question"><summary>What limits the degree of multiprogramming in fixed partitioning?</summary><div class="callout-body"><p>The number of partitions: each holds at most one process.</p></div></details>
+<details class="callout question"><summary>How is external fragmentation in variable partitioning fixed?</summary><div class="callout-body"><p>With compaction (shuffling processes to merge free holes), which requires dynamic relocation, or by moving to non-contiguous schemes like paging.</p></div></details>
+<hr />
+<p><a href="../os/os-087-contiguous-memory-allocation.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-089-first-fit-best-fit-worst-fit-and-next-fit.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

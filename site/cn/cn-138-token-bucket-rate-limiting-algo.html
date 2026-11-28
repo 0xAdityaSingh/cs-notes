@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Bucket - Rate Limiting Algo · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-138-token-bucket-rate-limiting-algo.html" data-default="0"> Mark as done</label><h1>Token Bucket - Rate Limiting Algo</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 14: Network Performance</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The <strong>token bucket</strong> holds up to <code>capacity</code> tokens and refills at a steady <code>rate</code> (tokens per second). Each request <strong>takes one token</strong>; if the bucket is empty, the request is rejected (or waits). Because tokens accumulate while the client is idle, it <strong>allows bursts</strong> up to the bucket size while enforcing the average rate over time.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Two parameters: <strong>capacity</strong> (max burst) and <strong>refill rate</strong> (sustained rate).</li>
+<li>Refill lazily: add <code>elapsed × rate</code> tokens on each request, capped at capacity.</li>
+<li>Memory: two numbers per key (tokens, last refill time); O(1) per request.</li>
+<li>Allows short bursts, which suits real user traffic.</li>
+<li>Used by AWS API Gateway, Stripe, and in traffic shaping and policing.</li>
+<li>Requests can cost more than one token (weighted limits).</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+
+class TokenBucket {
+    double capacity, tokens, rate, last = 0;  // rate = tokens added per second
+public:
+    TokenBucket(double capacity, double rate) : capacity(capacity), tokens(capacity), rate(rate) {}
+    bool allow(double now) {
+        tokens = std::min(capacity, tokens + (now - last) * rate);  // refill for elapsed time
+        last = now;
+        if (tokens &gt;= 1) { tokens -= 1; return true; }
+        return false;
+    }
+};
+</code></pre>
+<p><strong>Trace:</strong> capacity 4, refill 1 token per second, bucket starts full.</p>
+<table>
+<thead>
+<tr>
+<th>Time (s)</th>
+<th>Requests</th>
+<th>Tokens after refill</th>
+<th>Allowed</th>
+<th>Rejected</th>
+<th>Tokens left</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1.0</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1.5</td>
+<td>1</td>
+<td>0.5</td>
+<td>0</td>
+<td>1</td>
+<td>0.5</td>
+</tr>
+<tr>
+<td>2.0</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>6.0</td>
+<td>5</td>
+<td>4 (capped)</td>
+<td>4</td>
+<td>1</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>The burst of 4 at t = 0 is fine; after that the client gets about 1 request per second.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How does the token bucket algorithm work?</summary><div class="callout-body"><p>Tokens are added at a fixed rate up to a maximum capacity. Each request consumes a token; requests that find no token are rejected or delayed.</p></div></details>
+<details class="callout question"><summary>What do the two parameters control?</summary><div class="callout-body"><p>Capacity sets the largest burst allowed; the refill rate sets the long-term average rate.</p></div></details>
+<details class="callout question"><summary>Token bucket vs leaky bucket?</summary><div class="callout-body"><p>Token bucket allows bursts up to the bucket size as long as the average rate is respected. Leaky bucket outputs at a constant rate, smoothing bursts out (or dropping them when the queue is full).</p></div></details>
+<hr />
+<p><a href="../cn/cn-137-sliding-window-counter-rate-limiting-algo.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-139-leaky-bucket-rate-limiting-algo.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

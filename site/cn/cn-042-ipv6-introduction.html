@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IPv6 Introduction · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-042-ipv6-introduction.html" data-default="0"> Mark as done</label><h1>IPv6 Introduction</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 5: Network Layer: IP Addressing</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>IPv6</strong> is the successor to IPv4, created mainly because IPv4 ran out of addresses. Its addresses are <strong>128 bits</strong> long (about 3.4 × 10³⁸ addresses), written as eight groups of four hex digits. It also simplifies the header, drops broadcast, and builds in autoconfiguration.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Format: <code>2001:0db8:0000:0000:0000:ff00:0042:8329</code> → shortened <code>2001:db8::ff00:42:8329</code> (drop leading zeros; replace <strong>one</strong> run of zero groups with <code>::</code>).</li>
+<li>Typical split: <strong>/64</strong> network prefix + 64-bit <strong>interface ID</strong>.</li>
+<li>Address types: <strong>global unicast</strong> (<code>2000::/3</code>), <strong>link-local</strong> (<code>fe80::/10</code>, always present), <strong>unique local</strong> (<code>fc00::/7</code>, like private), <strong>multicast</strong> (<code>ff00::/8</code>), loopback <code>::1</code>.</li>
+<li><strong>No broadcast</strong>, <strong>no NAT needed</strong> (every device can have a global address).</li>
+<li><strong>SLAAC:</strong> hosts build their own address from the router's prefix (DHCPv6 is optional).</li>
+<li><strong>NDP</strong> (Neighbor Discovery, ICMPv6) replaces ARP.</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>IPv4</th>
+<th>IPv6</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Address size</td>
+<td>32 bits</td>
+<td>128 bits</td>
+</tr>
+<tr>
+<td>Notation</td>
+<td>Dotted decimal</td>
+<td>Hex groups with <code>:</code></td>
+</tr>
+<tr>
+<td>Header</td>
+<td>20–60 bytes, variable</td>
+<td>40 bytes, fixed</td>
+</tr>
+<tr>
+<td>Broadcast</td>
+<td>Yes</td>
+<td>No (multicast)</td>
+</tr>
+<tr>
+<td>Address config</td>
+<td>Manual / DHCP</td>
+<td>SLAAC / DHCPv6</td>
+</tr>
+<tr>
+<td>IP → MAC resolution</td>
+<td>ARP</td>
+<td>NDP (ICMPv6)</td>
+</tr>
+<tr>
+<td>Fragmentation</td>
+<td>Routers and hosts</td>
+<td>Source host only</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Why was IPv6 introduced?</summary><div class="callout-body"><p>Mainly because IPv4's 32-bit address space was exhausted. IPv6's 128-bit space removes the need for NAT, and it also brings a simpler header and autoconfiguration.</p></div></details>
+<details class="callout question"><summary>Shorten 2001:0db8:0000:0000:0000:ff00:0042:8329.</summary><div class="callout-body"><p>2001:db8::ff00:42:8329: remove leading zeros in each group and replace the longest run of all-zero groups with :: (only once).</p></div></details>
+<details class="callout question"><summary>What replaces ARP in IPv6?</summary><div class="callout-body"><p>Neighbor Discovery Protocol (NDP), which uses ICMPv6 Neighbor Solicitation and Advertisement messages.</p></div></details>
+<hr />
+<p><a href="../cn/cn-041-cidr-classless-addressing.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-043-ipv6-datagram.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

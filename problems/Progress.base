@@ -1,0 +1,41 @@
+filters:
+  and:
+    - file.hasProperty("number")
+formulas:
+  problem: file.asLink(title)
+properties:
+  note.number:
+    displayName: "#"
+  formula.problem:
+    displayName: Problem
+  note.difficulty:
+    displayName: Difficulty
+  note.topics:
+    displayName: Topics
+  note.status:
+    displayName: Status
+views:
+  - type: table
+    name: All
+    order: [note.number, formula.problem, note.difficulty, note.topics, note.status]
+    sort:
+      - property: note.number
+        direction: ASC
+  - type: table
+    name: To Do
+    filters:
+      and:
+        - 'status != "solved"'
+    order: [note.number, formula.problem, note.difficulty, note.topics, note.status]
+    sort:
+      - property: note.number
+        direction: ASC
+  - type: table
+    name: Solved
+    filters:
+      and:
+        - 'status == "solved"'
+    order: [note.number, formula.problem, note.difficulty, note.topics, note.status]
+    sort:
+      - property: note.number
+        direction: ASC

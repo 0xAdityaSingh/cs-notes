@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logging Framework (Design) · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-048-logging-framework-design.html" data-default="0"> Mark as done</label><h1>Logging Framework (Design)</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 11: Interview Problems (Part-1)</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Design a <strong>logging framework</strong> (like Log4j or spdlog) that applications use to record messages. Each message has a <strong>level</strong> (DEBUG, INFO, WARN, ERROR, FATAL). The framework filters by level, formats each message, and sends it to one or more <strong>destinations</strong> (console, file, database), each with its own minimum level and format. Many threads log at the same time.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Functional:</strong> log at 5 levels, global minimum level, multiple appenders (console, file, ...), per-appender level and formatter, add/remove appenders at runtime.</li>
+<li><strong>Non-functional:</strong> thread-safe (lines never interleave), cheap when a level is disabled, easy to add new destinations and formats, optionally asynchronous.</li>
+<li><strong>Core entities:</strong> <code>Logger</code>, <code>LogLevel</code>, <code>LogMessage</code> (level, text, timestamp, thread id), <code>LogAppender</code> (interface), <code>ConsoleAppender</code>, <code>FileAppender</code>, <code>LogFormatter</code> (interface), <code>PlainFormatter</code>, <code>JsonFormatter</code>, <code>LoggerConfig</code>.</li>
+<li>Filtering happens twice: the logger drops messages below the global level early, then each appender applies its own threshold.</li>
+<li>Formatting is separate from output, so any appender can use any format.</li>
+<li>Ask: synchronous or async? log rotation? structured (JSON) logs? per-module loggers?</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Class diagram</strong></p>
+<pre class="mermaid">classDiagram
+    class LogLevel {
+        &lt;&lt;enumeration&gt;&gt;
+        DEBUG
+        INFO
+        WARN
+        ERROR
+        FATAL
+    }
+    class Logger {
+        &lt;&lt;singleton&gt;&gt;
+        -LogLevel minLevel
+        -List~LogAppender~ appenders
+        +getInstance() Logger
+        +log(LogLevel level, String text)
+        +debug(String text)
+        +info(String text)
+        +error(String text)
+        +addAppender(LogAppender a)
+        +setLevel(LogLevel level)
+    }
+    class LogMessage {
+        -LogLevel level
+        -String text
+        -DateTime timestamp
+        -String threadId
+    }
+    class LogAppender {
+        &lt;&lt;interface&gt;&gt;
+        +append(LogMessage m)
+    }
+    class ConsoleAppender
+    class FileAppender {
+        -String path
+    }
+    class DatabaseAppender
+    class LogFormatter {
+        &lt;&lt;interface&gt;&gt;
+        +format(LogMessage m) String
+    }
+    class PlainFormatter
+    class JsonFormatter
+
+    Logger &quot;1&quot; o-- &quot;many&quot; LogAppender
+    Logger ..&gt; LogMessage : creates
+    LogAppender &lt;|.. ConsoleAppender
+    LogAppender &lt;|.. FileAppender
+    LogAppender &lt;|.. DatabaseAppender
+    LogAppender --&gt; LogFormatter : uses
+    LogFormatter &lt;|.. PlainFormatter
+    LogFormatter &lt;|.. JsonFormatter
+    LogMessage --&gt; LogLevel
+</pre>
+<p><strong>Main flow: one log call</strong></p>
+<pre class="mermaid">sequenceDiagram
+    participant App
+    participant Log as Logger
+    participant A as LogAppender
+    participant F as LogFormatter
+    App-&gt;&gt;Log: error(&quot;payment failed&quot;)
+    Log-&gt;&gt;Log: level below global minimum? drop it
+    Log-&gt;&gt;Log: build LogMessage with time and thread
+    loop every appender
+        Log-&gt;&gt;A: append(message)
+        A-&gt;&gt;A: below this appender's level? skip
+        A-&gt;&gt;F: format(message)
+        F--&gt;&gt;A: formatted line
+        A-&gt;&gt;A: write to console / file / DB
+    end
+</pre>
+<p><strong>Design patterns used</strong></p>
+<ul>
+<li><a href="../lld/lld-011-singleton-design-pattern.html">Singleton</a>: one <code>Logger</code> configured once and used everywhere.</li>
+<li><a href="../lld/lld-025-strategy-pattern.html">Strategy</a>: <code>LogFormatter</code> implementations (plain, JSON) plug into any appender.</li>
+<li><a href="../lld/lld-024-observer-pattern.html">Observer</a>: appenders subscribe to the logger and each receives every message.</li>
+<li><a href="../lld/lld-029-chain-of-responsibility.html">Chain of Responsibility</a>: an alternative design passes the message along a chain of level handlers (DEBUG → INFO → ... ), each deciding whether to handle it.</li>
+</ul>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How do you make the logger thread-safe?</summary><div class="callout-body"><p>Serialise writes: a mutex around the appender loop (or per appender) so lines never interleave. For high throughput, make logging asynchronous: threads push messages into a concurrent queue and one background thread drains it to the appenders.</p></div></details>
+<details class="callout question"><summary>Why separate formatters from appenders?</summary><div class="callout-body"><p>They vary independently: any destination may want any format. Keeping formatting in its own strategy avoids an explosion of classes like JsonFileAppender, PlainFileAppender, JsonConsoleAppender.</p></div></details>
+<details class="callout question"><summary>How do you keep disabled log levels cheap?</summary><div class="callout-body"><p>Check the level before doing any work, so the message isn't built or formatted. Macros or lazy arguments (lambdas) avoid even constructing the string when the level is off.</p></div></details>
+<hr />
+<p><a href="../lld/lld-047-parking-lot-code.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-049-logging-framework-code.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

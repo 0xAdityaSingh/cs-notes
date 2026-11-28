@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TCP-III: Congestion Control and Connection Closing · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-059-tcp-iii-congestion-control-and-connection-closing.html" data-default="0"> Mark as done</label><h1>TCP-III: Congestion Control and Connection Closing</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 7: Transport Layer</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Congestion control</strong> protects the <strong>network</strong> (flow control protects the receiver). The sender keeps a <strong>congestion window (cwnd)</strong> and may only have <code>min(cwnd, rwnd)</code> bytes unacknowledged. It probes for bandwidth by growing cwnd and <strong>cuts it back when it detects loss</strong>, treating loss as a sign of congestion. When the conversation ends, TCP closes each direction separately with <strong>FIN</strong> segments.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Slow start:</strong> cwnd starts at 1 MSS (10 in modern Linux) and <strong>doubles every RTT</strong> until it reaches <strong>ssthresh</strong>.</li>
+<li><strong>Congestion avoidance (AIMD):</strong> above ssthresh, cwnd grows by <strong>1 MSS per RTT</strong> (additive increase).</li>
+<li><strong>Timeout:</strong> ssthresh = cwnd / 2, cwnd = 1, back to slow start.</li>
+<li><strong>3 duplicate ACKs:</strong> <strong>Tahoe</strong> resets cwnd to 1; <strong>Reno</strong> halves cwnd (ssthresh = cwnd / 2, cwnd = ssthresh) and stays in congestion avoidance (<strong>fast recovery</strong>).</li>
+<li>Modern algorithms: <strong>CUBIC</strong> (Linux default) and <strong>BBR</strong> (models bandwidth and RTT instead of reacting to loss).</li>
+<li>Closing: <strong>FIN → ACK, FIN → ACK</strong> (four-way). The side that closes first waits in <strong>TIME_WAIT</strong> for 2 × MSL so late segments die out and its final ACK can be resent.</li>
+<li>A <strong>RST</strong> aborts a connection immediately.</li>
+</ul>
+<h2>Example</h2>
+<p>Initial ssthresh = 8 segments; three duplicate ACKs arrive in round 7 when cwnd = 11.</p>
+<p><img src="../assets/chart-93e3adda.svg" alt="chart-93e3adda.svg" loading="lazy"></p>
+<table>
+<thead>
+<tr>
+<th>Round</th>
+<th>Reno cwnd</th>
+<th>Tahoe cwnd</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>3</td>
+<td>4</td>
+<td>4</td>
+</tr>
+<tr>
+<td>4</td>
+<td>8</td>
+<td>8</td>
+</tr>
+<tr>
+<td>5</td>
+<td>9</td>
+<td>9</td>
+</tr>
+<tr>
+<td>6</td>
+<td>10</td>
+<td>10</td>
+</tr>
+<tr>
+<td>7</td>
+<td>11</td>
+<td>11</td>
+</tr>
+<tr>
+<td>8</td>
+<td>5</td>
+<td>1</td>
+</tr>
+<tr>
+<td>9</td>
+<td>6</td>
+<td>2</td>
+</tr>
+<tr>
+<td>10</td>
+<td>7</td>
+<td>4</td>
+</tr>
+<tr>
+<td>11</td>
+<td>8</td>
+<td>5</td>
+</tr>
+<tr>
+<td>12</td>
+<td>9</td>
+<td>6</td>
+</tr>
+<tr>
+<td>13</td>
+<td>10</td>
+<td>7</td>
+</tr>
+<tr>
+<td>14</td>
+<td>11</td>
+<td>8</td>
+</tr>
+</tbody>
+</table>
+<p>After the loss, ssthresh becomes half of 11, rounded down: 5. Reno continues from 5 and grows linearly; Tahoe restarts slow start from 1 up to the new ssthresh.</p>
+<p>Connection close:</p>
+<pre class="mermaid">sequenceDiagram
+    participant C as Client
+    participant S as Server
+    C-&gt;&gt;S: FIN
+    S-&gt;&gt;C: ACK
+    Note over S: Server may still send remaining data
+    S-&gt;&gt;C: FIN
+    C-&gt;&gt;S: ACK
+    Note over C: TIME_WAIT for 2 x MSL, then closed
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Explain slow start and congestion avoidance.</summary><div class="callout-body"><p>In slow start, cwnd begins small and doubles every RTT (exponential growth) to find available bandwidth quickly. Once cwnd reaches ssthresh, congestion avoidance grows it by one segment per RTT (linear growth). On loss, ssthresh is set to half the window and cwnd is reduced.</p></div></details>
+<details class="callout question"><summary>TCP Tahoe vs Reno?</summary><div class="callout-body"><p>On three duplicate ACKs, Tahoe sets cwnd to 1 and re-enters slow start. Reno uses fast recovery: it halves cwnd (cwnd = ssthresh = cwnd / 2) and continues in congestion avoidance. Both reset cwnd to 1 on a timeout.</p></div></details>
+<details class="callout question"><summary>Why does TCP have a TIME_WAIT state?</summary><div class="callout-body"><p>The side that closes first waits for 2 × MSL so it can retransmit the final ACK if the other side's FIN is resent, and so delayed segments from the old connection expire before the same 4-tuple can be reused.</p></div></details>
+<hr />
+<p><a href="../cn/cn-058-tcp-ii-reliability-flow-control-and-sliding-window.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-060-when-to-choose-tcp-udp.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

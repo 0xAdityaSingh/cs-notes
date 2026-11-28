@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 140" width="600" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<text x="60" y="35.0" font-size="14" fill="#94a3b8" text-anchor="end">setup</text>
+<rect x="71.0" y="10" width="229.81818181818187" height="40" rx="6" fill="#8b5cf6"/>
+<text x="185.90909090909093" y="35.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">setup</text>
+<text x="60" y="85.0" font-size="14" fill="#94a3b8" text-anchor="end">all links</text>
+<rect x="302.81818181818187" y="60" width="276.18181818181813" height="40" rx="6" fill="#0ea5e9"/>
+<text x="440.90909090909093" y="85.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">data</text>
+<line x1="70" y1="102" x2="580.0" y2="102" stroke="#94a3b8"/>
+<line x1="70.0" y1="100" x2="70.0" y2="107" stroke="#94a3b8"/>
+<text x="70.0" y="122" font-size="12" fill="#94a3b8" text-anchor="middle">0ms</text>
+<line x1="301.81818181818187" y1="100" x2="301.81818181818187" y2="107" stroke="#94a3b8"/>
+<text x="301.81818181818187" y="122" font-size="12" fill="#94a3b8" text-anchor="middle">10ms</text>
+<line x1="580.0" y1="100" x2="580.0" y2="107" stroke="#94a3b8"/>
+<text x="580.0" y="122" font-size="12" fill="#94a3b8" text-anchor="middle">22ms</text>
+</svg>

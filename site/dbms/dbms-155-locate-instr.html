@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOCATE() / INSTR() · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-155-locate-instr.html" data-default="0"> Mark as done</label><h1>LOCATE() / INSTR()</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 11: Functions (Math and Conditional)</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><code>LOCATE(substr, str [, pos])</code> and <code>INSTR(str, substr)</code> return the <strong>1-based position</strong> of the first occurrence of <code>substr</code> in <code>str</code>, or <strong>0</strong> if it isn't found. They do the same thing, but the <strong>argument order is reversed</strong>, which is a classic source of bugs. <code>LOCATE</code> can also start searching from a given position.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><code>LOCATE('an', 'banana')</code> = 2; <code>INSTR('banana', 'an')</code> = 2.</li>
+<li><code>LOCATE('an', 'banana', 3)</code> = 4: the search starts at position 3.</li>
+<li>Not found → <strong>0</strong>, not NULL. Any NULL argument → NULL.</li>
+<li><code>POSITION('an' IN 'banana')</code> is the standard-SQL spelling of <code>LOCATE</code>.</li>
+<li>Matching follows the collation, so with a <code>_ci</code> collation the search is case-insensitive.</li>
+<li>Pair with SUBSTRING to cut text around a marker: <code>SUBSTRING(s, LOCATE(':', s) + 1)</code>.</li>
+<li><code>LOCATE(x, s) &gt; 0</code> works as a "contains" test, like <code>LIKE '%x%'</code>.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-sql">SELECT log_line,
+       LOCATE('ERROR', log_line)                      AS pos,
+       INSTR(log_line, 'ERROR')                       AS same_pos,
+       LOCATE(':', log_line, LOCATE(':', log_line) + 1) AS second_colon
+FROM logs;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>log_line</th>
+<th>pos</th>
+<th>same_pos</th>
+<th>second_colon</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10:42:07 ERROR disk full</td>
+<td>10</td>
+<td>10</td>
+<td>6</td>
+</tr>
+<tr>
+<td>10:43:15 INFO started</td>
+<td>0</td>
+<td>0</td>
+<td>6</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>LOCATE vs INSTR?</summary><div class="callout-body"><p>Both return the 1-based position of a substring, or 0 if absent. LOCATE takes (substring, string[, start]); INSTR takes (string, substring), the reverse order, and has no start argument.</p></div></details>
+<details class="callout question"><summary>What do they return when the substring isn't found?</summary><div class="callout-body"><ol start="0">
+<li>They return NULL only if an argument is NULL.</li>
+</ol></div></details>
+<details class="callout question"><summary>How do you find the second occurrence of a character?</summary><div class="callout-body"><p>Start the search after the first one: <code>LOCATE(c, s, LOCATE(c, s) + 1)</code>.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-154-left-right-substring.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-156-replace.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

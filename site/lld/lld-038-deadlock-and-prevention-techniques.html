@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deadlock and Prevention Techniques · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-038-deadlock-and-prevention-techniques.html" data-default="0"> Mark as done</label><h1>Deadlock and Prevention Techniques</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 7: Multithreading and Concurrency</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A <strong>deadlock</strong> happens when threads each hold a lock and wait for a lock another one holds, so none can continue. In application code the classic case is two objects locked in opposite orders, like transferring money between two accounts from both directions at once. The four Coffman conditions and OS-level handling are in <a href="../os/os-056-conditions-for-deadlock.html">Conditions for Deadlock</a> and <a href="../os/os-059-deadlock-prevention.html">Deadlock Prevention</a>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Lock ordering:</strong> always acquire locks in one global order (e.g. by account ID or address).</li>
+<li><strong>Lock several at once:</strong> <code>std::scoped_lock(a, b)</code> / <code>std::lock(a, b)</code> acquire both without deadlock.</li>
+<li><strong>Try-lock with timeout/backoff:</strong> <code>try_lock_for</code> then release everything and retry.</li>
+<li><strong>Hold fewer locks:</strong> keep critical sections small; never call external code while holding a lock.</li>
+<li><strong>Avoid nested locking</strong> across classes; prefer one coarse lock to many fine ones until profiling says otherwise.</li>
+<li>Detect in practice with thread dumps, ThreadSanitizer (<code>-fsanitize=thread</code>) and lock-order checkers.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart LR
+    T1((Thread 1: A to B)) -- holds --&gt; LA[Lock A]
+    T1 -. waits for .-&gt; LB[Lock B]
+    T2((Thread 2: B to A)) -- holds --&gt; LB
+    T2 -. waits for .-&gt; LA
+</pre>
+<p>Fixed with <code>std::scoped_lock</code>, which acquires both locks with a deadlock-avoidance algorithm:</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;mutex&gt;
+#include &lt;thread&gt;
+#include &lt;vector&gt;
+
+struct Account {
+    int id;
+    long long balance;
+    std::mutex m;
+};
+
+bool transfer(Account&amp; from, Account&amp; to, long long amount) {
+    std::scoped_lock lock(from.m, to.m);   // locks both, no deadlock regardless of order
+    if (from.balance &lt; amount) return false;
+    from.balance -= amount;
+    to.balance += amount;
+    return true;
+}
+
+int main() {
+    Account a{1, 1000}, b{2, 1000};
+    std::vector&lt;std::thread&gt; ts;
+    for (int i = 0; i &lt; 4; ++i) {
+        ts.emplace_back([&amp;] { for (int k = 0; k &lt; 1000; ++k) transfer(a, b, 1); });
+        ts.emplace_back([&amp;] { for (int k = 0; k &lt; 1000; ++k) transfer(b, a, 1); });
+    }
+    for (auto&amp; t : ts) t.join();
+    std::cout &lt;&lt; &quot;total = &quot; &lt;&lt; a.balance + b.balance &lt;&lt; &quot;\n&quot;;   // always 2000
+    return a.balance + b.balance == 2000 ? 0 : 1;
+}
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How do you prevent deadlock when transferring between two accounts?</summary><div class="callout-body"><p>Acquire both locks in a consistent global order (for example lower account ID first) or use std::scoped_lock / std::lock, which acquires multiple mutexes without deadlock.</p></div></details>
+<details class="callout question"><summary>What is lock ordering?</summary><div class="callout-body"><p>A rule that every thread acquires locks in the same predefined order. It makes a circular wait impossible, which breaks one of the four necessary conditions for deadlock.</p></div></details>
+<details class="callout question"><summary>How would you find a deadlock in a running service?</summary><div class="callout-body"><p>Take a thread dump (gdb 'thread apply all bt', jstack, etc.), find threads blocked acquiring locks, and map which thread holds which lock to find the cycle. Tools like ThreadSanitizer can flag lock-order inversions in testing.</p></div></details>
+<hr />
+<p><a href="../lld/lld-037-locks-and-synchronization-mechanism.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-039-producer-consumer-problem.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

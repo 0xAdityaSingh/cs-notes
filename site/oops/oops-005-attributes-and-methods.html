@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attributes and Methods · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="oops/oops-005-attributes-and-methods.html" data-default="0"> Mark as done</label><h1>Attributes and Methods</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">OOPs</span> <span class="badge topic">Module 1: Introduction to OOPS</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Attributes</strong> (fields, member variables) hold an object's state; <strong>methods</strong> (member functions) define its behaviour and usually read or change that state. <strong>Instance</strong> attributes belong to each object; methods use <code>this</code> to refer to the current object. Methods can take parameters, return values, and be <strong>overloaded</strong> (same name, different parameter lists).</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Instance fields: one copy per object. (Class-level <code>static</code> fields come in a later lesson.)</li>
+<li><code>this</code> refers to the current object: a reference in Java, a pointer (<code>this-&gt;</code>) in C++.</li>
+<li><strong>Getters/setters</strong> read and update fields in a controlled way.</li>
+<li><strong>Method overloading:</strong> same name, different parameter types or counts; resolved at compile time in both languages.</li>
+<li>Java passes everything <strong>by value</strong>, but for objects the value is the reference, so a method can modify the object, not rebind the caller's variable.</li>
+<li>C++ chooses explicitly: by value (copy), by reference (<code>T&amp;</code>), or by <code>const T&amp;</code> (read-only, no copy). Mark non-mutating methods <code>const</code>.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Java</strong></p>
+<pre><code class="language-java">public class Main {
+    static class Counter {
+        private int value;                     // attribute
+
+        void increment() { this.value++; }     // method that changes state
+        void add(int n) { value += n; }        // overload 1
+        void add(int a, int b) { value += a + b; }  // overload 2
+        int getValue() { return value; }
+    }
+
+    static void bump(Counter c) { c.increment(); }   // modifies the caller's object
+
+    public static void main(String[] args) {
+        Counter c = new Counter();
+        c.increment();
+        c.add(5);
+        c.add(2, 3);
+        bump(c);
+        System.out.println(&quot;Value: &quot; + c.getValue());   // Value: 12
+    }
+}
+</code></pre>
+<p><strong>C++</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+class Counter {
+    int value = 0;
+public:
+    void increment() { this-&gt;value++; }
+    void add(int n) { value += n; }
+    void add(int a, int b) { value += a + b; }
+    int getValue() const { return value; }   // const: promises not to modify
+};
+
+void bump(Counter&amp; c) { c.increment(); }      // by reference, like Java's object passing
+
+int main() {
+    Counter c;
+    c.increment();
+    c.add(5);
+    c.add(2, 3);
+    bump(c);
+    std::cout &lt;&lt; &quot;Value: &quot; &lt;&lt; c.getValue() &lt;&lt; std::endl;   // Value: 12
+}
+</code></pre>
+<pre class="mermaid">classDiagram
+    class Counter {
+        -int value
+        +increment() void
+        +add(int n) void
+        +add(int a, int b) void
+        +getValue() int
+    }
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Is Java pass-by-value or pass-by-reference?</summary><div class="callout-body"><p>Always pass-by-value. For objects, the value passed is a copy of the reference, so the method can modify the object's state but can't make the caller's variable point to a different object.</p></div></details>
+<details class="callout question"><summary>What is method overloading?</summary><div class="callout-body"><p>Defining several methods with the same name but different parameter lists (number or types). The compiler picks the right one at compile time. Return type alone can't distinguish overloads.</p></div></details>
+<details class="callout question"><summary>What does <code>this</code> mean?</summary><div class="callout-body"><p>It refers to the current object the method was called on. It's used to access fields shadowed by parameters (this.name = name), pass the current object along, or chain calls. In C++ it's a pointer, so you write this-&gt;field.</p></div></details>
+<hr />
+<p><a href="../oops/oops-004-practice-classes-and-objects.html">← Prev</a> · <a href="../oops/00-oops-index.html">OOPs</a> · <a href="../oops/oops-006-practice-attributes-and-methods.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

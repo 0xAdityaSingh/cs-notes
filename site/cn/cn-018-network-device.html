@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network Device · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-018-network-device.html" data-default="0"> Mark as done</label><h1>Network Device</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 3: Physical and Data Link Layer</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Network devices</strong> connect hosts and networks and move traffic between them. They differ in <strong>which layer they work at</strong>, and so in how smart they are: a <strong>hub</strong> repeats bits, a <strong>switch</strong> forwards frames by MAC address, and a <strong>router</strong> forwards packets between networks by IP address.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Repeater (L1):</strong> regenerates a weak signal to extend distance.</li>
+<li><strong>Hub (L1):</strong> multi-port repeater; sends every bit to all ports; one <strong>collision domain</strong>; obsolete.</li>
+<li><strong>Bridge (L2):</strong> connects two LAN segments, filters by MAC.</li>
+<li><strong>Switch (L2):</strong> multi-port bridge; learns MAC → port; each port is its own collision domain; one broadcast domain (unless VLANs).</li>
+<li><strong>Router (L3):</strong> connects different networks; routes by IP; each interface is its own broadcast domain.</li>
+<li><strong>Gateway:</strong> translates between different protocols/architectures (often means the default router).</li>
+<li>Others: <strong>access point</strong> (wireless ↔ wired, L2), <strong>modem</strong> (digital ↔ analog), <strong>firewall</strong>, <strong>L3 switch</strong>, <strong>load balancer</strong>.</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th>Device</th>
+<th>Layer</th>
+<th>Forwards based on</th>
+<th>Collision domains</th>
+<th>Broadcast domains</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hub</td>
+<td>1</td>
+<td>Nothing (repeats to all)</td>
+<td>1 for all ports</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Switch</td>
+<td>2</td>
+<td>MAC address</td>
+<td>1 per port</td>
+<td>1 (per VLAN)</td>
+</tr>
+<tr>
+<td>Router</td>
+<td>3</td>
+<td>IP address</td>
+<td>1 per port</td>
+<td>1 per port</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Hub vs switch vs router?</summary><div class="callout-body"><p>A hub (L1) repeats incoming bits to every port. A switch (L2) learns MAC addresses and forwards frames only to the right port. A router (L3) connects different networks and forwards packets based on IP addresses using a routing table.</p></div></details>
+<details class="callout question"><summary>What is a collision domain and a broadcast domain?</summary><div class="callout-body"><p>A collision domain is the set of devices whose transmissions can collide (all ports of a hub; one port of a switch). A broadcast domain is the set of devices that receive each other's broadcasts; routers (and VLANs) separate them.</p></div></details>
+<details class="callout question"><summary>What is a Layer 3 switch?</summary><div class="callout-body"><p>A switch that can also route between VLANs/subnets in hardware, combining Layer 2 switching with Layer 3 IP routing.</p></div></details>
+<hr />
+<p><a href="../cn/cn-017-full-duplex-vs-half-duplex.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-019-mac-address.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

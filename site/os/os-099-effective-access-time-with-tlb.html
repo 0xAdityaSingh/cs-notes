@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Effective Access Time with TLB · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-099-effective-access-time-with-tlb.html" data-default="0"> Mark as done</label><h1>Effective Access Time with TLB</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 10: Paging and Virtual Memory in Operating System</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Effective Access Time (EAT)</strong> is the average time per memory access once you account for <strong>TLB hits and misses</strong>. On a hit you pay the TLB lookup plus one memory access; on a miss you pay the TLB lookup, the page-table access(es) and then the memory access.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Single-level paging: <code>EAT = h·(t + m) + (1 − h)·(t + 2m)</code>.</li>
+<li><code>h</code> = TLB hit ratio, <code>t</code> = TLB lookup time, <code>m</code> = memory access time.</li>
+<li>For k-level paging, a miss costs <code>t + (k + 1)·m</code>.</li>
+<li>If the TLB time is negligible, drop <code>t</code>: <code>EAT = h·m + (1 − h)·2m</code>.</li>
+<li>Some questions assume the TLB and memory are accessed in parallel; read the question carefully.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Given:</strong> TLB lookup <code>t = 20 ns</code>, memory access <code>m = 100 ns</code>, hit ratio <code>h = 80%</code>, single-level paging.</p>
+<ul>
+<li>Hit: 20 + 100 = <strong>120 ns</strong></li>
+<li>Miss: 20 + 100 (page table) + 100 (data) = <strong>220 ns</strong></li>
+<li><strong>EAT = 0.8 × 120 + 0.2 × 220 = 96 + 44 = 140 ns</strong></li>
+</ul>
+<p>Without paging an access takes 100 ns, so this is a <strong>40% slowdown</strong>. With h = 98%: EAT = 0.98 × 120 + 0.02 × 220 = <strong>122 ns</strong> (22% slowdown).</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Write the effective access time formula with a TLB.</summary><div class="callout-body"><p>EAT = h(t + m) + (1 − h)(t + 2m) for single-level paging, where h is the hit ratio, t the TLB time and m the memory access time.</p></div></details>
+<details class="callout question"><summary>With m = 100 ns, negligible TLB time and a 90% hit ratio, what is the EAT?</summary><div class="callout-body"><p>0.9 × 100 + 0.1 × 200 = 110 ns.</p></div></details>
+<details class="callout question"><summary>How does a two-level page table change the miss cost?</summary><div class="callout-body"><p>A miss needs two page-table accesses plus the data access: t + 3m.</p></div></details>
+<hr />
+<p><a href="../os/os-098-tlb-in-operating-system.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-100-virtual-memory-in-operating-system.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

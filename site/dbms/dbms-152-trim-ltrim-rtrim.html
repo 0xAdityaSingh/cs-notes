@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRIM() / LTRIM() / RTRIM() · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-152-trim-ltrim-rtrim.html" data-default="0"> Mark as done</label><h1>TRIM() / LTRIM() / RTRIM()</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 11: Functions (Math and Conditional)</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><code>TRIM(s)</code> removes <strong>leading and trailing spaces</strong>; <code>LTRIM(s)</code> removes them only from the left and <code>RTRIM(s)</code> only from the right. The full <code>TRIM([BOTH | LEADING | TRAILING] [chars] FROM s)</code> form removes any <strong>given string</strong> from one or both ends. None of them touch spaces <strong>inside</strong> the text.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><code>TRIM('  hi  ')</code> = 'hi'; <code>LTRIM('  hi  ')</code> = 'hi  '; <code>RTRIM('  hi  ')</code> = '  hi'.</li>
+<li><code>TRIM(BOTH 'x' FROM 'xxabcxx')</code> = 'abc'.</li>
+<li><code>TRIM(LEADING '0' FROM '000123')</code> = '123'; <code>TRIM(TRAILING '.' FROM 'end...')</code> = 'end'.</li>
+<li>The remove-string is matched as a <strong>whole string</strong>, repeatedly: <code>TRIM(BOTH 'ab' FROM 'ababXab')</code> = 'X'.</li>
+<li>Plain TRIM only removes <strong>spaces</strong>, not tabs or newlines; strip those with <code>TRIM(BOTH CHAR(9) FROM s)</code> or <code>REPLACE</code>.</li>
+<li>Inner spaces stay: collapse them with <code>REGEXP_REPLACE(s, ' +', ' ')</code> (MySQL 8).</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-sql">SELECT CONCAT('[', raw_name, ']')                  AS raw,
+       CONCAT('[', TRIM(raw_name), ']')            AS trimmed,
+       CONCAT('[', LTRIM(raw_name), ']')           AS left_trimmed,
+       TRIM(LEADING '0' FROM account_no)           AS account
+FROM signups;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>raw</th>
+<th>trimmed</th>
+<th>left_trimmed</th>
+<th>account</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>[  Asha ]</td>
+<td>[Asha]</td>
+<td>[Asha ]</td>
+<td>4521</td>
+</tr>
+<tr>
+<td>[Ravi  Kumar ]</td>
+<td>[Ravi  Kumar]</td>
+<td>[Ravi  Kumar ]</td>
+<td>77</td>
+</tr>
+</tbody>
+</table>
+<p>The double space inside 'Ravi  Kumar' survives every TRIM.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>TRIM vs LTRIM vs RTRIM?</summary><div class="callout-body"><p>TRIM removes spaces from both ends, LTRIM only from the start, RTRIM only from the end. Spaces in the middle are never removed.</p></div></details>
+<details class="callout question"><summary>How do you remove leading zeros from '000123'?</summary><div class="callout-body"><p><code>TRIM(LEADING '0' FROM '000123')</code>, which returns '123'.</p></div></details>
+<details class="callout question"><summary>Why might TRIM not clean a value imported from a file?</summary><div class="callout-body"><p>TRIM removes only spaces by default; tabs, carriage returns and newlines remain. Remove them explicitly with TRIM(BOTH CHAR(13) FROM ...), REPLACE or REGEXP_REPLACE.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-151-lower-upper.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-153-length-vs-char-length.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

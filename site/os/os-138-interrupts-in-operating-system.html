@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interrupts in Operating System · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-138-interrupts-in-operating-system.html" data-default="0"> Mark as done</label><h1>Interrupts in Operating System</h1>
+<p><span class="badge topic">Operating Systems</span> <span class="badge topic">Module 13: Storage Management, Disk Scheduling, and I/O Systems</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>An <strong>interrupt</strong> is a signal from hardware telling the CPU that something needs attention, like a disk finishing a read or a packet arriving. The CPU <strong>pauses</strong> the current work, saves its state, runs the matching <strong>interrupt handler (ISR)</strong> found through the <strong>interrupt vector table</strong>, then resumes. Interrupts let the CPU do useful work instead of constantly checking devices.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Raised over interrupt lines through an <strong>interrupt controller</strong> (APIC); modern devices use <strong>MSI/MSI-X</strong> (message-signalled interrupts).</li>
+<li><strong>Maskable</strong> interrupts can be deferred; <strong>non-maskable interrupts (NMI)</strong> can't (hardware errors, watchdogs).</li>
+<li><strong>Priorities:</strong> higher-priority interrupts can preempt lower-priority handlers.</li>
+<li>Handlers must be <strong>fast</strong>: do minimal work (top half) and defer the rest (bottom half).</li>
+<li>The <strong>timer interrupt</strong> drives preemptive scheduling.</li>
+<li>Heavy interrupt rates cause <strong>interrupt storms / livelock</strong>; NICs use <strong>interrupt coalescing</strong> or switch to polling (Linux NAPI).</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">sequenceDiagram
+    participant Dev as Device
+    participant CPU
+    participant ISR as Interrupt handler
+    CPU-&gt;&gt;CPU: running a process
+    Dev-&gt;&gt;CPU: raise interrupt (IRQ)
+    CPU-&gt;&gt;CPU: finish current instruction, save state
+    CPU-&gt;&gt;ISR: jump via interrupt vector table
+    ISR-&gt;&gt;Dev: acknowledge, read status / data
+    ISR-&gt;&gt;CPU: schedule deferred work, return
+    CPU-&gt;&gt;CPU: restore state, resume (or reschedule)
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What happens when an interrupt occurs?</summary><div class="callout-body"><p>The CPU finishes the current instruction, saves the program counter and registers, switches to kernel mode, looks up the handler in the interrupt vector table, runs it, then restores state and resumes (or schedules another process).</p></div></details>
+<details class="callout question"><summary>Maskable vs non-maskable interrupts?</summary><div class="callout-body"><p>Maskable interrupts can be temporarily disabled by the CPU (e.g. during critical kernel sections). Non-maskable interrupts can't be ignored and signal critical events like hardware failures.</p></div></details>
+<details class="callout question"><summary>Why are interrupt handlers split into top and bottom halves?</summary><div class="callout-body"><p>While the top half runs, other interrupts may be masked, so it does only urgent work (acknowledge the device, grab data). Longer processing is deferred to a bottom half that runs later with interrupts enabled.</p></div></details>
+<hr />
+<p><a href="../os/os-137-device-drivers-in-operating-system.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-139-dma-in-operating-system.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

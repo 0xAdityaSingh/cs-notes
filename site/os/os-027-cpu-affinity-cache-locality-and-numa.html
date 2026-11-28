@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CPU Affinity, Cache Locality, and NUMA · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-027-cpu-affinity-cache-locality-and-numa.html" data-default="0"> Mark as done</label><h1>CPU Affinity, Cache Locality, and NUMA</h1>
+<p><span class="badge pro">Pro</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 4: Kernel, OS Structures, and Advanced Scheduling</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A process runs faster on a core whose <strong>cache already holds its data</strong>. <strong>CPU affinity</strong> is the tendency, or rule, to keep a process on the same core. On large machines with <strong>NUMA</strong> (Non-Uniform Memory Access), each CPU socket has its own local memory, so it's also faster to run a process near the memory it uses.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Soft affinity:</strong> the OS tries to keep a process on the same core but may migrate it.</li>
+<li><strong>Hard affinity:</strong> the process is pinned to specific cores (Linux <code>sched_setaffinity</code>, <code>taskset</code>).</li>
+<li><strong>Cache locality:</strong> migrating loses L1/L2 cache contents → cache misses.</li>
+<li><strong>NUMA:</strong> local memory access is faster than remote; the scheduler and allocator try to keep a thread and its memory on the same node.</li>
+<li>Affinity and load balancing pull in opposite directions; the scheduler balances them.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-bash">taskset -c 0,1 ./server     # run only on CPUs 0 and 1
+numactl --cpunodebind=0 --membind=0 ./db   # CPU + memory on NUMA node 0
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is processor affinity?</summary><div class="callout-body"><p>The preference or requirement for a process to keep running on the same CPU, so it can reuse data already in that CPU's caches.</p></div></details>
+<details class="callout question"><summary>Soft vs hard affinity?</summary><div class="callout-body"><p>Soft affinity is a best effort by the OS to avoid migration; hard affinity is an explicit restriction to a set of CPUs set by the program or the administrator.</p></div></details>
+<details class="callout question"><summary>What is NUMA and why does it matter for scheduling?</summary><div class="callout-body"><p>Non-Uniform Memory Access: memory is attached to specific CPU sockets, and accessing local memory is faster than remote memory. Schedulers try to keep threads on the node where their memory lives.</p></div></details>
+<hr />
+<p><a href="../os/os-026-load-balancing-in-os.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-028-threads-in-operating-system.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

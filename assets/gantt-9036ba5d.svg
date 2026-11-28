@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 90" width="600" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<text x="60" y="35.0" font-size="14" fill="#94a3b8" text-anchor="end">T1</text>
+<rect x="71.0" y="10" width="100.0" height="40" rx="6" fill="#8b5cf6"/>
+<text x="121.0" y="35.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">lock-S(A)</text>
+<rect x="173.0" y="10" width="100.0" height="40" rx="6" fill="#0ea5e9"/>
+<text x="223.0" y="35.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">lock-X(B)</text>
+<rect x="275.0" y="10" width="202.0" height="40" rx="6" fill="#22c55e"/>
+<text x="376.0" y="35.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">R(A), W(B)</text>
+<rect x="479.0" y="10" width="100.0" height="40" rx="6" fill="#eab308"/>
+<text x="529.0" y="35.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">commit, unlock all</text>
+<line x1="70" y1="52" x2="580.0" y2="52" stroke="#94a3b8"/>
+<line x1="70.0" y1="50" x2="70.0" y2="57" stroke="#94a3b8"/>
+<text x="70.0" y="72" font-size="12" fill="#94a3b8" text-anchor="middle">0</text>
+<line x1="172.0" y1="50" x2="172.0" y2="57" stroke="#94a3b8"/>
+<text x="172.0" y="72" font-size="12" fill="#94a3b8" text-anchor="middle">1</text>
+<line x1="274.0" y1="50" x2="274.0" y2="57" stroke="#94a3b8"/>
+<text x="274.0" y="72" font-size="12" fill="#94a3b8" text-anchor="middle">2</text>
+<line x1="478.0" y1="50" x2="478.0" y2="57" stroke="#94a3b8"/>
+<text x="478.0" y="72" font-size="12" fill="#94a3b8" text-anchor="middle">4</text>
+<line x1="580.0" y1="50" x2="580.0" y2="57" stroke="#94a3b8"/>
+<text x="580.0" y="72" font-size="12" fill="#94a3b8" text-anchor="middle">5</text>
+</svg>

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leaky Bucket - Rate Limiting Algo · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-139-leaky-bucket-rate-limiting-algo.html" data-default="0"> Mark as done</label><h1>Leaky Bucket - Rate Limiting Algo</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 14: Network Performance</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The <strong>leaky bucket</strong> treats incoming requests like water poured into a bucket with a hole: requests are queued in the bucket and <strong>leak out at a constant rate</strong>. If the bucket is full, new requests <strong>overflow and are dropped</strong>. The result is a perfectly smooth output rate, no matter how bursty the input.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Parameters: <strong>capacity</strong> (queue size) and <strong>leak rate</strong> (fixed processing rate).</li>
+<li>As a <strong>queue</strong>: accepted requests are processed FIFO at the leak rate.</li>
+<li>As a <strong>meter</strong> (below): track the water level, drain it over time, reject when full.</li>
+<li>Output is constant-rate: great for protecting a backend that can only handle N requests/s.</li>
+<li>Bursts are delayed or dropped rather than passed through, so latency can rise.</li>
+<li>Used for traffic shaping, and by nginx <code>limit_req</code> (leaky-bucket style).</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+
+class LeakyBucket {
+    double capacity, leakRate, level = 0, last = 0;  // level = requests waiting in the bucket
+public:
+    LeakyBucket(double capacity, double leakRate) : capacity(capacity), leakRate(leakRate) {}
+    bool allow(double now) {
+        level = std::max(0.0, level - (now - last) * leakRate);  // drained at a constant rate
+        last = now;
+        if (level + 1 &lt;= capacity) { level += 1; return true; }
+        return false;  // bucket full: overflow is dropped
+    }
+};
+</code></pre>
+<p><strong>Trace:</strong> capacity 3, leak rate 1 request per second.</p>
+<table>
+<thead>
+<tr>
+<th>Time (s)</th>
+<th>Level after draining</th>
+<th>Result</th>
+<th>Level after</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>allow</td>
+<td>1</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>allow</td>
+<td>2</td>
+</tr>
+<tr>
+<td>0</td>
+<td>2</td>
+<td>allow</td>
+<td>3</td>
+</tr>
+<tr>
+<td>0</td>
+<td>3</td>
+<td><strong>reject</strong> (full)</td>
+<td>3</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>2.5</td>
+<td><strong>reject</strong> (2.5 + 1 &gt; 3)</td>
+<td>2.5</td>
+</tr>
+<tr>
+<td>1.0</td>
+<td>2</td>
+<td>allow</td>
+<td>3</td>
+</tr>
+<tr>
+<td>1.0</td>
+<td>3</td>
+<td><strong>reject</strong></td>
+<td>3</td>
+</tr>
+<tr>
+<td>4.0</td>
+<td>0</td>
+<td>allow</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How does the leaky bucket algorithm work?</summary><div class="callout-body"><p>Incoming requests enter a fixed-size bucket (queue) and are processed at a constant rate; requests that arrive when the bucket is full are dropped.</p></div></details>
+<details class="callout question"><summary>What is the leaky bucket good for?</summary><div class="callout-body"><p>Producing a smooth, constant output rate, e.g. protecting a backend or link that can only handle a fixed rate.</p></div></details>
+<details class="callout question"><summary>What's the downside of the leaky bucket?</summary><div class="callout-body"><p>It doesn't allow bursts: a sudden spike of legitimate requests is queued (adding latency) or dropped, even if the system was idle just before.</p></div></details>
+<hr />
+<p><a href="../cn/cn-138-token-bucket-rate-limiting-algo.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-140-concurrency-limiter-rate-limiting-algo.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

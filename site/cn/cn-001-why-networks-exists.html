@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why Networks exists · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-001-why-networks-exists.html" data-default="0"> Mark as done</label><h1>Why Networks exists</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 1: CN Foundations</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A <strong>computer network</strong> is a set of devices connected so they can <strong>share data and resources</strong>. Before networks, data moved between computers on tapes and disks carried by hand. Networks let people share files, printers and databases, talk instantly, and use services running on machines anywhere in the world.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Resource sharing:</strong> printers, storage, compute and internet connections used by many machines.</li>
+<li><strong>Communication:</strong> email, chat, video calls, collaboration.</li>
+<li><strong>Information access:</strong> the web, cloud apps, remote databases.</li>
+<li><strong>Reliability:</strong> data and services can be replicated across machines, so one failure doesn't stop everything.</li>
+<li><strong>Scalability and cost:</strong> many cheap machines working together instead of one huge one.</li>
+<li>A network needs <strong>nodes</strong> (hosts, routers, switches), <strong>links</strong> (cables, radio) and <strong>protocols</strong> (agreed rules for talking).</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart LR
+    L[Laptop] --- S[Switch]
+    P[Phone] -. Wi-Fi .- AP[Access point]
+    AP --- S
+    S --- PR[Printer]
+    S --- R[Router]
+    R --- I((Internet))
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is a computer network?</summary><div class="callout-body"><p>A collection of interconnected devices (nodes) that exchange data over links using agreed protocols, so they can share resources and communicate.</p></div></details>
+<details class="callout question"><summary>Why do we need computer networks?</summary><div class="callout-body"><p>To share resources (files, printers, internet access), communicate, access remote information and services, improve reliability through replication, and scale by combining many machines.</p></div></details>
+<details class="callout question"><summary>What are the basic components of a network?</summary><div class="callout-body"><p>Nodes (end hosts and intermediate devices like switches and routers), links (wired or wireless media connecting them), and protocols that define how data is formatted and exchanged.</p></div></details>
+<hr />
+<p><a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-002-network-types.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

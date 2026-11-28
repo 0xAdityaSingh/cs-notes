@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Packet Flow: Opening a website over Wi-Fi · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-127-packet-flow-opening-a-website-over-wi-fi.html" data-default="0"> Mark as done</label><h1>Packet Flow: Opening a website over Wi-Fi</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 13: Wireless Networking</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Opening a website over Wi-Fi ties the whole stack together. The laptop is already <strong>associated and has keys</strong>; it then needs the <strong>gateway's MAC (ARP)</strong>, the site's <strong>IP (DNS)</strong>, a <strong>TCP connection</strong>, a <strong>TLS session</strong>, and finally the <strong>HTTP request</strong>. Every frame crosses the air as an encrypted <strong>802.11 frame</strong> that the AP acknowledges and re-frames as <strong>Ethernet</strong> toward the router, which applies <strong>NAT</strong> and sends it to the internet.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Already done: association, 4-way handshake, DHCP (IP, gateway, DNS server).</li>
+<li><strong>ARP</strong> for the default gateway's MAC, unless it's already cached (<a href="../cn/cn-022-address-resolution-protocol.html">ARP</a>).</li>
+<li><strong>DNS</strong> query to the resolver for the site's IP (<a href="../cn/cn-077-dns.html">DNS</a>).</li>
+<li><strong>TCP 3-way handshake</strong> with the server (<a href="../cn/cn-057-tcp-i-connection-setup-and-numbering.html">TCP</a>), then a <strong>TLS handshake</strong> (<a href="../cn/cn-066-https-and-tls.html">HTTPS and TLS</a>).</li>
+<li><strong>HTTP GET</strong> over TLS; the response comes back the same way.</li>
+<li>On the air: each frame is encrypted with the PTK and ACKed by the AP; the AP <strong>bridges</strong> 802.11 to 802.3 Ethernet.</li>
+<li>The home router performs <strong>NAT</strong>, rewriting the private source IP and port to its public IP (<a href="../cn/cn-072-nat-and-why-do-we-need-it.html">NAT</a>).</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">sequenceDiagram
+    participant L as Laptop
+    participant AP as Wi-Fi AP
+    participant R as Router (NAT)
+    participant DNS as DNS resolver
+    participant S as Web server
+    L-&gt;&gt;AP: ARP who-has gateway (802.11, encrypted)
+    AP-&gt;&gt;L: ACK, then ARP reply with router MAC
+    L-&gt;&gt;DNS: DNS query example.com (via AP and router)
+    DNS-&gt;&gt;L: A record 203.0.113.10
+    L-&gt;&gt;S: TCP SYN (router NATs the source IP and port)
+    S-&gt;&gt;L: SYN-ACK
+    L-&gt;&gt;S: ACK
+    L-&gt;&gt;S: TLS ClientHello
+    S-&gt;&gt;L: ServerHello, certificate, keys
+    L-&gt;&gt;S: HTTP GET / (encrypted)
+    S-&gt;&gt;L: 200 OK + HTML
+    Note over L,AP: Every wireless frame is ACKed by the AP
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Walk through what happens when you open a website on Wi-Fi.</summary><div class="callout-body"><p>After association, keys and DHCP, the laptop ARPs for the gateway, resolves the domain via DNS, opens a TCP connection to the server's IP, performs a TLS handshake, and sends an HTTP GET. Frames go encrypted over the air to the AP, which bridges them to Ethernet; the router applies NAT and forwards them to the internet, and the response returns along the reverse path.</p></div></details>
+<details class="callout question"><summary>What does the access point do with frames from the laptop?</summary><div class="callout-body"><p>It receives the 802.11 frame, sends an ACK, decrypts it with the session key, and forwards the payload as an Ethernet frame on the wired side (rewriting the MAC header), and the reverse for downstream traffic.</p></div></details>
+<details class="callout question"><summary>Where does NAT happen in this flow, and why?</summary><div class="callout-body"><p>At the home router: the laptop has a private IP, so the router replaces the source address and port with its public IP and a mapped port, and keeps a translation table to deliver replies back to the laptop.</p></div></details>
+<hr />
+<p><a href="../cn/cn-126-wi-fi-security.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-128-introduction-to-network-performance.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

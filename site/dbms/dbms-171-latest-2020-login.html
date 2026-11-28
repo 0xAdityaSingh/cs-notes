@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Latest 2020 Login · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-171-latest-2020-login.html" data-default="0"> Mark as done</label><h1>Latest 2020 Login</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">SQL Practice</span> <span class="badge topic">Module 13: Dates and Time</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Report the <strong>latest login in 2020</strong> for every user who logged in at least once during 2020. Users with no 2020 logins are excluded.</p>
+<p>Return <code>user_id</code> and <code>last_stamp</code>, in any order.</p></div></div>
+<h2>Tables</h2>
+<p><strong>Logins</strong></p>
+<table>
+<thead>
+<tr>
+<th>column</th>
+<th>type</th>
+<th>notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>user_id</td>
+<td>INT</td>
+<td></td>
+</tr>
+<tr>
+<td>time_stamp</td>
+<td>DATETIME</td>
+<td>(user_id, time_stamp) is the primary key</td>
+</tr>
+</tbody>
+</table>
+<h2>Example</h2>
+<p><strong>Logins</strong></p>
+<table>
+<thead>
+<tr>
+<th>user_id</th>
+<th>time_stamp</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6</td>
+<td>2020-06-30 15:06:07</td>
+</tr>
+<tr>
+<td>6</td>
+<td>2021-04-21 14:06:06</td>
+</tr>
+<tr>
+<td>6</td>
+<td>2019-03-07 00:18:15</td>
+</tr>
+<tr>
+<td>8</td>
+<td>2020-02-01 05:10:53</td>
+</tr>
+<tr>
+<td>8</td>
+<td>2020-12-30 00:46:50</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2020-01-16 02:49:50</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2019-08-25 07:59:08</td>
+</tr>
+<tr>
+<td>14</td>
+<td>2019-07-14 09:00:00</td>
+</tr>
+<tr>
+<td>14</td>
+<td>2021-01-06 11:59:59</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Output</strong></p>
+<table>
+<thead>
+<tr>
+<th>user_id</th>
+<th>last_stamp</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6</td>
+<td>2020-06-30 15:06:07</td>
+</tr>
+<tr>
+<td>8</td>
+<td>2020-12-30 00:46:50</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2020-01-16 02:49:50</td>
+</tr>
+</tbody>
+</table>
+<p>User 14 never logged in during 2020, so they're excluded.</p>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Filter to 2020 first, then take the maximum per user.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Use a half-open range (<code>&gt;= '2020-01-01' AND &lt; '2021-01-01'</code>) so logins late on 31 December are kept and an index can be used.</p></div></details>
+<h2>Approach</h2>
+<details class="callout note"><summary>Approach</summary><div class="callout-body"><p>Keep only rows in 2020 with a range filter, <code>GROUP BY user_id</code>, and select <code>MAX(time_stamp)</code>. Users without 2020 rows simply produce no group.</p></div></details>
+<h2>Solution</h2>
+<details class="callout success"><summary>SQL (MySQL)</summary><div class="callout-body"><pre><code class="language-sql">SELECT user_id, MAX(time_stamp) AS last_stamp
+FROM Logins
+WHERE time_stamp &gt;= '2020-01-01'
+  AND time_stamp &lt;  '2021-01-01'
+GROUP BY user_id;
+</code></pre></div></details>
+<hr />
+<p><a href="../dbms/dbms-170-current-date-and-time.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-172-kid-friendly-movies-in-last-month.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

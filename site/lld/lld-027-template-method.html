@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Template Method · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-027-template-method.html" data-default="0"> Mark as done</label><h1>Template Method</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 6: Behavioural Design Patterns</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The <strong>Template Method</strong> pattern defines the <strong>skeleton of an algorithm in a base class</strong> method and lets <strong>subclasses override specific steps</strong> without changing the overall order. The base class controls the flow ("don't call us, we'll call you" — the <strong>Hollywood principle</strong>).</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>The template method is usually <strong>non-virtual / final</strong> so subclasses can't change the order.</li>
+<li><strong>Abstract steps:</strong> must be implemented by subclasses.</li>
+<li><strong>Hooks:</strong> steps with a default (often empty) implementation that subclasses may override.</li>
+<li>Removes duplicated code: the shared flow lives in one place.</li>
+<li>Uses <strong>inheritance</strong>, so the variation is fixed at compile time.</li>
+<li>Examples: data import pipelines (open, parse, validate, save), game turn loops, test frameworks (<code>setUp</code>, test, <code>tearDown</code>).</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Problem:</strong> CSV and JSON report exporters share the same steps (fetch, format, write, notify) but format data differently.</p>
+<pre class="mermaid">classDiagram
+    class ReportExporter {
+        &lt;&lt;abstract&gt;&gt;
+        +exportReport() final
+        #fetchData() vector
+        #format(data)* string
+        #write(output)
+        #shouldNotify() bool
+    }
+    class CsvExporter {
+        #format(data) string
+    }
+    class JsonExporter {
+        #format(data) string
+        #shouldNotify() bool
+    }
+    ReportExporter &lt;|-- CsvExporter
+    ReportExporter &lt;|-- JsonExporter
+</pre>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+class ReportExporter {
+public:
+    // the template method: fixed order of steps
+    void exportReport() {
+        auto data = fetchData();
+        string out = format(data);
+        write(out);
+        if (shouldNotify()) cout &lt;&lt; &quot;  -&gt; notified admins&quot; &lt;&lt; endl;
+    }
+    virtual ~ReportExporter() = default;
+protected:
+    vector&lt;int&gt; fetchData() { return {10, 20, 30}; }
+    virtual string format(const vector&lt;int&gt;&amp; d) = 0;           // abstract step
+    void write(const string&amp; s) { cout &lt;&lt; s &lt;&lt; endl; }
+    virtual bool shouldNotify() { return false; }               // hook
+};
+
+class CsvExporter : public ReportExporter {
+protected:
+    string format(const vector&lt;int&gt;&amp; d) override {
+        string s;
+        for (size_t i = 0; i &lt; d.size(); i++) s += (i ? &quot;,&quot; : &quot;&quot;) + to_string(d[i]);
+        return s;
+    }
+};
+
+class JsonExporter : public ReportExporter {
+protected:
+    string format(const vector&lt;int&gt;&amp; d) override {
+        string s = &quot;[&quot;;
+        for (size_t i = 0; i &lt; d.size(); i++) s += (i ? &quot;, &quot; : &quot;&quot;) + to_string(d[i]);
+        return s + &quot;]&quot;;
+    }
+    bool shouldNotify() override { return true; }
+};
+
+int main() {
+    CsvExporter csv;  csv.exportReport();
+    JsonExporter json; json.exportReport();
+}
+</code></pre>
+<p><strong>When to use:</strong> several classes share an algorithm's structure and differ in a few steps. <strong>Pitfalls:</strong> deep inheritance hierarchies; subclasses can only vary the steps the base class anticipated.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is a hook in the Template Method pattern?</summary><div class="callout-body"><p>An optional step with a default implementation (often empty or returning a default) that subclasses may override to customise the algorithm at that point, unlike abstract steps which they must implement.</p></div></details>
+<details class="callout question"><summary>Template Method vs Strategy?</summary><div class="callout-body"><p>Template Method varies parts of an algorithm through inheritance (compile-time, subclass overrides steps). Strategy varies the whole algorithm through composition (run-time, swap the strategy object). Strategy is preferred when behaviour must change at run time.</p></div></details>
+<details class="callout question"><summary>What is the Hollywood principle?</summary><div class="callout-body"><p>"Don't call us, we'll call you": high-level components (the base class's template method) call low-level ones (subclass steps), never the other way round, keeping control of the flow in one place.</p></div></details>
+<hr />
+<p><a href="../lld/lld-026-command-pattern.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-028-state-pattern.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

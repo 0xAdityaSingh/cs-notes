@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TLS and SSL · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-116-tls-and-ssl.html" data-default="0"> Mark as done</label><h1>TLS and SSL</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 12: Cryptography and Secure Protocols</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>TLS (Transport Layer Security)</strong> is the protocol that secures most internet traffic (HTTPS, secure email, many APIs). It provides <strong>encryption, integrity and server (optionally client) authentication</strong> on top of TCP. <strong>SSL</strong> is its predecessor; all SSL versions and TLS 1.0/1.1 are <strong>deprecated and insecure</strong>. Today you should use <strong>TLS 1.3</strong>, with TLS 1.2 as the fallback.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>History: SSL 2.0/3.0 (broken, e.g. POODLE) → TLS 1.0/1.1 (deprecated 2021) → <strong>TLS 1.2</strong> (2008) → <strong>TLS 1.3</strong> (2018).</li>
+<li>Two parts: the <strong>handshake</strong> (negotiate version and cipher, authenticate, derive keys) and the <strong>record protocol</strong> (encrypt and authenticate data).</li>
+<li>TLS 1.3: 1-RTT handshake (0-RTT resumption), only AEAD ciphers, only (EC)DHE key exchange → mandatory forward secrecy.</li>
+<li>Removed in 1.3: RSA key transport, static DH, CBC, RC4, SHA-1, compression, renegotiation.</li>
+<li>People still say 'SSL certificate', but the certificates are used with TLS.</li>
+<li><strong>mTLS:</strong> both client and server present certificates (common between microservices).</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>TLS 1.2</th>
+<th>TLS 1.3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Full handshake</td>
+<td>2 RTT</td>
+<td><strong>1 RTT</strong> (0-RTT on resumption)</td>
+</tr>
+<tr>
+<td>Key exchange</td>
+<td>RSA or (EC)DHE</td>
+<td><strong>(EC)DHE only</strong></td>
+</tr>
+<tr>
+<td>Forward secrecy</td>
+<td>Optional</td>
+<td><strong>Always</strong></td>
+</tr>
+<tr>
+<td>Ciphers</td>
+<td>Many, some weak (CBC, RC4)</td>
+<td><strong>AEAD only</strong> (AES-GCM, ChaCha20-Poly1305)</td>
+</tr>
+<tr>
+<td>Certificate encrypted?</td>
+<td>No</td>
+<td><strong>Yes</strong></td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Difference between SSL and TLS?</summary><div class="callout-body"><p>TLS is the standardised successor to SSL. All SSL versions are broken and disabled; current deployments use TLS 1.2 or 1.3, even though the term 'SSL' is still used loosely.</p></div></details>
+<details class="callout question"><summary>What does TLS provide?</summary><div class="callout-body"><p>Confidentiality (symmetric encryption), integrity (AEAD/MAC), and authentication of the server (and optionally the client) via certificates, on top of a reliable transport like TCP.</p></div></details>
+<details class="callout question"><summary>Why is TLS 1.3 faster than TLS 1.2?</summary><div class="callout-body"><p>The client sends its key share in the first message, so the handshake completes in one round trip instead of two, and resumed sessions can send data with 0-RTT.</p></div></details>
+<hr />
+<p><a href="../cn/cn-115-certificate-pinning.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-117-tls-handshake-and-forward-secrecy.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

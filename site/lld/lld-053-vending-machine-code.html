@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vending Machine Code · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-053-vending-machine-code.html" data-default="0"> Mark as done</label><h1>Vending Machine Code</h1>
+<p><span class="badge pro">Pro</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 11: Interview Problems (Part-1)</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The code implements the <a href="../lld/lld-052-vending-machine-design.html">vending machine design</a> with the <strong>State pattern</strong>. <code>VendingMachine</code> holds the balance, inventory and a pointer to the current <code>State</code>. Each state class (<code>IdleState</code>, <code>HasMoneyState</code>, <code>DispensingState</code>) implements the same interface and switches the machine to the next state. Change is returned greedily from the coin denominations.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>State objects are created once and reused; the machine just swaps a pointer, so transitions are cheap.</li>
+<li>Money is stored in <strong>cents as integers</strong>, never floating point, to avoid rounding errors.</li>
+<li><code>Inventory</code> is a separate class so stock management can change without touching state logic.</li>
+<li>Invalid actions (e.g. inserting a coin before selecting) are rejected by the current state with a message instead of crashing.</li>
+<li>Change is computed greedily over sorted denominations (25, 10, 5, 1).</li>
+<li>Cancel in <code>HasMoneyState</code> refunds the full balance and returns to Idle.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;map&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+enum class Coin { PENNY = 1, NICKEL = 5, DIME = 10, QUARTER = 25 };
+
+struct Product { string name; int price; int qty; };
+
+class Inventory {
+    map&lt;string, Product&gt; slots;
+public:
+    void restock(const string&amp; code, const string&amp; name, int price, int qty) {
+        auto&amp; p = slots[code];
+        p.name = name; p.price = price; p.qty += qty;
+    }
+    bool has(const string&amp; code) const { auto it = slots.find(code); return it != slots.end() &amp;&amp; it-&gt;second.qty &gt; 0; }
+    const Product&amp; get(const string&amp; code) const { return slots.at(code); }
+    void reduce(const string&amp; code) { slots.at(code).qty--; }
+};
+
+class VendingMachine;
+
+class State {
+public:
+    virtual ~State() = default;
+    virtual void select(VendingMachine&amp;, const string&amp;) { cout &lt;&lt; &quot;  [rejected] can't select now\n&quot;; }
+    virtual void insert(VendingMachine&amp;, Coin) { cout &lt;&lt; &quot;  [rejected] can't insert now\n&quot;; }
+    virtual void cancel(VendingMachine&amp;) { cout &lt;&lt; &quot;  [rejected] nothing to cancel\n&quot;; }
+};
+
+class IdleState : public State {
+public:
+    void select(VendingMachine&amp; m, const string&amp; code) override;
+};
+class HasMoneyState : public State {
+public:
+    void insert(VendingMachine&amp; m, Coin c) override;
+    void cancel(VendingMachine&amp; m) override;
+};
+class DispensingState : public State {
+public:
+    void dispense(VendingMachine&amp; m);
+};
+
+class VendingMachine {
+public:
+    Inventory inventory;
+    int balance = 0;
+    string selected;
+    IdleState idle; HasMoneyState hasMoney; DispensingState dispensing;
+    State* state = &amp;idle;
+
+    void select(const string&amp; code) { cout &lt;&lt; &quot;select &quot; &lt;&lt; code &lt;&lt; &quot;\n&quot;; state-&gt;select(*this, code); }
+    void insert(Coin c) { cout &lt;&lt; &quot;insert &quot; &lt;&lt; int(c) &lt;&lt; &quot;c\n&quot;; state-&gt;insert(*this, c); }
+    void cancel() { cout &lt;&lt; &quot;cancel\n&quot;; state-&gt;cancel(*this); }
+
+    static vector&lt;int&gt; change(int amount) {
+        vector&lt;int&gt; coins;
+        for (int d : {25, 10, 5, 1})
+            while (amount &gt;= d) { coins.push_back(d); amount -= d; }
+        return coins;
+    }
+};
+
+void IdleState::select(VendingMachine&amp; m, const string&amp; code) {
+    if (!m.inventory.has(code)) { cout &lt;&lt; &quot;  sold out or unknown: &quot; &lt;&lt; code &lt;&lt; &quot;\n&quot;; return; }
+    m.selected = code;
+    cout &lt;&lt; &quot;  selected &quot; &lt;&lt; m.inventory.get(code).name &lt;&lt; &quot;, price &quot; &lt;&lt; m.inventory.get(code).price &lt;&lt; &quot;c\n&quot;;
+    m.state = &amp;m.hasMoney;
+}
+
+void HasMoneyState::insert(VendingMachine&amp; m, Coin c) {
+    m.balance += int(c);
+    int price = m.inventory.get(m.selected).price;
+    cout &lt;&lt; &quot;  balance &quot; &lt;&lt; m.balance &lt;&lt; &quot;c of &quot; &lt;&lt; price &lt;&lt; &quot;c\n&quot;;
+    if (m.balance &gt;= price) {
+        m.state = &amp;m.dispensing;
+        m.dispensing.dispense(m);
+    }
+}
+
+void HasMoneyState::cancel(VendingMachine&amp; m) {
+    cout &lt;&lt; &quot;  refund &quot; &lt;&lt; m.balance &lt;&lt; &quot;c\n&quot;;
+    m.balance = 0; m.selected.clear();
+    m.state = &amp;m.idle;
+}
+
+void DispensingState::dispense(VendingMachine&amp; m) {
+    const Product&amp; p = m.inventory.get(m.selected);
+    int extra = m.balance - p.price;
+    m.inventory.reduce(m.selected);
+    cout &lt;&lt; &quot;  dispensed &quot; &lt;&lt; p.name &lt;&lt; &quot;; change:&quot;;
+    for (int c : VendingMachine::change(extra)) cout &lt;&lt; &quot; &quot; &lt;&lt; c;
+    cout &lt;&lt; (extra ? &quot;\n&quot; : &quot; none\n&quot;);
+    m.balance = 0; m.selected.clear();
+    m.state = &amp;m.idle;
+}
+
+int main() {
+    VendingMachine vm;
+    vm.inventory.restock(&quot;A1&quot;, &quot;Chips&quot;, 65, 2);
+    vm.inventory.restock(&quot;B1&quot;, &quot;Soda&quot;, 100, 0);
+
+    vm.insert(Coin::QUARTER);           // rejected: nothing selected
+    vm.select(&quot;B1&quot;);                    // sold out
+    vm.select(&quot;A1&quot;);
+    vm.insert(Coin::QUARTER);
+    vm.insert(Coin::QUARTER);
+    vm.insert(Coin::QUARTER);           // 75 &gt;= 65 -&gt; dispense, change 10
+
+    vm.select(&quot;A1&quot;);
+    vm.insert(Coin::DIME);
+    vm.cancel();                        // refund 10
+}
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How would you add a Maintenance state where the machine rejects customers?</summary><div class="callout-body"><p>Add a <code>MaintenanceState</code> whose methods reject everything, plus operator actions to enter and leave it. Because each state is its own class, existing states don't change.</p></div></details>
+<details class="callout question"><summary>How do you make the machine safe if two users press buttons at once (e.g. a touchscreen kiosk with remote orders)?</summary><div class="callout-body"><p>Serialize all actions through the machine with a mutex (or a single command queue processed by one thread), so state transitions and balance updates are atomic.</p></div></details>
+<details class="callout question"><summary>How would you track the machine's own coin inventory for change?</summary><div class="callout-body"><p>Keep a <code>map&lt;Coin, int&gt;</code> cash box. Add inserted coins to it, and compute change using only coins available (bounded greedy or DP). If change is impossible, refuse the sale and refund.</p></div></details>
+<hr />
+<p><a href="../lld/lld-052-vending-machine-design.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-054-task-management-system-design.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

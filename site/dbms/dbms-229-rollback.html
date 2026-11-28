@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rollback · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-229-rollback.html" data-default="0"> Mark as done</label><h1>Rollback</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 21: Transactions and Access Control</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><code>ROLLBACK</code> <strong>undoes all changes</strong> made in the current transaction since <code>START TRANSACTION</code> and ends it. InnoDB uses the <strong>undo log</strong> to restore the previous row versions. Rollback is how applications recover from errors in the middle of a multi-step change.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Undoes INSERT, UPDATE and DELETE in the transaction; releases its locks.</li>
+<li><strong>DDL statements</strong> (CREATE, ALTER, DROP, TRUNCATE) cause an <strong>implicit commit</strong> in MySQL and can't be rolled back.</li>
+<li>If a statement fails inside a transaction, MySQL rolls back <strong>that statement</strong>, not the whole transaction (except on deadlock, which rolls back the whole transaction). The app decides whether to ROLLBACK.</li>
+<li>Disconnecting with an open transaction rolls it back.</li>
+<li>Large rollbacks can take as long as the original work (undo must be applied row by row).</li>
+<li>Application pattern: <code>try { ... COMMIT } catch { ROLLBACK; rethrow }</code>.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-sql">START TRANSACTION;
+UPDATE accounts SET balance = balance - 500 WHERE id = 1;
+UPDATE accounts SET balance = balance + 500 WHERE id = 999;  -- no such account: 0 rows changed
+-- the application checks affected rows, sees 0, and aborts:
+ROLLBACK;     -- account 1 gets its 500 back
+</code></pre>
+<pre><code class="language-python">conn = pool.connect()
+try:
+    conn.execute(&quot;START TRANSACTION&quot;)
+    conn.execute(&quot;UPDATE accounts SET balance = balance - 500 WHERE id = 1&quot;)
+    if conn.execute(&quot;UPDATE accounts SET balance = balance + 500 WHERE id = 2&quot;).rowcount != 1:
+        raise ValueError(&quot;target account missing&quot;)
+    conn.execute(&quot;COMMIT&quot;)
+except Exception:
+    conn.execute(&quot;ROLLBACK&quot;)
+    raise
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What does ROLLBACK do?</summary><div class="callout-body"><p>It reverts every change made by the current transaction (using the undo log), releases the transaction's locks and ends the transaction.</p></div></details>
+<details class="callout question"><summary>Can you roll back a DROP TABLE in MySQL?</summary><div class="callout-body"><p>No. DDL statements cause an implicit commit in MySQL, so they end the current transaction and can't be rolled back.</p></div></details>
+<details class="callout question"><summary>If one statement in a transaction fails with a duplicate-key error, is the whole transaction rolled back?</summary><div class="callout-body"><p>In InnoDB, typically only the failed statement is rolled back; the transaction stays open, and the application must decide whether to ROLLBACK or continue. Deadlocks and lock wait timeouts with innodb_rollback_on_timeout are exceptions.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-228-connection-connection-pool-and-commit.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-230-savepoint.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

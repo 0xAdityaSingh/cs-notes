@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find the First Device Logged In by Each Player · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-117-find-the-first-device-logged-in-by-each-player.html" data-default="0"> Mark as done</label><h1>Find the First Device Logged In by Each Player</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">SQL Practice</span> <span class="badge topic">Module 10: Subqueries</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>For each player, report the <code>device_id</code> they used on their <strong>first login date</strong>.</p></div></div>
+<h2>Tables</h2>
+<p><strong>activity</strong></p>
+<table>
+<thead>
+<tr>
+<th>column</th>
+<th>type</th>
+<th>notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>player_id</td>
+<td>INT</td>
+<td>part of the key</td>
+</tr>
+<tr>
+<td>device_id</td>
+<td>INT</td>
+<td></td>
+</tr>
+<tr>
+<td>event_date</td>
+<td>DATE</td>
+<td>part of the key</td>
+</tr>
+<tr>
+<td>games_played</td>
+<td>INT</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2>Example</h2>
+<p><strong>Input</strong></p>
+<p><strong>activity</strong></p>
+<table>
+<thead>
+<tr>
+<th>player_id</th>
+<th>device_id</th>
+<th>event_date</th>
+<th>games_played</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>2</td>
+<td>2016-03-01</td>
+<td>5</td>
+</tr>
+<tr>
+<td>1</td>
+<td>2</td>
+<td>2016-05-02</td>
+<td>6</td>
+</tr>
+<tr>
+<td>2</td>
+<td>3</td>
+<td>2017-06-25</td>
+<td>1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1</td>
+<td>2016-03-02</td>
+<td>0</td>
+</tr>
+<tr>
+<td>3</td>
+<td>4</td>
+<td>2018-07-03</td>
+<td>5</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Output</strong></p>
+<table>
+<thead>
+<tr>
+<th>player_id</th>
+<th>device_id</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr>
+<td>2</td>
+<td>3</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p><code>MIN(event_date)</code> per player gives each player's first login date.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Match rows on <strong>both</strong> columns: <code>(player_id, event_date) IN (SELECT player_id, MIN(event_date) ...)</code>.</p></div></details>
+<h2>Approach</h2>
+<details class="callout note"><summary>Approach</summary><div class="callout-body"><p>The subquery returns one <code>(player_id, first_date)</code> pair per player. A row-value <code>IN</code> keeps exactly the activity rows matching those pairs, and their <code>device_id</code> is the answer. Since <code>(player_id, event_date)</code> is the primary key, each player gets exactly one row.</p></div></details>
+<h2>Solution</h2>
+<details class="callout success"><summary>SQL (MySQL)</summary><div class="callout-body"><pre><code class="language-sql">SELECT player_id, device_id
+FROM activity
+WHERE (player_id, event_date) IN (
+    SELECT player_id, MIN(event_date)
+    FROM activity
+    GROUP BY player_id
+);
+</code></pre></div></details>
+<hr />
+<p><a href="../dbms/dbms-116-highest-non-repeating-number.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-118-salespersons-without-red-orders.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

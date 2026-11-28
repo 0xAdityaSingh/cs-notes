@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IPv4 Datagram · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-035-ipv4-datagram.html" data-default="0"> Mark as done</label><h1>IPv4 Datagram</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 5: Network Layer: IP Addressing</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>An <strong>IPv4 datagram</strong> is a <strong>header</strong> followed by the <strong>payload</strong> (e.g. a TCP segment). The header is <strong>20 bytes</strong> minimum and up to <strong>60 bytes</strong> with options. Its fields tell routers where the packet goes, how long it may live, how to reassemble fragments and which protocol is inside.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Version</strong> (4) and <strong>IHL</strong> (header length in 32-bit words: 5–15 → 20–60 bytes).</li>
+<li><strong>Total Length</strong> (16 bits): header + data, max <strong>65,535</strong> bytes.</li>
+<li><strong>Identification, Flags (DF, MF), Fragment Offset</strong> (in 8-byte units): used for fragmentation and reassembly.</li>
+<li><strong>TTL:</strong> decremented by every router; at 0 the packet is dropped and an ICMP Time Exceeded is sent (this is how <code>traceroute</code> works).</li>
+<li><strong>Protocol:</strong> what the payload is: 1 = ICMP, 6 = TCP, 17 = UDP.</li>
+<li><strong>Header Checksum</strong> (header only, recomputed at every hop because TTL changes), <strong>Source</strong> and <strong>Destination</strong> addresses, <strong>Options</strong>.</li>
+<li><strong>DSCP/ECN</strong> (formerly Type of Service): QoS marking and congestion signalling.</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Bits</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Version</td>
+<td>4</td>
+<td>Always 4</td>
+</tr>
+<tr>
+<td>IHL</td>
+<td>4</td>
+<td>Header length in 4-byte words</td>
+</tr>
+<tr>
+<td>DSCP / ECN</td>
+<td>8</td>
+<td>QoS class, congestion notification</td>
+</tr>
+<tr>
+<td>Total Length</td>
+<td>16</td>
+<td>Whole datagram size in bytes</td>
+</tr>
+<tr>
+<td>Identification</td>
+<td>16</td>
+<td>Groups fragments of one datagram</td>
+</tr>
+<tr>
+<td>Flags</td>
+<td>3</td>
+<td>Reserved, DF (don't fragment), MF (more fragments)</td>
+</tr>
+<tr>
+<td>Fragment Offset</td>
+<td>13</td>
+<td>Position of this fragment, in 8-byte units</td>
+</tr>
+<tr>
+<td>TTL</td>
+<td>8</td>
+<td>Hop limit</td>
+</tr>
+<tr>
+<td>Protocol</td>
+<td>8</td>
+<td>1 ICMP, 6 TCP, 17 UDP</td>
+</tr>
+<tr>
+<td>Header Checksum</td>
+<td>16</td>
+<td>Error check on the header</td>
+</tr>
+<tr>
+<td>Source / Destination IP</td>
+<td>32 + 32</td>
+<td>Addresses</td>
+</tr>
+<tr>
+<td>Options + padding</td>
+<td>0–320</td>
+<td>Rarely used</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Fragmentation example:</strong> a 4,000-byte datagram (20 header + 3,980 data) over a 1,500-byte MTU link: each fragment can carry 1,480 data bytes (a multiple of 8). Fragments carry 1,480 + 1,480 + 1,020 data bytes, with offsets <strong>0, 185, 370</strong> and MF = 1, 1, 0.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is the minimum and maximum size of an IPv4 header?</summary><div class="callout-body"><p>20 bytes minimum (IHL = 5) and 60 bytes maximum (IHL = 15) when options are present.</p></div></details>
+<details class="callout question"><summary>Why is the TTL field needed?</summary><div class="callout-body"><p>To stop packets looping forever when routing is broken: each router decrements it and drops the packet at zero, sending an ICMP Time Exceeded message back.</p></div></details>
+<details class="callout question"><summary>Why is the IPv4 header checksum recomputed at every hop?</summary><div class="callout-body"><p>Because routers change header fields, at minimum decrementing the TTL, so the checksum over the header must be updated each time.</p></div></details>
+<hr />
+<p><a href="../cn/cn-034-ipv4-introduction.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-036-ip-addressing-modes.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

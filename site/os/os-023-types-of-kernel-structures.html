@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Types of Kernel Structures · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-023-types-of-kernel-structures.html" data-default="0"> Mark as done</label><h1>Types of Kernel Structures</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 4: Kernel, OS Structures, and Advanced Scheduling</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Kernel structure</strong> describes how OS services are organised. In a <strong>monolithic</strong> kernel everything runs in kernel space as one big program. A <strong>microkernel</strong> keeps only the bare minimum in the kernel and runs other services as user-space processes. <strong>Hybrid</strong> kernels mix the two, and <strong>exokernels</strong> expose hardware almost directly to applications.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Monolithic</strong> (Linux, traditional UNIX): fast (direct function calls), but a bug in any driver can crash the kernel.</li>
+<li><strong>Microkernel</strong> (MINIX, QNX, seL4): only IPC, scheduling and basic memory in the kernel; drivers and file systems in user space. More reliable and secure, slower due to message passing.</li>
+<li><strong>Hybrid</strong> (Windows NT, macOS XNU): microkernel-like design with performance-critical parts in kernel space.</li>
+<li><strong>Layered:</strong> OS built as layers, each using only the one below (easy to debug, can be slow).</li>
+<li><strong>Modular:</strong> a monolithic core with <strong>loadable kernel modules</strong> (Linux <code>insmod</code>).</li>
+<li><strong>Exokernel:</strong> minimal abstractions; applications manage resources through library OSes.</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Monolithic</th>
+<th>Microkernel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Services in kernel</td>
+<td>All</td>
+<td>Minimal (IPC, scheduling, memory)</td>
+</tr>
+<tr>
+<td>Performance</td>
+<td>High</td>
+<td>Lower (message passing)</td>
+</tr>
+<tr>
+<td>Reliability</td>
+<td>A driver crash can crash the OS</td>
+<td>Faulty service restarts on its own</td>
+</tr>
+<tr>
+<td>Size</td>
+<td>Large</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Examples</td>
+<td>Linux</td>
+<td>QNX, MINIX 3</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Monolithic vs microkernel?</summary><div class="callout-body"><p>A monolithic kernel runs all OS services in kernel space for speed; a microkernel runs only the essentials in kernel space and the rest as user-space servers communicating via IPC, trading speed for reliability and security.</p></div></details>
+<details class="callout question"><summary>Is Linux a monolithic kernel?</summary><div class="callout-body"><p>Yes, but modular: it can load and unload kernel modules (like drivers) at runtime, which gives some of the flexibility of a microkernel.</p></div></details>
+<details class="callout question"><summary>What is a hybrid kernel?</summary><div class="callout-body"><p>A kernel that follows a microkernel-style architecture but keeps some services, such as drivers or file systems, in kernel space for performance. Windows NT and macOS's XNU are examples.</p></div></details>
+<hr />
+<p><a href="../os/os-022-types-of-operating-systems.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-024-why-os-schedulers-cant-implement-textbook-scheduling-algorithms.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

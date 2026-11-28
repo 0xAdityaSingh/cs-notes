@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indexing in SQL · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-017-indexing-in-sql.html" data-default="0"> Mark as done</label><h1>Indexing in SQL</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 2: Core Foundations</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>An <strong>index</strong> is a separate data structure (in MySQL InnoDB, a <strong>B+ tree</strong>) that keeps column values sorted with pointers to their rows, so the database can find matching rows in <strong>O(log n)</strong> instead of scanning the whole table. Indexes speed up reads (<code>WHERE</code>, <code>JOIN</code>, <code>ORDER BY</code>) but cost storage and slow down writes.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Clustered index</strong> (InnoDB primary key): the table rows themselves are stored in the B+ tree leaves.</li>
+<li><strong>Secondary index:</strong> leaves store the indexed value + the primary key; lookups then fetch the row by PK.</li>
+<li><strong>Composite index</strong> <code>(a, b, c)</code> follows the <strong>leftmost-prefix rule</strong>: helps <code>a</code>, <code>a,b</code>, <code>a,b,c</code>, not <code>b</code> alone.</li>
+<li><strong>Covering index:</strong> contains every column a query needs, so no table lookup.</li>
+<li>Indexes are useless when you wrap the column in a function (<code>WHERE YEAR(d) = 2025</code>) or use a leading wildcard (<code>LIKE '%x'</code>).</li>
+<li>Each index slows <code>INSERT</code>/<code>UPDATE</code>/<code>DELETE</code>; index what you actually query.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-sql">CREATE INDEX idx_orders_customer_date ON orders (customer_id, order_date);
+
+-- uses the index (leftmost prefix)
+SELECT * FROM orders WHERE customer_id = 7 AND order_date &gt;= '2025-01-01';
+
+-- can't use it efficiently (skips the leftmost column)
+SELECT * FROM orders WHERE order_date &gt;= '2025-01-01';
+
+EXPLAIN SELECT * FROM orders WHERE customer_id = 7;   -- type: ref, key: idx_orders_customer_date
+SHOW INDEX FROM orders;
+DROP INDEX idx_orders_customer_date ON orders;
+</code></pre>
+<p>A B+ tree index on values 5–40: internal nodes route searches, leaves hold the sorted keys.</p>
+<p><img src="../assets/tree-dea90653.svg" alt="tree-dea90653.svg" loading="lazy"></p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Why do indexes speed up queries?</summary><div class="callout-body"><p>They keep keys sorted in a balanced B+ tree, so finding a value takes a few page reads (O(log n)) instead of scanning every row.</p></div></details>
+<details class="callout question"><summary>What is the leftmost-prefix rule?</summary><div class="callout-body"><p>A composite index on (a, b, c) can serve conditions on a, on a and b, or on a, b and c, but not on b or c alone, because the index is sorted by a first.</p></div></details>
+<details class="callout question"><summary>What are the costs of indexes?</summary><div class="callout-body"><p>Extra disk and memory, and slower writes, since every INSERT, UPDATE or DELETE must also update each affected index.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-016-query-lifecycle.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-018-abstraction-schemas-and-data-independence.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

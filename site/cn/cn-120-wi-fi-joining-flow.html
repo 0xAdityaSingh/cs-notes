@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wi-Fi Joining Flow · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-120-wi-fi-joining-flow.html" data-default="0"> Mark as done</label><h1>Wi-Fi Joining Flow</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 13: Wireless Networking</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Before a device can send data over Wi-Fi it goes through a fixed sequence: <strong>discover</strong> the network (beacons or probes), <strong>authenticate</strong> (a legacy 802.11 step, now just open), <strong>associate</strong> with the AP, prove it knows the key and derive session keys in the <strong>4-way handshake</strong>, and finally get an IP address with <strong>DHCP</strong>. Only then can normal traffic flow.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Scanning:</strong> passive (listen for <strong>beacons</strong>, ~every 102 ms) or active (send <strong>probe requests</strong>, get <strong>probe responses</strong>).</li>
+<li><strong>802.11 authentication:</strong> open system (a formality); real authentication happens later. WPA3-Personal replaces this step with <strong>SAE</strong>.</li>
+<li><strong>Association:</strong> the station requests to join; the AP replies with an <strong>association ID</strong> and agreed capabilities (rates, channel width, security).</li>
+<li><strong>Enterprise networks:</strong> <strong>802.1X / EAP</strong> with a RADIUS server authenticates the user or device and produces the PMK.</li>
+<li><strong>4-way handshake:</strong> derives the per-session keys (PTK, GTK) from the PMK. See <a href="../cn/cn-121-wpa-and-wpa-wpa-2-wpa-3-security-handshake.html">WPA handshake</a>.</li>
+<li>Then <strong>DHCP</strong> gives the IP address, gateway and DNS (<a href="../cn/cn-081-dynamic-host-configuration-protocol-dhcp.html">DHCP</a>), and ARP finds the gateway's MAC.</li>
+<li><strong>Roaming:</strong> moving to another AP in the same ESS repeats association; 802.11r (fast BSS transition) shortens it.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">sequenceDiagram
+    participant S as Station (phone)
+    participant AP as Access point
+    participant D as DHCP server
+    AP--&gt;&gt;S: Beacon (SSID, capabilities)
+    S-&gt;&gt;AP: Probe request
+    AP-&gt;&gt;S: Probe response
+    S-&gt;&gt;AP: Authentication request (open / SAE)
+    AP-&gt;&gt;S: Authentication response
+    S-&gt;&gt;AP: Association request
+    AP-&gt;&gt;S: Association response (AID)
+    Note over S,AP: 4-way handshake derives PTK and GTK
+    S-&gt;&gt;D: DHCP Discover
+    D-&gt;&gt;S: DHCP Offer
+    S-&gt;&gt;D: DHCP Request
+    D-&gt;&gt;S: DHCP Ack (IP, gateway, DNS)
+    Note over S: Connected, ready to send traffic
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>List the steps a device goes through to join a Wi-Fi network.</summary><div class="callout-body"><p>Scan (beacons or probe requests/responses), 802.11 authentication (open or SAE), association, 802.1X/EAP if enterprise, the 4-way handshake to derive encryption keys, then DHCP for an IP address.</p></div></details>
+<details class="callout question"><summary>Passive vs active scanning?</summary><div class="callout-body"><p>Passive scanning listens on each channel for beacons broadcast by APs. Active scanning sends probe requests and waits for probe responses, which is faster but reveals the client's presence.</p></div></details>
+<details class="callout question"><summary>Why is the 802.11 'open system authentication' step not real security?</summary><div class="callout-body"><p>It accepts any station without checking credentials. Actual authentication and key agreement happen in SAE (WPA3), 802.1X/EAP, or the 4-way handshake that proves knowledge of the PSK.</p></div></details>
+<hr />
+<p><a href="../cn/cn-119-basics-of-wireless-networking.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-121-wpa-and-wpa-wpa-2-wpa-3-security-handshake.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deadlock in Operating Systems · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-055-deadlock-in-operating-systems.html" data-default="0"> Mark as done</label><h1>Deadlock in Operating Systems</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 7: Deadlock, Starvation, and Concurrency Bugs</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A <strong>deadlock</strong> is a situation where a set of processes are <strong>all blocked forever</strong>, each <strong>holding</strong> a resource and <strong>waiting</strong> for a resource held by another process in the set. None can proceed, so none will ever release what it holds.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Resources: CPU cycles, memory, files, locks, I/O devices. Each can have one or more <strong>instances</strong>.</li>
+<li>Process resource usage: <strong>request → use → release</strong>.</li>
+<li>Deadlock needs all four Coffman conditions (next topic) to hold at once.</li>
+<li>Strategies: <strong>prevention</strong>, <strong>avoidance</strong>, <strong>detection + recovery</strong>, or <strong>ignore</strong> (the ostrich approach, used by most general-purpose OSes for user resources).</li>
+<li>Deadlock ≠ starvation: deadlocked processes can <strong>never</strong> proceed; a starving one might, eventually.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart LR
+    T1((Thread 1)) -- holds --&gt; A[Lock A]
+    T1 -. waits for .-&gt; B[Lock B]
+    T2((Thread 2)) -- holds --&gt; B
+    T2 -. waits for .-&gt; A
+</pre>
+<p>Thread 1 locks A then B; Thread 2 locks B then A. If each grabs its first lock, both wait forever.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is a deadlock?</summary><div class="callout-body"><p>A state where every process in a set is waiting for a resource held by another process in the set, so none of them can ever continue.</p></div></details>
+<details class="callout question"><summary>What are the ways to handle deadlocks?</summary><div class="callout-body"><p>Prevention (break one of the four necessary conditions), avoidance (only grant safe requests, e.g. Banker's algorithm), detection and recovery, or ignoring the problem (ostrich algorithm).</p></div></details>
+<details class="callout question"><summary>Why do most OSes 'ignore' deadlocks?</summary><div class="callout-body"><p>Deadlocks are rare in practice, and prevention or avoidance is expensive. It's cheaper to let administrators or users restart stuck processes.</p></div></details>
+<hr />
+<p><a href="../os/os-054-dining-philosophers-problem.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-056-conditions-for-deadlock.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

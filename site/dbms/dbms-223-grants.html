@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRANTS · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-223-grants.html" data-default="0"> Mark as done</label><h1>GRANTS</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 21: Transactions and Access Control</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><code>GRANT</code> gives privileges (or roles) to an account. Its form is <code>GRANT privileges ON object TO account</code>. You can be as broad as all databases or as narrow as specific columns of one table.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><code>GRANT SELECT ON shop.* TO 'u'@'%';</code>: every table in <code>shop</code>.</li>
+<li><code>GRANT SELECT, UPDATE ON shop.orders TO 'u'@'%';</code>: one table.</li>
+<li><code>GRANT SELECT (id, name) ON shop.customers TO 'u'@'%';</code>: specific columns only.</li>
+<li><code>GRANT EXECUTE ON PROCEDURE shop.seed_orders TO 'u'@'%';</code>: a routine.</li>
+<li>MySQL 8 no longer creates users implicitly in GRANT: run <code>CREATE USER</code> first.</li>
+<li><code>SHOW GRANTS FOR 'u'@'%';</code> lists what an account has. Privileges take effect immediately (no <code>FLUSH PRIVILEGES</code> needed when using GRANT).</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-sql">CREATE USER 'support'@'%' IDENTIFIED BY 'Supp0rt!pass';
+
+-- Support staff can read customers but only see non-sensitive columns
+GRANT SELECT (id, name, city) ON shop.customers TO 'support'@'%';
+
+-- and can update order status, nothing else on orders
+GRANT SELECT, UPDATE (status) ON shop.orders TO 'support'@'%';
+
+SHOW GRANTS FOR 'support'@'%';
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Scope</th>
+<th>Syntax</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Global</td>
+<td><code>ON *.*</code></td>
+</tr>
+<tr>
+<td>Database</td>
+<td><code>ON shop.*</code></td>
+</tr>
+<tr>
+<td>Table</td>
+<td><code>ON shop.orders</code></td>
+</tr>
+<tr>
+<td>Column</td>
+<td><code>SELECT (col1, col2) ON shop.orders</code></td>
+</tr>
+<tr>
+<td>Routine</td>
+<td><code>EXECUTE ON PROCEDURE shop.p</code></td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How do you give a user read-only access to one database?</summary><div class="callout-body"><p>CREATE USER 'u'@'host' IDENTIFIED BY '...'; then GRANT SELECT ON dbname.* TO 'u'@'host';</p></div></details>
+<details class="callout question"><summary>Can privileges be granted on individual columns?</summary><div class="callout-body"><p>Yes, for SELECT, INSERT, UPDATE and REFERENCES: GRANT SELECT (col1, col2) ON db.tbl TO 'u'@'host';</p></div></details>
+<details class="callout question"><summary>Do you need FLUSH PRIVILEGES after GRANT?</summary><div class="callout-body"><p>No. GRANT, REVOKE, CREATE USER and similar statements update the in-memory grant tables immediately. FLUSH PRIVILEGES is only needed after editing the mysql.* grant tables directly.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-222-privileges-and-roles.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-224-grant-all-and-with-grant-option.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

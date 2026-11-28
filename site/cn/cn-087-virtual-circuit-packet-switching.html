@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtual Circuit Packet Switching · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-087-virtual-circuit-packet-switching.html" data-default="0"> Mark as done</label><h1>Virtual Circuit Packet Switching</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 10: Switching Techniques</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Virtual circuit (VC) packet switching</strong> is <strong>connection-oriented</strong>: a <strong>logical path</strong> is set up before data is sent, and every router along it records an entry for the connection. Packets then carry only a short <strong>VC identifier (VCI)</strong> instead of the full address, follow the <strong>same path</strong>, and arrive <strong>in order</strong>. Examples: X.25, Frame Relay, ATM, and the idea behind MPLS.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Three phases like circuit switching: <strong>setup → data transfer → teardown</strong>, but links are still <strong>shared</strong> (not reserved bit-for-bit).</li>
+<li>Each router keeps a <strong>VC table</strong>: incoming (port, VCI) → outgoing (port, VCI); VCIs are swapped hop by hop.</li>
+<li>Packets arrive <strong>in order</strong>; forwarding is a fast table lookup on a small label.</li>
+<li>Resources (buffers, bandwidth) can be reserved at setup → <strong>QoS</strong> guarantees.</li>
+<li>Routers hold <strong>per-connection state</strong>; a router failure breaks every VC through it.</li>
+<li>Setup delay before the first packet; still store-and-forward per packet.</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th>Router</th>
+<th>Incoming port</th>
+<th>Incoming VCI</th>
+<th>Outgoing port</th>
+<th>Outgoing VCI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>1</td>
+<td>12</td>
+<td>2</td>
+<td>22</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>1</td>
+<td>22</td>
+<td>3</td>
+<td>18</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>2</td>
+<td>18</td>
+<td>1</td>
+<td>7</td>
+</tr>
+</tbody>
+</table>
+<p>A packet enters R1 labelled 12 and leaves R3 labelled 7; each router only swaps the label and forwards.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How does a virtual circuit differ from a datagram network?</summary><div class="callout-body"><p>A virtual circuit sets up a path first and every packet follows it using a short VC identifier, arriving in order. In a datagram network each packet carries the full address and is routed independently, with no setup.</p></div></details>
+<details class="callout question"><summary>Why do VC identifiers change at every hop?</summary><div class="callout-body"><p>VCIs only need to be unique per link, so each router maps the incoming VCI to a new outgoing VCI. This avoids needing globally unique identifiers.</p></div></details>
+<details class="callout question"><summary>What is the main disadvantage of virtual circuits?</summary><div class="callout-body"><p>Routers must keep per-connection state, there's setup delay, and a router or link failure breaks every virtual circuit passing through it.</p></div></details>
+<hr />
+<p><a href="../cn/cn-086-datagram-packet-switching.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-088-mpls.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

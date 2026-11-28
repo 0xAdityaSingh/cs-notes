@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Students Enrolled in Courses · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-091-students-enrolled-in-courses.html" data-default="0"> Mark as done</label><h1>Students Enrolled in Courses</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">SQL Practice</span> <span class="badge topic">Module 9: SQL Joins</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>A university stores students, courses and enrollments in three tables. Return the <strong>student name</strong> and <strong>course title</strong> for every valid enrollment.</p>
+<ul>
+<li>Ignore enrollments that point to a student or course that doesn't exist.</li>
+<li>Order the result by <code>name</code>, then <code>title</code>.</li>
+</ul></div></div>
+<h2>Tables</h2>
+<p><strong>Students</strong></p>
+<table>
+<thead>
+<tr>
+<th>column</th>
+<th>type</th>
+<th>notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>student_id</td>
+<td>INT</td>
+<td>primary key</td>
+</tr>
+<tr>
+<td>name</td>
+<td>VARCHAR(50)</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Courses</strong></p>
+<table>
+<thead>
+<tr>
+<th>column</th>
+<th>type</th>
+<th>notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>course_id</td>
+<td>INT</td>
+<td>primary key</td>
+</tr>
+<tr>
+<td>title</td>
+<td>VARCHAR(50)</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Enrollments</strong></p>
+<table>
+<thead>
+<tr>
+<th>column</th>
+<th>type</th>
+<th>notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>student_id</td>
+<td>INT</td>
+<td>references Students (not enforced)</td>
+</tr>
+<tr>
+<td>course_id</td>
+<td>INT</td>
+<td>references Courses (not enforced)</td>
+</tr>
+</tbody>
+</table>
+<h2>Example</h2>
+<p><strong>Students</strong></p>
+<table>
+<thead>
+<tr>
+<th>student_id</th>
+<th>name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Asha</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Ben</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Chen</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Courses</strong></p>
+<table>
+<thead>
+<tr>
+<th>course_id</th>
+<th>title</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10</td>
+<td>Databases</td>
+</tr>
+<tr>
+<td>20</td>
+<td>Networks</td>
+</tr>
+<tr>
+<td>30</td>
+<td>Compilers</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Enrollments</strong></p>
+<table>
+<thead>
+<tr>
+<th>student_id</th>
+<th>course_id</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>10</td>
+</tr>
+<tr>
+<td>1</td>
+<td>20</td>
+</tr>
+<tr>
+<td>2</td>
+<td>10</td>
+</tr>
+<tr>
+<td>4</td>
+<td>30</td>
+</tr>
+<tr>
+<td>3</td>
+<td>99</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Output</strong></p>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>title</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Asha</td>
+<td>Databases</td>
+</tr>
+<tr>
+<td>Asha</td>
+<td>Networks</td>
+</tr>
+<tr>
+<td>Ben</td>
+<td>Databases</td>
+</tr>
+</tbody>
+</table>
+<p>Student 4 and course 99 don't exist, so those enrollments are dropped. Chen's only enrollment is to course 99, so Chen doesn't appear.</p>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>You need data from all three tables. Which table connects students to courses?</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Two <strong>INNER JOIN</strong>s drop enrollments whose student or course is missing, which is exactly what the problem asks.</p></div></details>
+<h2>Approach</h2>
+<details class="callout note"><summary>Approach</summary><div class="callout-body"><p><code>Enrollments</code> is the bridge table. Inner-join it to <code>Students</code> on <code>student_id</code> and to <code>Courses</code> on <code>course_id</code>. Rows with student 4 or course 99 find no match and disappear. Sort by name, then title.</p></div></details>
+<h2>Solution</h2>
+<details class="callout success"><summary>SQL (MySQL)</summary><div class="callout-body"><pre><code class="language-sql">SELECT s.name, c.title
+FROM Enrollments e
+JOIN Students s ON s.student_id = e.student_id
+JOIN Courses  c ON c.course_id  = e.course_id
+ORDER BY s.name, c.title;
+</code></pre></div></details>
+<hr />
+<p><a href="../dbms/dbms-090-employees-earning-more-than-their-manager.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-092-sales-analysis.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

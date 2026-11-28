@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backup, Recovery, and Network File Systems · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-126-backup-recovery-and-network-file-systems.html" data-default="0"> Mark as done</label><h1>Backup, Recovery, and Network File Systems</h1>
+<p><span class="badge topic">Operating Systems</span> <span class="badge topic">Module 12: File System in Operating System</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Disks fail, files get deleted and ransomware happens, so systems need <strong>backups</strong> to restore data. Backup strategies trade storage and time against how fast and how fully you can recover. <strong>Network file systems</strong> (NFS, SMB) let machines access files stored on another machine as if they were local.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Full backup:</strong> copy everything; slow and large, simple restore.</li>
+<li><strong>Incremental:</strong> copy changes since the <strong>last backup of any kind</strong>; fast and small, restore needs the full + every incremental.</li>
+<li><strong>Differential:</strong> copy changes since the <strong>last full backup</strong>; grows over time, restore needs the full + the latest differential.</li>
+<li><strong>3-2-1 rule:</strong> 3 copies, on 2 different media, 1 off-site. <strong>Snapshots</strong> (ZFS, LVM) give instant point-in-time copies.</li>
+<li>Recovery metrics: <strong>RPO</strong> (how much data you can lose) and <strong>RTO</strong> (how long restoring may take).</li>
+<li><strong>NFS:</strong> client mounts a remote export; operations become RPCs. NFSv3 is stateless; NFSv4 is stateful with locking and better security.</li>
+<li>Network file systems face caching consistency issues: clients cache data, so changes by other clients may appear with a delay (close-to-open consistency in NFS).</li>
+</ul>
+<h2>Example</h2>
+<p>Full backup on Sunday, then daily backups. Restoring on Thursday:</p>
+<table>
+<thead>
+<tr>
+<th>Strategy</th>
+<th>What to restore</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Incremental</td>
+<td>Sunday full + Mon + Tue + Wed + Thu incrementals</td>
+</tr>
+<tr>
+<td>Differential</td>
+<td>Sunday full + Thursday differential</td>
+</tr>
+</tbody>
+</table>
+<pre class="mermaid">flowchart LR
+    C1[Client A] --&gt;|NFS RPC| S[(NFS server: /export/home)]
+    C2[Client B] --&gt;|NFS RPC| S
+    S --&gt; D[(Local disk)]
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Incremental vs differential backup?</summary><div class="callout-body"><p>Incremental backs up changes since the last backup of any type (small, but restore needs the whole chain). Differential backs up changes since the last full backup (grows daily, but restore needs only the full plus the latest differential).</p></div></details>
+<details class="callout question"><summary>What is NFS?</summary><div class="callout-body"><p>Network File System: a protocol that lets a client mount a directory exported by a remote server and access it through normal file operations, which are translated into RPCs.</p></div></details>
+<details class="callout question"><summary>What does it mean that NFSv3 is stateless?</summary><div class="callout-body"><p>The server keeps no per-client session state; every request carries all the information needed (file handle, offset). A server crash and reboot is transparent to clients, which simply retry, but features like locking need a separate protocol.</p></div></details>
+<hr />
+<p><a href="../os/os-125-journaling-and-crash-consistency.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-127-hdd-vs-ssd.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

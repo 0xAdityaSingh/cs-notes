@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CPU Scheduling Basics · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-012-cpu-scheduling-basics.html" data-default="0"> Mark as done</label><h1>CPU Scheduling Basics</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 3: CPU Scheduling Algorithms in Operating System</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>CPU scheduling</strong> decides which ready process gets the CPU next. Processes alternate between <strong>CPU bursts</strong> and <strong>I/O bursts</strong>, and the scheduler's job is to use the CPU well while keeping response times low. Schedulers can be <strong>preemptive</strong> (the OS can take the CPU away) or <strong>non-preemptive</strong> (a process keeps it until it blocks or finishes).</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Arrival Time (AT)</strong>, <strong>Burst Time (BT)</strong>, <strong>Completion Time (CT)</strong>.</li>
+<li><strong>Turnaround Time (TAT) = CT − AT</strong>.</li>
+<li><strong>Waiting Time (WT) = TAT − BT</strong>.</li>
+<li><strong>Response Time (RT) = first time on CPU − AT</strong>.</li>
+<li>Goals: maximise <strong>CPU utilisation</strong> and <strong>throughput</strong>; minimise TAT, WT and RT.</li>
+<li>Scheduling decisions happen when a process: switches running→waiting, running→ready, waiting→ready, or terminates.</li>
+<li>Only the 1st and 4th happen in non-preemptive scheduling.</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th>Process</th>
+<th>AT</th>
+<th>BT</th>
+<th>CT</th>
+<th>TAT = CT − AT</th>
+<th>WT = TAT − BT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1</td>
+<td>0</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>0</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>1</td>
+<td>3</td>
+<td>7</td>
+<td>6</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Define turnaround time, waiting time and response time.</summary><div class="callout-body"><p>Turnaround = completion − arrival. Waiting = turnaround − burst (time spent in the ready queue). Response = first time the process gets the CPU − arrival.</p></div></details>
+<details class="callout question"><summary>Preemptive vs non-preemptive scheduling?</summary><div class="callout-body"><p>Preemptive: the OS can interrupt a running process (time slice, higher priority arrival). Non-preemptive: a process runs until it blocks or terminates.</p></div></details>
+<details class="callout question"><summary>What are the criteria for a good scheduling algorithm?</summary><div class="callout-body"><p>High CPU utilisation and throughput, low turnaround, waiting and response times, and fairness (no starvation).</p></div></details>
+<hr />
+<p><a href="../os/os-011-context-switching-in-os.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-013-first-come-first-serve-fcfs-scheduling.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

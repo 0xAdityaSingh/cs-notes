@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Facade Pattern · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-018-facade-pattern.html" data-default="0"> Mark as done</label><h1>Facade Pattern</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 5: Structural Design Patterns</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The <strong>Facade</strong> pattern provides <strong>one simple, unified interface</strong> to a complex subsystem made of many classes. Clients call the facade instead of coordinating the subsystem's parts themselves, which reduces coupling and hides complexity.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Participants: <strong>Facade</strong> (simple entry point) and the <strong>subsystem classes</strong> it coordinates.</li>
+<li>The facade doesn't hide the subsystem completely: advanced clients can still use the parts directly.</li>
+<li>Reduces the number of objects clients depend on (<strong>Law of Demeter</strong>, loose coupling).</li>
+<li>Often a single high-level method runs a whole workflow in the right order.</li>
+<li>Real examples: an <code>OrderService.placeOrder()</code> hiding inventory, payment and shipping; library wrappers like <code>requests</code> over raw HTTP.</li>
+<li>Risk: a facade that grows to do everything becomes a <strong>god object</strong>.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Problem:</strong> watching a movie means turning on the projector, the amplifier and dimming lights in the right order every time.</p>
+<pre class="mermaid">classDiagram
+    class HomeTheaterFacade {
+        +watchMovie(string title)
+        +endMovie()
+    }
+    class Projector {
+        +on()
+        +off()
+    }
+    class Amplifier {
+        +on()
+        +setVolume(int level)
+        +off()
+    }
+    class Lights {
+        +dim(int percent)
+        +on()
+    }
+    HomeTheaterFacade --&gt; Projector
+    HomeTheaterFacade --&gt; Amplifier
+    HomeTheaterFacade --&gt; Lights
+    Client --&gt; HomeTheaterFacade
+</pre>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+class Projector {
+public:
+    void on() { std::cout &lt;&lt; &quot;Projector on&quot; &lt;&lt; std::endl; }
+    void off() { std::cout &lt;&lt; &quot;Projector off&quot; &lt;&lt; std::endl; }
+};
+
+class Amplifier {
+public:
+    void on() { std::cout &lt;&lt; &quot;Amplifier on&quot; &lt;&lt; std::endl; }
+    void setVolume(int level) { std::cout &lt;&lt; &quot;Volume &quot; &lt;&lt; level &lt;&lt; std::endl; }
+    void off() { std::cout &lt;&lt; &quot;Amplifier off&quot; &lt;&lt; std::endl; }
+};
+
+class Lights {
+public:
+    void dim(int percent) { std::cout &lt;&lt; &quot;Lights dimmed to &quot; &lt;&lt; percent &lt;&lt; &quot;%&quot; &lt;&lt; std::endl; }
+    void on() { std::cout &lt;&lt; &quot;Lights on&quot; &lt;&lt; std::endl; }
+};
+
+// Facade: one call runs the whole workflow in the right order
+class HomeTheaterFacade {
+    Projector projector;
+    Amplifier amp;
+    Lights lights;
+public:
+    void watchMovie(const std::string&amp; title) {
+        lights.dim(10);
+        projector.on();
+        amp.on();
+        amp.setVolume(6);
+        std::cout &lt;&lt; &quot;Playing &quot; &lt;&lt; title &lt;&lt; std::endl;
+    }
+    void endMovie() {
+        amp.off();
+        projector.off();
+        lights.on();
+    }
+};
+
+int main() {
+    HomeTheaterFacade theater;
+    theater.watchMovie(&quot;Inception&quot;);
+    theater.endMovie();
+}
+</code></pre>
+<p><strong>When to use:</strong> giving clients a simple entry point to a complicated subsystem, or layering a system (each layer talks to the next through a facade).<br />
+<strong>Pitfalls:</strong> don't let the facade absorb business logic from every part of the system; keep it a thin coordinator.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is the Facade pattern?</summary><div class="callout-body"><p>A structural pattern that provides a single simplified interface to a set of classes in a subsystem, so clients don't need to know how those classes interact.</p></div></details>
+<details class="callout question"><summary>Facade vs Adapter?</summary><div class="callout-body"><p>An adapter makes one existing interface match another interface the client expects. A facade defines a new, simpler interface over many classes to make a subsystem easier to use. Adapter is about compatibility; facade is about simplicity.</p></div></details>
+<details class="callout question"><summary>Does a facade prevent access to the subsystem?</summary><div class="callout-body"><p>No. It's a convenience layer; clients that need fine-grained control can still use the subsystem classes directly. If access must be restricted, that's closer to a proxy or to module visibility rules.</p></div></details>
+<hr />
+<p><a href="../lld/lld-017-decorator-pattern.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-019-composite-pattern.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

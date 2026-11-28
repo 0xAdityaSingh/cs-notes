@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mutex vs Semaphores · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-048-mutex-vs-semaphores.html" data-default="0"> Mark as done</label><h1>Mutex vs Semaphores</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 6: Process Synchronization and Concurrency Control</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A <strong>mutex</strong> is a <strong>locking</strong> mechanism with <strong>ownership</strong>: the thread that locks it must unlock it, and it protects a critical section. A <strong>semaphore</strong> is a <strong>signalling</strong> mechanism: a counter any thread can increment or decrement, used to control access to N resources or to make one thread wait for another.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Mutex: owner-based, binary state (locked/unlocked).</li>
+<li>Semaphore: no owner; any thread can <code>signal</code>. Can count beyond 1.</li>
+<li>A binary semaphore looks like a mutex, but lacks ownership, so no priority inheritance and no detection of wrong unlocks.</li>
+<li>Use a <strong>mutex</strong> to protect shared data; use a <strong>semaphore</strong> to limit concurrency (pools) or signal events.</li>
+<li>Mutexes often support <strong>priority inheritance</strong> to avoid priority inversion.</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Mutex</th>
+<th>Semaphore</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Purpose</td>
+<td>Mutual exclusion</td>
+<td>Signalling / counting resources</td>
+</tr>
+<tr>
+<td>Ownership</td>
+<td>Yes (only the owner unlocks)</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Values</td>
+<td>Locked / unlocked</td>
+<td>0 … N</td>
+</tr>
+<tr>
+<td>Typical use</td>
+<td>Protect a shared variable</td>
+<td>Connection pool, producer-consumer</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Main difference between a mutex and a semaphore?</summary><div class="callout-body"><p>A mutex has ownership and is used for mutual exclusion; a semaphore is a counter without ownership, used for signalling and managing multiple resource instances.</p></div></details>
+<details class="callout question"><summary>Is a binary semaphore the same as a mutex?</summary><div class="callout-body"><p>Functionally similar, but not the same: a binary semaphore can be released by any thread, while a mutex can only be unlocked by the thread that locked it (enabling features like priority inheritance).</p></div></details>
+<details class="callout question"><summary>When would you prefer a semaphore over a mutex?</summary><div class="callout-body"><p>When controlling access to a pool of N identical resources, or when one thread must signal another that an event has happened.</p></div></details>
+<hr />
+<p><a href="../os/os-047-semaphores.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-049-producer-consumer-problem.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

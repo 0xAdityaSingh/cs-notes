@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtual LANs · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-031-virtual-lans.html" data-default="0"> Mark as done</label><h1>Virtual LANs</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 4: Network Topologies and VLANs</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A <strong>Virtual LAN (VLAN)</strong> splits one physical switched network into multiple <strong>separate broadcast domains</strong>. Devices in different VLANs can't talk directly at Layer 2, even on the same switch; traffic between VLANs must go through a <strong>router or Layer 3 switch</strong> (inter-VLAN routing).</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Each VLAN has an ID (1–4094); VLAN 1 is the default.</li>
+<li><strong>Access port:</strong> belongs to one VLAN; carries untagged frames to end devices.</li>
+<li><strong>Trunk port:</strong> carries many VLANs between switches; frames get an <strong>802.1Q tag</strong> (4 bytes, includes the 12-bit VLAN ID).</li>
+<li><strong>Native VLAN:</strong> frames on a trunk that are sent untagged.</li>
+<li>Benefits: smaller broadcast domains, <strong>security</strong> isolation, grouping by function rather than location, easier changes.</li>
+<li>Inter-VLAN routing: <strong>router-on-a-stick</strong> (one trunk to a router with sub-interfaces) or an <strong>SVI</strong> on a Layer 3 switch.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart LR
+    subgraph SW1[Switch 1]
+        A1[&quot;PC (VLAN 10: Sales)&quot;]
+        B1[&quot;PC (VLAN 20: HR)&quot;]
+    end
+    subgraph SW2[Switch 2]
+        A2[&quot;PC (VLAN 10: Sales)&quot;]
+        B2[&quot;PC (VLAN 20: HR)&quot;]
+    end
+    SW1 &lt;--&gt;|&quot;802.1Q trunk (VLAN 10, 20)&quot;| SW2
+    SW2 &lt;--&gt;|trunk| R[&quot;Router / L3 switch: inter-VLAN routing&quot;]
+</pre>
+<p>Sales PCs on both switches share one broadcast domain; HR PCs share another; Sales ↔ HR traffic goes through the router.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is a VLAN and why use one?</summary><div class="callout-body"><p>A logical Layer 2 network created on switches that separates broadcast domains independent of physical location. It improves security, reduces broadcast traffic and simplifies management.</p></div></details>
+<details class="callout question"><summary>Access port vs trunk port?</summary><div class="callout-body"><p>An access port carries traffic for one VLAN, untagged, to an end device. A trunk port carries multiple VLANs between network devices, marking frames with 802.1Q tags.</p></div></details>
+<details class="callout question"><summary>How do devices in different VLANs communicate?</summary><div class="callout-body"><p>Through Layer 3: a router (router-on-a-stick with sub-interfaces) or a Layer 3 switch with switched virtual interfaces routes between the VLAN subnets.</p></div></details>
+<hr />
+<p><a href="../cn/cn-030-ethernet-switching.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-032-switching-vs-routing.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

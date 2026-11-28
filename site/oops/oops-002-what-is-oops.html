@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What is OOPS · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="oops/oops-002-what-is-oops.html" data-default="0"> Mark as done</label><h1>What is OOPS</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">OOPs</span> <span class="badge topic">Module 1: Introduction to OOPS</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Object-Oriented Programming (OOP)</strong> organises a program around <strong>objects</strong>: bundles of <strong>data</strong> (state) and the <strong>behaviour</strong> (methods) that works on that data. Instead of a long list of functions passing data around (procedural style), you model the problem as interacting objects, like <code>Account</code>, <code>Customer</code> and <code>Bank</code>.</p>
+<p>OOP rests on four pillars: <strong>encapsulation</strong>, <strong>abstraction</strong>, <strong>inheritance</strong> and <strong>polymorphism</strong>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Class:</strong> a blueprint describing state and behaviour. <strong>Object:</strong> a concrete instance of a class.</li>
+<li><strong>Encapsulation:</strong> keep data private and expose controlled methods.</li>
+<li><strong>Abstraction:</strong> show what an object does, hide how it does it.</li>
+<li><strong>Inheritance:</strong> a class reuses and extends another class (is-a relationship).</li>
+<li><strong>Polymorphism:</strong> one interface, many implementations; the call resolves to the right behaviour at runtime.</li>
+<li>Benefits: modularity, reuse, easier maintenance, and code that mirrors the real-world domain.</li>
+<li>Java is almost purely OO (everything is in a class); C++ is multi-paradigm (free functions, procedural and OO all allowed).</li>
+</ul>
+<h2>Example</h2>
+<p>Procedural vs object-oriented thinking for a bank account.</p>
+<p><strong>Java</strong></p>
+<pre><code class="language-java">public class Main {
+    static class Account {
+        private int balance;               // state is hidden
+
+        void deposit(int amount) {          // behaviour lives with the data
+            if (amount &gt; 0) balance += amount;
+        }
+
+        int getBalance() { return balance; }
+    }
+
+    public static void main(String[] args) {
+        Account acc = new Account();
+        acc.deposit(500);
+        acc.deposit(-20);                  // rejected by the object itself
+        System.out.println(&quot;Balance: &quot; + acc.getBalance());
+    }
+}
+</code></pre>
+<p><strong>C++</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+class Account {
+    int balance = 0;                   // private by default in a class
+public:
+    void deposit(int amount) {
+        if (amount &gt; 0) balance += amount;
+    }
+    int getBalance() const { return balance; }
+};
+
+int main() {
+    Account acc;                       // object on the stack, no `new` needed
+    acc.deposit(500);
+    acc.deposit(-20);
+    std::cout &lt;&lt; &quot;Balance: &quot; &lt;&lt; acc.getBalance() &lt;&lt; std::endl;
+}
+</code></pre>
+<pre class="mermaid">flowchart TB
+    OOP((OOP)) --&gt; E[Encapsulation]
+    OOP --&gt; A[Abstraction]
+    OOP --&gt; I[Inheritance]
+    OOP --&gt; P[Polymorphism]
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What are the four pillars of OOP?</summary><div class="callout-body"><p>Encapsulation (bundle data with methods and hide internals), abstraction (expose only essential behaviour), inheritance (derive new classes from existing ones) and polymorphism (one interface, multiple behaviours resolved at runtime or compile time).</p></div></details>
+<details class="callout question"><summary>How is OOP different from procedural programming?</summary><div class="callout-body"><p>Procedural code organises a program as functions operating on shared data. OOP bundles data and the functions that use it into objects, protecting the data and modelling the problem as interacting entities.</p></div></details>
+<details class="callout question"><summary>Is C++ a pure object-oriented language? Is Java?</summary><div class="callout-body"><p>Neither is 100% pure. C++ is multi-paradigm: you can write free functions and procedural code. Java is closer, since all code lives in classes, but it still has primitive types like int that aren't objects.</p></div></details>
+<hr />
+<p><a href="../oops/oops-001-java-basics.html">← Prev</a> · <a href="../oops/00-oops-index.html">OOPs</a> · <a href="../oops/oops-003-classes-and-objects.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

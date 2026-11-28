@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grid Unique Paths · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="problems/017-grid-unique-paths.html" data-default="0"> Mark as done</label><h1>Grid Unique Paths</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Dynamic Programming</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>A robot starts at the top-left cell of an <code>m x n</code> grid and wants to reach the bottom-right cell. It can only move <strong>right</strong> or <strong>down</strong>. Return the number of unique paths.</p></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>m = 3</code>, <code>n = 7</code><br />
+<strong>Output:</strong> <code>28</code></p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>m = 3</code>, <code>n = 2</code><br />
+<strong>Output:</strong> <code>3</code><br />
+<strong>Explanation:</strong> Right→Down→Down, Down→Right→Down, Down→Down→Right.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>m = 1</code>, <code>n = 1</code><br />
+<strong>Output:</strong> <code>1</code><br />
+<strong>Explanation:</strong> Already at the target.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= m, n &lt;= 100</code></li>
+<li>The answer fits in a 32-bit signed integer.</li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>The number of paths to cell <code>(i, j)</code> is the paths to the cell above plus the paths to the cell on the left.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Fill a DP table row by row. You only need the <strong>previous row</strong>, so one 1D array of size <code>n</code> is enough.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>paths(i, j):
+    if i == m-1 and j == n-1: return 1
+    if i &gt;= m or j &gt;= n: return 0
+    return paths(i + 1, j) + paths(i, j + 1)
+
+return paths(0, 0)
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(2^(m+n))</code> · <strong>Space:</strong> <code>O(m + n) recursion</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+    int paths(int i, int j, int m, int n) {
+        if (i == m - 1 &amp;&amp; j == n - 1) return 1;
+        if (i &gt;= m || j &gt;= n) return 0;
+        return paths(i + 1, j, m, n) + paths(i, j + 1, m, n);  // down + right
+    }
+public:
+    int uniquePaths(int m, int n) { return paths(0, 0, m, n); }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>row = array of n ones      // first row: one way to each cell
+repeat m - 1 times:
+    for j from 1 to n-1:
+        row[j] = row[j] + row[j - 1]   // from above + from left
+return row[n - 1]
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(m·n)</code> · <strong>Space:</strong> <code>O(n)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    int uniquePaths(int m, int n) {
+        vector&lt;int&gt; row(n, 1);
+        for (int i = 1; i &lt; m; i++)
+            for (int j = 1; j &lt; n; j++)
+                row[j] += row[j - 1];  // row[j] still holds the value from above
+        return row[n - 1];
+    }
+};
+</code></pre></div></details>
+<hr />
+<p><a href="../problems/016-longest-substring-without-repeating-characters.html">← Prev</a> · <a href="../problems/00-index.html">All Problems</a> · <a href="../problems/018-maximum-depth-in-bt.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

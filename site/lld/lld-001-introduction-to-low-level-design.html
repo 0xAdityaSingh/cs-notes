@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introduction to Low Level Design · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-001-introduction-to-low-level-design.html" data-default="0"> Mark as done</label><h1>Introduction to Low Level Design</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 1: Introduction to LLD</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Low-Level Design (LLD)</strong> is the step where a feature or system is turned into concrete <strong>classes, interfaces, methods, relationships and data structures</strong>. High-Level Design (HLD) decides <em>which services and components exist</em> and how they talk; LLD decides <em>how each component is built inside</em>: what objects exist, what each one is responsible for, and how they collaborate.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>HLD vs LLD:</strong> HLD = architecture (services, databases, queues, scaling). LLD = object model (classes, interfaces, methods, patterns).</li>
+<li>Goals of good LLD: <strong>readable</strong>, <strong>extensible</strong> (new features without rewrites), <strong>testable</strong>, <strong>maintainable</strong>, correct under <strong>concurrency</strong>.</li>
+<li>Core tools: OOP (encapsulation, abstraction, inheritance, polymorphism), <strong>SOLID</strong>, <strong>design patterns</strong>, <strong>UML</strong> diagrams.</li>
+<li>Typical LLD output: requirements → entities → class diagram → key flows (sequence diagrams) → code.</li>
+<li>In interviews (machine-coding rounds), you're judged on modelling, naming, separation of concerns and handling edge cases, not on clever algorithms.</li>
+<li>Favour <strong>composition</strong>, small focused classes, and programming to <strong>interfaces</strong>.</li>
+</ul>
+<h2>Example</h2>
+<p>A tiny LLD for a <strong>library</strong>: identify the entities and how they relate.</p>
+<pre class="mermaid">classDiagram
+    class Library {
+        -books: vector~Book~
+        -members: vector~Member~
+        +issueBook(memberId, isbn) Loan
+    }
+    class Book {
+        -isbn: string
+        -title: string
+        +isAvailable() bool
+    }
+    class Member {
+        -id: int
+        -name: string
+    }
+    class Loan {
+        -dueDate: Date
+        +isOverdue() bool
+    }
+    Library &quot;1&quot; o-- &quot;*&quot; Book : holds
+    Library &quot;1&quot; o-- &quot;*&quot; Member : registers
+    Member &quot;1&quot; --&gt; &quot;*&quot; Loan : has
+    Loan --&gt; Book : for
+</pre>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+class Book {
+public:
+    Book(std::string isbn, std::string title) : isbn_(std::move(isbn)), title_(std::move(title)) {}
+    const std::string&amp; isbn() const { return isbn_; }
+    bool isAvailable() const { return available_; }
+    void setAvailable(bool a) { available_ = a; }
+private:
+    std::string isbn_, title_;
+    bool available_ = true;
+};
+
+class Library {
+public:
+    void addBook(Book b) { books_.push_back(std::move(b)); }
+    bool issue(const std::string&amp; isbn) {
+        for (auto&amp; b : books_)
+            if (b.isbn() == isbn &amp;&amp; b.isAvailable()) { b.setAvailable(false); return true; }
+        return false;
+    }
+private:
+    std::vector&lt;Book&gt; books_;
+};
+
+int main() {
+    Library lib;
+    lib.addBook(Book(&quot;978-1&quot;, &quot;Clean Code&quot;));
+    std::cout &lt;&lt; lib.issue(&quot;978-1&quot;) &lt;&lt; &quot; &quot; &lt;&lt; lib.issue(&quot;978-1&quot;) &lt;&lt; &quot;\n&quot;;  // 1 0
+}
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is the difference between HLD and LLD?</summary><div class="callout-body"><p>HLD describes the overall architecture: services, data stores, communication and scaling. LLD describes the internals of a component: classes, interfaces, methods, relationships and design patterns, close to actual code.</p></div></details>
+<details class="callout question"><summary>What does an interviewer look for in an LLD round?</summary><div class="callout-body"><p>Clear requirements, sensible entities and responsibilities, clean interfaces, use of SOLID and patterns where they fit (not forced), extensibility, handling of edge cases and concurrency, and readable working code.</p></div></details>
+<details class="callout question"><summary>How do you start an LLD problem?</summary><div class="callout-body"><p>Clarify functional requirements and scope, list the core entities (nouns) and actions (verbs), define relationships and a class diagram, walk through key use cases, then write code for the core flows.</p></div></details>
+<hr />
+<p><a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-002-software-design-principles.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

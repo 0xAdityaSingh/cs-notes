@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Builder Pattern · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-013-builder-pattern.html" data-default="0"> Mark as done</label><h1>Builder Pattern</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 4: Creational Design Patterns</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Builder</strong> separates the <strong>construction of a complex object</strong> from its representation, letting you build it <strong>step by step</strong>. Instead of a constructor with ten parameters (many optional), the client calls readable, chainable setter-like methods and finally <code>build()</code>, which can <strong>validate</strong> the whole object before returning it.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Solves the <strong>telescoping constructor</strong> problem: <code>Pizza(size, cheese, pepperoni, olives, crust, ...)</code> is unreadable and error-prone.</li>
+<li>A <strong>fluent interface</strong> (<code>builder.setX().setY().build()</code>) reads like a sentence.</li>
+<li><code>build()</code> is the single place to <strong>validate</strong> required fields and invariants.</li>
+<li>The built object can be <strong>immutable</strong>: all fields set once by the builder.</li>
+<li>GoF variant adds a <strong>Director</strong> that runs a fixed sequence of steps (e.g. <code>buildMinimalCar</code>, <code>buildSportsCar</code>).</li>
+<li>Cost: an extra class per product; overkill for objects with two or three fields.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Problem:</strong> an HTTP request has a required URL and many optional parts (method, headers, body, timeout).</p>
+<pre class="mermaid">classDiagram
+    class HttpRequest {
+        -method string
+        -url string
+        -headers map
+        -body string
+        -timeoutMs int
+        +describe() string
+    }
+    class HttpRequestBuilder {
+        +url(u) HttpRequestBuilder&amp;
+        +method(m) HttpRequestBuilder&amp;
+        +header(k, v) HttpRequestBuilder&amp;
+        +body(b) HttpRequestBuilder&amp;
+        +timeout(ms) HttpRequestBuilder&amp;
+        +build() HttpRequest
+    }
+    HttpRequestBuilder ..&gt; HttpRequest : builds
+</pre>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;map&gt;
+#include &lt;stdexcept&gt;
+#include &lt;string&gt;
+
+class HttpRequest {
+public:
+    std::string describe() const {
+        std::string s = method_ + &quot; &quot; + url_ + &quot; (timeout &quot; + std::to_string(timeoutMs_) + &quot;ms)&quot;;
+        for (auto&amp; [k, v] : headers_) s += &quot;\n  &quot; + k + &quot;: &quot; + v;
+        if (!body_.empty()) s += &quot;\n  body: &quot; + body_;
+        return s;
+    }
+private:
+    friend class HttpRequestBuilder;  // only the builder sets fields
+    HttpRequest() = default;
+    std::string method_ = &quot;GET&quot;, url_, body_;
+    std::map&lt;std::string, std::string&gt; headers_;
+    int timeoutMs_ = 5000;
+};
+
+class HttpRequestBuilder {
+public:
+    HttpRequestBuilder&amp; url(std::string u) { req_.url_ = std::move(u); return *this; }
+    HttpRequestBuilder&amp; method(std::string m) { req_.method_ = std::move(m); return *this; }
+    HttpRequestBuilder&amp; header(std::string k, std::string v) { req_.headers_[std::move(k)] = std::move(v); return *this; }
+    HttpRequestBuilder&amp; body(std::string b) { req_.body_ = std::move(b); return *this; }
+    HttpRequestBuilder&amp; timeout(int ms) { req_.timeoutMs_ = ms; return *this; }
+    HttpRequest build() const {
+        if (req_.url_.empty()) throw std::invalid_argument(&quot;url is required&quot;);
+        if (req_.method_ == &quot;GET&quot; &amp;&amp; !req_.body_.empty()) throw std::invalid_argument(&quot;GET cannot have a body&quot;);
+        return req_;
+    }
+private:
+    HttpRequest req_;
+};
+
+int main() {
+    HttpRequest req = HttpRequestBuilder()
+        .url(&quot;https://api.example.com/orders&quot;)
+        .method(&quot;POST&quot;)
+        .header(&quot;Content-Type&quot;, &quot;application/json&quot;)
+        .body(R&quot;({&quot;item&quot;: 42})&quot;)
+        .timeout(2000)
+        .build();
+    std::cout &lt;&lt; req.describe() &lt;&lt; &quot;\n&quot;;
+
+    try { HttpRequestBuilder().method(&quot;GET&quot;).build(); }
+    catch (const std::exception&amp; e) { std::cout &lt;&lt; &quot;rejected: &quot; &lt;&lt; e.what() &lt;&lt; &quot;\n&quot;; }
+}
+</code></pre>
+<p><strong>When to use:</strong> many optional parameters, or construction needs validation or multiple steps. <strong>Pitfalls:</strong> don't add a builder to a class with two fields; keep <code>build()</code> responsible for validation so invalid objects can never exist.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What problem does the Builder pattern solve?</summary><div class="callout-body"><p>Constructing complex objects with many (often optional) parameters. It replaces telescoping constructors with readable step-by-step calls and a final build() that can validate the result.</p></div></details>
+<details class="callout question"><summary>What is the role of the Director in Builder?</summary><div class="callout-body"><p>The Director encapsulates a standard sequence of building steps (e.g. a 'basic car' recipe) so clients can reuse common configurations. It's optional; many modern builders are used directly by the client with a fluent interface.</p></div></details>
+<details class="callout question"><summary>Builder vs Factory?</summary><div class="callout-body"><p>A factory creates an object in one call and decides which type to create. A builder creates one (usually complex) object step by step, letting the client choose which parts to set, with validation at the end.</p></div></details>
+<hr />
+<p><a href="../lld/lld-012-factory-method.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-014-abstract-factory.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

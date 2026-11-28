@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Importance, Raw Data and Pain · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-021-importance-raw-data-and-pain.html" data-default="0"> Mark as done</label><h1>Importance, Raw Data and Pain</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 4: Database Design</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Raw data is usually collected as one big <strong>spreadsheet-style table</strong>: every order row repeats the customer's name, address and the product details. That's easy to start with but causes <strong>pain</strong>: the same fact is stored many times, so updates miss copies, deleting a row loses unrelated facts, and you can't record something without inventing other data. These are the <strong>anomalies</strong> good design removes.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Redundancy:</strong> the same customer address repeated on every order.</li>
+<li><strong>Update anomaly:</strong> changing the address in one row but not others leaves contradictory data.</li>
+<li><strong>Insertion anomaly:</strong> you can't add a new product until someone orders it.</li>
+<li><strong>Deletion anomaly:</strong> deleting a customer's only order also deletes the customer's details.</li>
+<li>Wasted storage and slower scans from repeated text.</li>
+<li>The fix: split data into tables, one per entity, linked by keys (normalization).</li>
+</ul>
+<h2>Example</h2>
+<p>A raw <code>orders_sheet</code>:</p>
+<table>
+<thead>
+<tr>
+<th>order_id</th>
+<th>customer</th>
+<th>customer_city</th>
+<th>product</th>
+<th>price</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>101</td>
+<td>Asha</td>
+<td>Pune</td>
+<td>Pen</td>
+<td>20</td>
+</tr>
+<tr>
+<td>102</td>
+<td>Asha</td>
+<td>Pune</td>
+<td>Notebook</td>
+<td>60</td>
+</tr>
+<tr>
+<td>103</td>
+<td>Ravi</td>
+<td>Delhi</td>
+<td>Pen</td>
+<td>20</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Asha moves to Mumbai → two rows must change (<strong>update anomaly</strong>).</li>
+<li>A new product "Stapler" can't be added without an order (<strong>insertion anomaly</strong>).</li>
+<li>Deleting order 103 loses the fact that Ravi lives in Delhi (<strong>deletion anomaly</strong>).</li>
+</ul>
+<pre class="mermaid">erDiagram
+    CUSTOMERS ||--o{ ORDERS : places
+    PRODUCTS ||--o{ ORDERS : &quot;appears in&quot;
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What are update, insertion and deletion anomalies?</summary><div class="callout-body"><p>Update: a fact stored in several rows must be changed everywhere or the data becomes inconsistent. Insertion: you can't store a fact without unrelated data. Deletion: removing a row unintentionally removes other facts.</p></div></details>
+<details class="callout question"><summary>What causes anomalies?</summary><div class="callout-body"><p>Redundancy: storing facts about different entities together in one table, so the same fact repeats across rows.</p></div></details>
+<details class="callout question"><summary>How do you remove anomalies?</summary><div class="callout-body"><p>Decompose the table into smaller tables, each describing one entity or relationship, linked by keys: normalization.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-020-database-design-fundamentals.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-022-core-concepts-overview.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

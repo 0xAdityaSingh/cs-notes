@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shortest Remaining Time First (SRTF) Scheduling · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-015-shortest-remaining-time-first-srtf-scheduling.html" data-default="0"> Mark as done</label><h1>Shortest Remaining Time First (SRTF) Scheduling</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 3: CPU Scheduling Algorithms in Operating System</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Shortest Remaining Time First (SRTF)</strong> is the <strong>preemptive</strong> version of SJF. Whenever a new process arrives, the scheduler compares its burst time with the <strong>remaining</strong> time of the running process and switches if the newcomer is shorter.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Preemptive; decisions are made at every arrival and completion.</li>
+<li>Gives the minimum average waiting time among all algorithms (with known burst times).</li>
+<li>More context switches than SJF.</li>
+<li>Long processes can <strong>starve</strong>.</li>
+<li>Needs the remaining time of each process, which, like SJF, must be estimated.</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th>Process</th>
+<th>AT</th>
+<th>BT</th>
+<th>CT</th>
+<th>TAT</th>
+<th>WT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1</td>
+<td>0</td>
+<td>8</td>
+<td>17</td>
+<td>17</td>
+<td>9</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>1</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>0</td>
+</tr>
+<tr>
+<td>P3</td>
+<td>2</td>
+<td>9</td>
+<td>26</td>
+<td>24</td>
+<td>15</td>
+</tr>
+<tr>
+<td>P4</td>
+<td>3</td>
+<td>5</td>
+<td>10</td>
+<td>7</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<p><img src="../assets/gantt-2123a5dd.svg" alt="gantt-2123a5dd.svg" loading="lazy"></p>
+<p>At t=1, P2 (4) is shorter than P1's remaining 7, so P1 is preempted. Average TAT = 52/4 = <strong>13</strong>, average WT = 26/4 = <strong>6.5</strong>.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How does SRTF differ from SJF?</summary><div class="callout-body"><p>SRTF is preemptive: when a process arrives with a burst shorter than the running process's remaining time, the running process is preempted. SJF lets the chosen process finish.</p></div></details>
+<details class="callout question"><summary>When does the SRTF scheduler make decisions?</summary><div class="callout-body"><p>Whenever a process arrives or a process completes.</p></div></details>
+<details class="callout question"><summary>Disadvantages of SRTF?</summary><div class="callout-body"><p>Starvation of long processes, more context-switch overhead, and the need to know or predict burst times.</p></div></details>
+<hr />
+<p><a href="../os/os-014-shortest-job-first-sjf-scheduling.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-016-highest-response-ratio-next-hrrn-scheduling.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

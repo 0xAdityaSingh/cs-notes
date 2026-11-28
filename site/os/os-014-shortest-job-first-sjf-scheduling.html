@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shortest Job First (SJF) Scheduling · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-014-shortest-job-first-sjf-scheduling.html" data-default="0"> Mark as done</label><h1>Shortest Job First (SJF) Scheduling</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 3: CPU Scheduling Algorithms in Operating System</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Shortest Job First (SJF)</strong> picks the ready process with the <strong>smallest burst time</strong>. The non-preemptive version runs the chosen job to completion. SJF gives the <strong>minimum average waiting time</strong> for a given set of processes, but the OS can't know burst times in advance, so in practice it <strong>predicts</strong> them.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Optimal for average waiting time (non-preemptive case, all jobs known).</li>
+<li>Needs burst-time knowledge → estimated by <strong>exponential averaging</strong>: <code>τ(n+1) = α·t(n) + (1−α)·τ(n)</code>.</li>
+<li>Can cause <strong>starvation</strong> of long jobs if short ones keep arriving.</li>
+<li>Preemptive version = <strong>SRTF</strong>.</li>
+<li>Ties are usually broken by FCFS.</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th>Process</th>
+<th>AT</th>
+<th>BT</th>
+<th>CT</th>
+<th>TAT</th>
+<th>WT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1</td>
+<td>0</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>0</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>1</td>
+<td>3</td>
+<td>8</td>
+<td>7</td>
+<td>4</td>
+</tr>
+<tr>
+<td>P3</td>
+<td>2</td>
+<td>8</td>
+<td>22</td>
+<td>20</td>
+<td>12</td>
+</tr>
+<tr>
+<td>P4</td>
+<td>3</td>
+<td>6</td>
+<td>14</td>
+<td>11</td>
+<td>5</td>
+</tr>
+</tbody>
+</table>
+<p><img src="../assets/gantt-dd81eae2.svg" alt="gantt-dd81eae2.svg" loading="lazy"></p>
+<p>Only P1 has arrived at 0, so it runs first. Average TAT = 43/4 = <strong>10.75</strong>, average WT = 21/4 = <strong>5.25</strong> (better than FCFS's 5.75).</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Why is SJF optimal?</summary><div class="callout-body"><p>Running shorter jobs first reduces the waiting time of every job behind them more than it increases the waiting time of the long job, so the average waiting time is minimised.</p></div></details>
+<details class="callout question"><summary>What is the main practical problem with SJF?</summary><div class="callout-body"><p>The OS doesn't know the length of the next CPU burst. It has to predict it, typically with exponential averaging of past bursts.</p></div></details>
+<details class="callout question"><summary>Can SJF cause starvation?</summary><div class="callout-body"><p>Yes. A long job can wait indefinitely if shorter jobs keep arriving. Aging (raising priority over time) fixes this.</p></div></details>
+<hr />
+<p><a href="../os/os-013-first-come-first-serve-fcfs-scheduling.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-015-shortest-remaining-time-first-srtf-scheduling.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

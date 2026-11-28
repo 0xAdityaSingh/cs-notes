@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Named Windows · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-183-named-windows.html" data-default="0"> Mark as done</label><h1>Named Windows</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 14: Window Functions</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A <strong>named window</strong> defines a window specification once in a <code>WINDOW</code> clause and reuses it by name in several <code>OVER</code> clauses. It removes copy-pasted <code>PARTITION BY … ORDER BY …</code> text and keeps several window columns consistent. A named window can also be extended, e.g. <code>OVER (w ROWS BETWEEN 1 PRECEDING AND CURRENT ROW)</code>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Syntax: <code>... OVER w ... FROM t WINDOW w AS (PARTITION BY a ORDER BY b)</code>.</li>
+<li>The <code>WINDOW</code> clause sits after <code>HAVING</code> and before <code>ORDER BY</code>.</li>
+<li>Several names can be defined: <code>WINDOW w1 AS (...), w2 AS (w1 ORDER BY c)</code>.</li>
+<li>Extending <code>OVER (w ...)</code> can add ORDER BY or a frame, but can't override a PARTITION BY already in w.</li>
+<li>Supported in MySQL 8, PostgreSQL and SQLite; not in SQL Server.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-sql">SELECT name, dept, salary,
+       RANK()      OVER w                                         AS rnk,
+       SUM(salary) OVER w                                         AS running,
+       AVG(salary) OVER (w ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) AS avg_with_prev
+FROM emp
+WINDOW w AS (PARTITION BY dept ORDER BY salary DESC, name)
+ORDER BY dept, salary DESC, name
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>dept</th>
+<th>salary</th>
+<th>rnk</th>
+<th>running</th>
+<th>avg_with_prev</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Asha</td>
+<td>Eng</td>
+<td>120</td>
+<td>1</td>
+<td>120</td>
+<td>120.00</td>
+</tr>
+<tr>
+<td>Ben</td>
+<td>Eng</td>
+<td>100</td>
+<td>2</td>
+<td>220</td>
+<td>110.00</td>
+</tr>
+<tr>
+<td>Cara</td>
+<td>Eng</td>
+<td>100</td>
+<td>3</td>
+<td>320</td>
+<td>100.00</td>
+</tr>
+<tr>
+<td>Dev</td>
+<td>Eng</td>
+<td>90</td>
+<td>4</td>
+<td>410</td>
+<td>95.00</td>
+</tr>
+<tr>
+<td>Esha</td>
+<td>Sales</td>
+<td>80</td>
+<td>1</td>
+<td>80</td>
+<td>80.00</td>
+</tr>
+<tr>
+<td>Farid</td>
+<td>Sales</td>
+<td>80</td>
+<td>2</td>
+<td>160</td>
+<td>80.00</td>
+</tr>
+<tr>
+<td>Gita</td>
+<td>Sales</td>
+<td>70</td>
+<td>3</td>
+<td>230</td>
+<td>75.00</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is a named window?</summary><div class="callout-body"><p>A window specification defined once in a WINDOW clause and referenced by name in multiple OVER clauses.</p></div></details>
+<details class="callout question"><summary>Where does the WINDOW clause go?</summary><div class="callout-body"><p>After HAVING and before ORDER BY in the SELECT statement.</p></div></details>
+<details class="callout question"><summary>Can you add a frame to a named window?</summary><div class="callout-body"><p>Yes: OVER (w ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) reuses w's partitioning and ordering and adds the frame.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-182-distribution-helpers.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-184-real-life-use-cases.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

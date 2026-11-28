@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generics · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="oops/oops-030-generics.html" data-default="0"> Mark as done</label><h1>Generics</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">OOPs</span> <span class="badge topic">Module 5: Advance Programming in OOPS</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Generics</strong> let you write a class or method once and use it with many types, while the compiler still checks types. A <code>Box&lt;String&gt;</code> can only hold strings, and getting the value back needs no cast.</p>
+<p>Java generics are a <strong>compile-time</strong> feature implemented by <strong>type erasure</strong>: after checking, type parameters are erased to their bound (usually <code>Object</code>). C++ <strong>templates</strong> work differently: the compiler generates a separate, fully typed copy of the code for each type used.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Generic class <code>Box&lt;T&gt;</code>, generic method <code>static &lt;T&gt; T first(List&lt;T&gt; xs)</code>; the diamond <code>new Box&lt;&gt;(...)</code> infers the type.</li>
+<li><strong>Bounded type parameter:</strong> <code>&lt;T extends Comparable&lt;T&gt;&gt;</code> restricts T to types that can be compared.</li>
+<li><strong>Wildcards:</strong> <code>List&lt;? extends Number&gt;</code> (read numbers out, "producer extends"), <code>List&lt;? super Integer&gt;</code> (write integers in, "consumer super"): the <strong>PECS</strong> rule.</li>
+<li><strong>Type erasure:</strong> no generic type info at runtime, so you can't do <code>new T()</code>, <code>T[]</code>, <code>instanceof List&lt;String&gt;</code>, or use primitives (<code>List&lt;int&gt;</code> → use <code>List&lt;Integer&gt;</code>).</li>
+<li>Generics are <strong>invariant:</strong> <code>List&lt;Integer&gt;</code> is not a <code>List&lt;Number&gt;</code>, even though <code>Integer</code> is a <code>Number</code>.</li>
+<li>C++ templates are instantiated per type (no erasure, works with <code>int</code> directly); constraints use <code>static_assert</code>, SFINAE or C++20 <strong>concepts</strong>.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Java</strong></p>
+<pre><code class="language-java">import java.util.List;
+
+class Box&lt;T&gt; {
+    private final T value;
+    Box(T value) { this.value = value; }
+    T get() { return value; }
+}
+
+public class Main {
+    // bounded type parameter: T must be comparable to itself
+    static &lt;T extends Comparable&lt;T&gt;&gt; T max(List&lt;T&gt; items) {
+        T best = items.get(0);
+        for (T item : items) if (item.compareTo(best) &gt; 0) best = item;
+        return best;
+    }
+
+    // upper-bounded wildcard: accepts List&lt;Integer&gt;, List&lt;Double&gt;, List&lt;Number&gt;
+    static double sum(List&lt;? extends Number&gt; nums) {
+        double total = 0;
+        for (Number n : nums) total += n.doubleValue();
+        return total;
+    }
+
+    public static void main(String[] args) {
+        Box&lt;String&gt; box = new Box&lt;&gt;(&quot;hello&quot;);
+        System.out.println(&quot;Box holds: &quot; + box.get());
+        System.out.println(&quot;max(3, 7, 5) = &quot; + max(List.of(3, 7, 5)));
+        System.out.println(&quot;max(pear, apple) = &quot; + max(List.of(&quot;pear&quot;, &quot;apple&quot;)));
+        System.out.println(&quot;sum = &quot; + sum(List.of(1.0, 2.5, 3.0)));
+    }
+}
+</code></pre>
+<p><strong>C++</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;type_traits&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+template &lt;typename T&gt;
+class Box {
+    T value;
+public:
+    explicit Box(T v) : value(std::move(v)) {}
+    const T&amp; get() const { return value; }
+};
+
+template &lt;typename T&gt;
+T maxOf(const std::vector&lt;T&gt;&amp; items) {          // works for any T with operator&lt;
+    T best = items[0];
+    for (const T&amp; item : items) if (best &lt; item) best = item;
+    return best;
+}
+
+template &lt;typename T&gt;
+double sum(const std::vector&lt;T&gt;&amp; nums) {
+    static_assert(std::is_arithmetic_v&lt;T&gt;, &quot;sum needs numbers&quot;);   // like List&lt;? extends Number&gt;
+    double total = 0;
+    for (const T&amp; n : nums) total += n;
+    return total;
+}
+
+int main() {
+    Box&lt;std::string&gt; box(&quot;hello&quot;);
+    std::cout &lt;&lt; &quot;Box holds: &quot; &lt;&lt; box.get() &lt;&lt; &quot;\n&quot;;
+    std::cout &lt;&lt; &quot;max(3, 7, 5) = &quot; &lt;&lt; maxOf(std::vector&lt;int&gt;{3, 7, 5}) &lt;&lt; &quot;\n&quot;;
+    std::cout &lt;&lt; &quot;max(pear, apple) = &quot; &lt;&lt; maxOf(std::vector&lt;std::string&gt;{&quot;pear&quot;, &quot;apple&quot;}) &lt;&lt; &quot;\n&quot;;
+    std::cout &lt;&lt; &quot;sum = &quot; &lt;&lt; sum(std::vector&lt;double&gt;{1.0, 2.5, 3.0}) &lt;&lt; &quot;\n&quot;;
+}
+</code></pre>
+<p>Output (both):</p>
+<pre><code class="language-text">Box holds: hello
+max(3, 7, 5) = 7
+max(pear, apple) = pear
+sum = 6.5
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is type erasure?</summary><div class="callout-body"><p>Java checks generic types at compile time, then removes them: <code>Box&lt;String&gt;</code> and <code>Box&lt;Integer&gt;</code> become the same <code>Box</code> class at runtime, with casts inserted where values come out. That keeps compatibility with pre-generics code but means generic type information isn't available at runtime.</p></div></details>
+<details class="callout question"><summary>Explain ? extends T vs ? super T.</summary><div class="callout-body"><p><code>? extends T</code> accepts a list of T or any subtype; you can safely read elements as T but can't add to it. <code>? super T</code> accepts a list of T or any supertype; you can add T values but only read them as Object. Remember PECS: Producer Extends, Consumer Super.</p></div></details>
+<details class="callout question"><summary>How do Java generics differ from C++ templates?</summary><div class="callout-body"><p>Java generics are erased and share one compiled class, only work with reference types, and are constrained with bounds. C++ templates generate separate code per type argument (including primitives), are checked when instantiated, can take non-type parameters like sizes, and are constrained with concepts or static_assert.</p></div></details>
+<hr />
+<p><a href="../oops/oops-029-exception-handling.html">← Prev</a> · <a href="../oops/00-oops-index.html">OOPs</a> · <a href="../oops/oops-031-file-handling.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

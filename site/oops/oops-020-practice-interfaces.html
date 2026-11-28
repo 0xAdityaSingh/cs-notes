@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice (Interfaces) · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="oops/oops-020-practice-interfaces.html" data-default="0"> Mark as done</label><h1>Practice (Interfaces)</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Practice</span> <span class="badge topic">Module 3: Advance OOPS features</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Build a small notification system with interfaces.</p>
+<ul>
+<li>Interface <code>Notifier</code> with <code>String send(String user, String msg)</code> and a <strong>default</strong> method <code>String sendAll(List&lt;String&gt; users, String msg)</code> that calls <code>send</code> for each user and joins the results with <code>" | "</code>.</li>
+<li>Implement <code>EmailNotifier</code> (returns <code>"email to &lt;user&gt;: &lt;msg&gt;"</code>) and <code>SmsNotifier</code> (returns <code>"sms to &lt;user&gt;: &lt;msg&gt;"</code>, and cuts <code>msg</code> to its first 10 characters).</li>
+<li>In <code>main</code>, call <code>sendAll(["ana", "raj"], "Your order has shipped")</code> on each notifier and print the results, one line per notifier.</li>
+</ul></div></div>
+<h2>Expected Output</h2>
+<pre><code class="language-text">email to ana: Your order has shipped | email to raj: Your order has shipped
+sms to ana: Your order | sms to raj: Your order
+</code></pre>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p><code>sendAll</code> only needs <code>send</code>, so it can be written once as a default method and every implementation gets it for free.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p><code>"Your order has shipped".substring(0, 10)</code> is <code>"Your order"</code>; guard with <code>Math.min(10, msg.length())</code> for short messages.</p></div></details>
+<h2>Approach</h2>
+<details class="callout note"><summary>Approach</summary><div class="callout-body"><p>The interface owns the shared loop (<code>sendAll</code>) as a default method; each implementation only writes the one channel-specific method. <code>main</code> holds both notifiers as <code>Notifier</code>, so adding a new channel (push, WhatsApp) needs no change to calling code.</p>
+<p>In C++, the default method becomes a non-pure virtual function in the abstract base.</p></div></details>
+<h2>Solution</h2>
+<details class="callout success"><summary>Java</summary><div class="callout-body"><pre><code class="language-java">import java.util.ArrayList;
+import java.util.List;
+
+interface Notifier {
+    String send(String user, String msg);
+
+    default String sendAll(List&lt;String&gt; users, String msg) {
+        List&lt;String&gt; parts = new ArrayList&lt;&gt;();
+        for (String u : users) parts.add(send(u, msg));
+        return String.join(&quot; | &quot;, parts);
+    }
+}
+
+class EmailNotifier implements Notifier {
+    public String send(String user, String msg) { return &quot;email to &quot; + user + &quot;: &quot; + msg; }
+}
+
+class SmsNotifier implements Notifier {
+    public String send(String user, String msg) {
+        return &quot;sms to &quot; + user + &quot;: &quot; + msg.substring(0, Math.min(10, msg.length()));
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        List&lt;Notifier&gt; notifiers = List.of(new EmailNotifier(), new SmsNotifier());
+        List&lt;String&gt; users = List.of(&quot;ana&quot;, &quot;raj&quot;);
+        for (Notifier n : notifiers)
+            System.out.println(n.sendAll(users, &quot;Your order has shipped&quot;));
+    }
+}
+</code></pre></div></details>
+<details class="callout success"><summary>C++</summary><div class="callout-body"><pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+struct Notifier {
+    virtual ~Notifier() = default;
+    virtual std::string send(const std::string&amp; user, const std::string&amp; msg) const = 0;
+
+    virtual std::string sendAll(const std::vector&lt;std::string&gt;&amp; users, const std::string&amp; msg) const {
+        std::string out;
+        for (size_t i = 0; i &lt; users.size(); i++) {
+            if (i) out += &quot; | &quot;;
+            out += send(users[i], msg);
+        }
+        return out;
+    }
+};
+
+struct EmailNotifier : Notifier {
+    std::string send(const std::string&amp; user, const std::string&amp; msg) const override {
+        return &quot;email to &quot; + user + &quot;: &quot; + msg;
+    }
+};
+
+struct SmsNotifier : Notifier {
+    std::string send(const std::string&amp; user, const std::string&amp; msg) const override {
+        return &quot;sms to &quot; + user + &quot;: &quot; + msg.substr(0, 10);
+    }
+};
+
+int main() {
+    std::vector&lt;std::unique_ptr&lt;Notifier&gt;&gt; notifiers;
+    notifiers.push_back(std::make_unique&lt;EmailNotifier&gt;());
+    notifiers.push_back(std::make_unique&lt;SmsNotifier&gt;());
+    std::vector&lt;std::string&gt; users = {&quot;ana&quot;, &quot;raj&quot;};
+    for (const auto&amp; n : notifiers)
+        std::cout &lt;&lt; n-&gt;sendAll(users, &quot;Your order has shipped&quot;) &lt;&lt; '\n';
+}
+</code></pre></div></details>
+<hr />
+<p><a href="../oops/oops-019-interfaces.html">← Prev</a> · <a href="../oops/00-oops-index.html">OOPs</a> · <a href="../oops/oops-021-static-keyword.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Observer Pattern · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-024-observer-pattern.html" data-default="0"> Mark as done</label><h1>Observer Pattern</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 6: Behavioural Design Patterns</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The <strong>Observer</strong> pattern defines a <strong>one-to-many dependency</strong>: when one object (the <strong>subject</strong>) changes state, all its registered <strong>observers</strong> are notified automatically. The subject doesn't know the concrete observer classes, only that they implement an <code>update()</code> interface. It's the basis of event listeners, pub-sub and reactive UIs.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Participants: <strong>Subject</strong> (<code>attach</code>, <code>detach</code>, <code>notify</code>), <strong>Observer</strong> (<code>update</code>), concrete subjects and observers.</li>
+<li><strong>Loose coupling:</strong> subjects and observers can change independently; new observers need no change to the subject.</li>
+<li><strong>Push model:</strong> the subject sends the changed data in <code>update(data)</code>. <strong>Pull model:</strong> observers query the subject after being notified.</li>
+<li>Used in GUI event handlers, stock tickers, notification systems, MVC (model notifies views).</li>
+<li>Pitfalls: <strong>memory leaks</strong> from observers never detached (lapsed listener), unexpected update cascades, notification order not guaranteed.</li>
+<li>Notifying synchronously inside the subject's state change can cause re-entrancy bugs.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Problem:</strong> when a stock price changes, several displays (mobile app, email alert) must update, without the stock class knowing about each of them.</p>
+<pre class="mermaid">classDiagram
+    class Observer {
+        &lt;&lt;interface&gt;&gt;
+        +update(symbol, price)
+    }
+    class Stock {
+        -observers list~Observer~
+        -price double
+        +attach(Observer)
+        +detach(Observer)
+        +setPrice(double)
+        -notifyAll()
+    }
+    class MobileApp {
+        +update(symbol, price)
+    }
+    class EmailAlert {
+        -threshold double
+        +update(symbol, price)
+    }
+    Observer &lt;|.. MobileApp
+    Observer &lt;|.. EmailAlert
+    Stock o-- Observer : notifies
+</pre>
+<pre class="mermaid">sequenceDiagram
+    participant C as Client
+    participant S as Stock
+    participant M as MobileApp
+    participant E as EmailAlert
+    C-&gt;&gt;S: setPrice(105)
+    S-&gt;&gt;M: update(&quot;ACME&quot;, 105)
+    S-&gt;&gt;E: update(&quot;ACME&quot;, 105)
+    E--&gt;&gt;E: price above threshold, send email
+</pre>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+class Observer {
+public:
+    virtual void update(const string&amp; symbol, double price) = 0;
+    virtual ~Observer() = default;
+};
+
+class Stock {
+    string symbol;
+    double price = 0;
+    vector&lt;Observer*&gt; observers;  // non-owning: observers must detach before they die
+public:
+    explicit Stock(string s) : symbol(move(s)) {}
+    void attach(Observer* o) { observers.push_back(o); }
+    void detach(Observer* o) { observers.erase(remove(observers.begin(), observers.end(), o), observers.end()); }
+    void setPrice(double p) {
+        price = p;
+        for (Observer* o : observers) o-&gt;update(symbol, price);
+    }
+};
+
+class MobileApp : public Observer {
+public:
+    void update(const string&amp; s, double p) override { cout &lt;&lt; &quot;[App] &quot; &lt;&lt; s &lt;&lt; &quot; = &quot; &lt;&lt; p &lt;&lt; endl; }
+};
+
+class EmailAlert : public Observer {
+    double threshold;
+public:
+    explicit EmailAlert(double t) : threshold(t) {}
+    void update(const string&amp; s, double p) override {
+        if (p &gt; threshold) cout &lt;&lt; &quot;[Email] &quot; &lt;&lt; s &lt;&lt; &quot; crossed &quot; &lt;&lt; threshold &lt;&lt; endl;
+    }
+};
+
+int main() {
+    Stock acme(&quot;ACME&quot;);
+    MobileApp app;
+    EmailAlert alert(100);
+    acme.attach(&amp;app);
+    acme.attach(&amp;alert);
+    acme.setPrice(98);
+    acme.setPrice(105);
+    acme.detach(&amp;app);
+    acme.setPrice(110);   // only the email alert reacts now
+}
+</code></pre>
+<p><strong>When to use:</strong> one change must fan out to an open-ended set of listeners. <strong>Pitfalls:</strong> always detach (or use <code>weak_ptr</code>) to avoid dangling observers; keep <code>update()</code> fast or hand work off to a queue.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Push vs pull model in Observer?</summary><div class="callout-body"><p>Push: the subject sends the changed data as arguments to update(), which is simple but may send data observers don't need. Pull: the subject only signals a change and observers query the state they care about, which is more flexible but couples observers to the subject's getters.</p></div></details>
+<details class="callout question"><summary>Observer vs Pub-Sub?</summary><div class="callout-body"><p>In Observer, the subject holds direct references to observers and calls them synchronously. In Pub-Sub, publishers and subscribers never know each other; a broker or event bus routes messages by topic, often asynchronously and across processes.</p></div></details>
+<details class="callout question"><summary>What is the lapsed listener problem?</summary><div class="callout-body"><p>An observer that is no longer needed but was never detached stays referenced by the subject, so it can't be freed (memory leak) and keeps receiving updates. Fix by always detaching, or holding observers via weak references.</p></div></details>
+<hr />
+<p><a href="../lld/lld-023-iterator-pattern.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-025-strategy-pattern.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

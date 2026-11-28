@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Longest Substring Without Repeating Characters · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="problems/016-longest-substring-without-repeating-characters.html" data-default="0"> Mark as done</label><h1>Longest Substring Without Repeating Characters</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Strings</span> <span class="badge topic">Sliding Window</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Given a string <code>s</code>, return the length of the <strong>longest substring</strong> with no repeated characters.</p></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>s = "abcabcbb"</code><br />
+<strong>Output:</strong> <code>3</code><br />
+<strong>Explanation:</strong> <code>"abc"</code>.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>s = "bbbbb"</code><br />
+<strong>Output:</strong> <code>1</code><br />
+<strong>Explanation:</strong> <code>"b"</code>.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>s = "pwwkew"</code><br />
+<strong>Output:</strong> <code>3</code><br />
+<strong>Explanation:</strong> <code>"wke"</code>. <code>"pwke"</code> is a subsequence, not a substring.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>0 &lt;= s.length &lt;= 5 * 10^4</code></li>
+<li><code>s</code> contains English letters, digits, symbols and spaces.</li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Checking every substring is slow. If <code>s[l..r]</code> has no repeats and <code>s[r+1]</code> is already inside it, what's the smallest jump <code>l</code> needs to make?</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Use a <strong>sliding window</strong> and remember each character's last index. When <code>s[r]</code> was seen inside the window, move <code>l</code> to just past that index.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>best = 0
+for i from 0 to n-1:
+    seen = empty set
+    for j from i to n-1:
+        if s[j] in seen: break
+        seen.add(s[j])
+        best = max(best, j - i + 1)
+return best
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n²)</code> · <strong>Space:</strong> <code>O(256)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    int lengthOfLongestSubstring(string s) {
+        int n = s.size(), best = 0;
+        for (int i = 0; i &lt; n; i++) {
+            vector&lt;bool&gt; seen(256, false);
+            for (int j = i; j &lt; n; j++) {
+                if (seen[(unsigned char)s[j]]) break;  // repeat found
+                seen[(unsigned char)s[j]] = true;
+                best = max(best, j - i + 1);
+            }
+        }
+        return best;
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>lastSeen = array of -1 for every character
+left = 0, best = 0
+for right from 0 to n-1:
+    if lastSeen[s[right]] &gt;= left:
+        left = lastSeen[s[right]] + 1
+    lastSeen[s[right]] = right
+    best = max(best, right - left + 1)
+return best
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n)</code> · <strong>Space:</strong> <code>O(256)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    int lengthOfLongestSubstring(string s) {
+        vector&lt;int&gt; lastSeen(256, -1);
+        int left = 0, best = 0;
+        for (int right = 0; right &lt; (int)s.size(); right++) {
+            unsigned char c = s[right];
+            if (lastSeen[c] &gt;= left) left = lastSeen[c] + 1;  // jump past the repeat
+            lastSeen[c] = right;
+            best = max(best, right - left + 1);
+        }
+        return best;
+    }
+};
+</code></pre></div></details>
+<hr />
+<p><a href="../problems/015-pow-x-n.html">← Prev</a> · <a href="../problems/00-index.html">All Problems</a> · <a href="../problems/017-grid-unique-paths.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hybrid Encryption · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-109-hybrid-encryption.html" data-default="0"> Mark as done</label><h1>Hybrid Encryption</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 12: Cryptography and Secure Protocols</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Hybrid encryption</strong> combines both worlds: <strong>asymmetric crypto</strong> (or Diffie-Hellman) establishes a random <strong>symmetric session key</strong>, and fast <strong>symmetric encryption</strong> protects the actual data. This is how TLS, PGP, SSH and most real systems work.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Step 1: create or agree on a random session key (e.g. a 256-bit AES key).</li>
+<li>Step 2: protect it with asymmetric crypto: encrypt it with the receiver's public key (RSA, PGP style) or derive it with (EC)DH (TLS 1.3 style).</li>
+<li>Step 3: encrypt the bulk data with the session key using AES-GCM or ChaCha20-Poly1305.</li>
+<li>Gets public-key convenience (no pre-shared secret) <strong>and</strong> symmetric speed.</li>
+<li>Session keys are short-lived; a new one per connection limits the damage if one leaks.</li>
+<li>TLS 1.3 removed RSA key transport and uses only (EC)DHE.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart LR
+    K[Random session key] --&gt;|encrypt with Bob's public key| EK[Encrypted session key]
+    M[Large message] --&gt;|AES-GCM with session key| EM[Encrypted message]
+    EK --&gt; B[Bob]
+    EM --&gt; B
+    B --&gt;|private key recovers session key, then decrypts message| P[Plaintext]
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is hybrid encryption?</summary><div class="callout-body"><p>Using asymmetric cryptography to securely share or derive a symmetric session key, then using that symmetric key to encrypt the actual data.</p></div></details>
+<details class="callout question"><summary>Why do real protocols use hybrid encryption?</summary><div class="callout-body"><p>Asymmetric crypto solves key distribution but is slow; symmetric crypto is fast but needs a shared key. Combining them gives both security and performance.</p></div></details>
+<details class="callout question"><summary>How does TLS 1.3 establish its session key?</summary><div class="callout-body"><p>With ephemeral (EC)Diffie-Hellman: client and server exchange key shares, derive the same secret, and feed it into HKDF to produce the symmetric traffic keys. RSA key transport is no longer allowed.</p></div></details>
+<hr />
+<p><a href="../cn/cn-108-diffie-hellman-key-exchange-method.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-110-hash-functions.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wi-Fi Frame Types · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-125-wi-fi-frame-types.html" data-default="0"> Mark as done</label><h1>Wi-Fi Frame Types</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 13: Wireless Networking</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>802.11 frames fall into three types. <strong>Management frames</strong> set up and maintain the connection (beacons, probes, authentication, association, deauthentication). <strong>Control frames</strong> help deliver other frames (RTS, CTS, ACK, Block Ack). <strong>Data frames</strong> carry the actual payload. Unlike Ethernet, a Wi-Fi frame can carry up to <strong>four MAC addresses</strong>, because the AP sits between the wireless sender and the wired destination.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Management:</strong> Beacon, Probe Request/Response, Authentication, Association Request/Response, Reassociation, Disassociation, <strong>Deauthentication</strong>, Action.</li>
+<li><strong>Control:</strong> RTS, CTS, <strong>ACK</strong>, Block Ack / Block Ack Request, PS-Poll (power save).</li>
+<li><strong>Data:</strong> Data, <strong>QoS Data</strong> (with priority for voice and video), Null (tells the AP the client is entering power-save).</li>
+<li><strong>Frame Control</strong> field: type, subtype, To DS / From DS bits, retry, power management, protected flag.</li>
+<li>Addresses (To DS=1, client → AP): Address 1 = BSSID (receiver), Address 2 = client (transmitter), Address 3 = final destination. Address 4 is used only between APs (WDS/mesh).</li>
+<li>Management frames were unencrypted originally, enabling <strong>deauth attacks</strong>; <strong>802.11w Protected Management Frames</strong> fix this (mandatory in WPA3).</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart TB
+    F[802.11 frame types]
+    F --&gt; M[Management]
+    F --&gt; C[Control]
+    F --&gt; D[Data]
+    M --&gt; M1[&quot;Beacon, Probe req/resp&quot;]
+    M --&gt; M2[&quot;Auth, Association, Deauth&quot;]
+    C --&gt; C1[&quot;RTS, CTS&quot;]
+    C --&gt; C2[&quot;ACK, Block Ack&quot;]
+    D --&gt; D1[&quot;Data, QoS Data&quot;]
+    D --&gt; D2[&quot;Null (power save)&quot;]
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What are the three types of 802.11 frames?</summary><div class="callout-body"><p>Management frames (network discovery and connection: beacons, probes, auth, association), control frames (medium access and delivery: RTS, CTS, ACK) and data frames (payload).</p></div></details>
+<details class="callout question"><summary>Why does an 802.11 frame have up to four address fields?</summary><div class="callout-body"><p>Wireless frames often pass through an AP that bridges to another network, so the frame needs the immediate receiver and transmitter (radio hop) as well as the original source and final destination. Four are used when APs bridge to each other (WDS/mesh).</p></div></details>
+<details class="callout question"><summary>What is a deauthentication attack and how is it prevented?</summary><div class="callout-body"><p>An attacker forges deauthentication management frames to kick clients off the network (to cause disruption or capture a re-handshake). 802.11w Protected Management Frames, mandatory in WPA3, authenticate these frames.</p></div></details>
+<hr />
+<p><a href="../cn/cn-124-how-wi-fi-avoids-collisions.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-126-wi-fi-security.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Locks, Mutexes, and Types of Locks · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-046-locks-mutexes-and-types-of-locks.html" data-default="0"> Mark as done</label><h1>Locks, Mutexes, and Types of Locks</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 6: Process Synchronization and Concurrency Control</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A <strong>lock</strong> ensures only one thread enters a critical section at a time. A <strong>mutex</strong> (mutual exclusion lock) is a lock with <strong>ownership</strong>: only the thread that locked it may unlock it. Locks differ in how they wait (spin vs sleep) and what access they allow (exclusive vs shared).</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Spinlock:</strong> busy-waits; good for very short critical sections on multicore; wastes CPU otherwise.</li>
+<li><strong>Sleeping mutex:</strong> blocks the thread (no CPU use) until the lock is free; costs a context switch.</li>
+<li><strong>Adaptive mutex:</strong> spins briefly, then sleeps (Linux futex-based mutexes, Solaris).</li>
+<li><strong>Recursive (reentrant) mutex:</strong> the same thread can lock it multiple times.</li>
+<li><strong>Read-write lock:</strong> many readers OR one writer.</li>
+<li><strong>Ticket lock:</strong> FIFO fairness; <strong>try-lock:</strong> non-blocking attempt.</li>
+<li>Rules: lock for the shortest time possible, always unlock (RAII), and use a consistent lock order to avoid deadlock.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-cpp">#include &lt;mutex&gt;
+std::mutex m;
+int balance = 0;
+
+void deposit(int x) {
+    std::lock_guard&lt;std::mutex&gt; guard(m);  // unlocks automatically
+    balance += x;
+}
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Spinlock vs mutex?</summary><div class="callout-body"><p>A spinlock busy-waits in a loop, so it's cheap for very short waits but burns CPU. A mutex puts the waiting thread to sleep, saving CPU but paying for a context switch.</p></div></details>
+<details class="callout question"><summary>When would you use a spinlock?</summary><div class="callout-body"><p>On multicore systems for very short critical sections where the wait is shorter than a context switch, and in kernel code that can't sleep (e.g. interrupt handlers).</p></div></details>
+<details class="callout question"><summary>What is a recursive mutex?</summary><div class="callout-body"><p>A mutex the owning thread can lock again without deadlocking itself; it must be unlocked the same number of times.</p></div></details>
+<hr />
+<p><a href="../os/os-045-compare-and-swap.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-047-semaphores.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

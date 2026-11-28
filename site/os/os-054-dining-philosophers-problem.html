@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dining Philosophers Problem · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-054-dining-philosophers-problem.html" data-default="0"> Mark as done</label><h1>Dining Philosophers Problem</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 6: Process Synchronization and Concurrency Control</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>In the <strong>Dining Philosophers problem</strong>, <strong>five philosophers</strong> sit at a round table with <strong>one fork between each pair</strong>. To eat, a philosopher needs <strong>both</strong> adjacent forks. If everyone picks up their left fork at the same time, nobody can get a right fork, causing <strong>deadlock</strong>. It illustrates deadlock and starvation when processes need multiple shared resources.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Naive solution (each fork is a semaphore; take left then right) can <strong>deadlock</strong>.</li>
+<li>Fix 1: allow at most <strong>4</strong> philosophers at the table at once (a counting semaphore = 4).</li>
+<li>Fix 2: <strong>asymmetric order</strong>: odd philosophers take left first, even take right first (breaks the circular wait).</li>
+<li>Fix 3: take forks <strong>only if both are free</strong> (in a critical section / monitor with states THINKING, HUNGRY, EATING).</li>
+<li>Fix 4: number forks and always take the <strong>lower-numbered fork first</strong> (resource ordering).</li>
+<li>Starvation is still possible in some fixes unless fairness is added.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart LR
+    P0((P0)) --- F0[fork 0] --- P1((P1)) --- F1[fork 1] --- P2((P2))
+    P2 --- F2[fork 2] --- P3((P3)) --- F3[fork 3] --- P4((P4))
+    P4 --- F4[fork 4] --- P0
+</pre>
+<p>Resource ordering fix:</p>
+<pre><code class="language-c">void philosopher(int i) {
+    int first = min(i, (i + 1) % 5), second = max(i, (i + 1) % 5);
+    while (1) {
+        think();
+        sem_wait(&amp;fork[first]);    // always lower-numbered fork first
+        sem_wait(&amp;fork[second]);
+        eat();
+        sem_post(&amp;fork[second]);
+        sem_post(&amp;fork[first]);
+    }
+}
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Why can the naive dining philosophers solution deadlock?</summary><div class="callout-body"><p>If all five pick up their left fork simultaneously, each waits forever for the right fork held by a neighbour: a circular wait.</p></div></details>
+<details class="callout question"><summary>Give ways to prevent deadlock in dining philosophers.</summary><div class="callout-body"><p>Limit diners to four, use asymmetric pick-up order, acquire both forks atomically (monitor), or order the forks and always take the lower-numbered one first.</p></div></details>
+<details class="callout question"><summary>Which deadlock condition does resource ordering break?</summary><div class="callout-body"><p>Circular wait: if everyone acquires resources in a global order, a cycle of waiting processes can't form.</p></div></details>
+<hr />
+<p><a href="../os/os-053-sleeping-barber-problem.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-055-deadlock-in-operating-systems.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>State Pattern · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-028-state-pattern.html" data-default="0"> Mark as done</label><h1>State Pattern</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 6: Behavioural Design Patterns</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The <strong>State</strong> pattern lets an object <strong>change its behaviour when its internal state changes</strong>, as if it changed class. Each state is a separate class implementing the same interface, and the context <strong>delegates</strong> to its current state object. State-specific <code>if/switch</code> blocks spread across methods are replaced by polymorphism.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Participants: <strong>Context</strong> (holds the current state), <strong>State</strong> interface, <strong>ConcreteStates</strong>.</li>
+<li>States usually decide the <strong>transitions</strong> (<code>ctx.setState(next)</code>).</li>
+<li>Each state's rules live in one class → easy to add a state without touching others.</li>
+<li>Models finite state machines: vending machines, orders (placed, shipped, delivered), traffic lights, TCP connections.</li>
+<li>States without data can be shared singletons; states with data are per-context.</li>
+<li>Pitfall: many small classes; for 2–3 trivial states, an <code>enum</code> + <code>switch</code> is simpler.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Problem:</strong> a document moves through Draft, Moderation and Published, and <code>publish()</code> must behave differently in each.</p>
+<pre class="mermaid">stateDiagram-v2
+    direction LR
+    [*] --&gt; Draft
+    Draft --&gt; Moderation: publish()
+    Moderation --&gt; Published: approve
+    Moderation --&gt; Draft: reject
+    Published --&gt; Draft: edit
+</pre>
+<pre class="mermaid">classDiagram
+    class DocState {
+        &lt;&lt;interface&gt;&gt;
+        +publish(Document)
+        +reject(Document)
+        +name() string
+    }
+    class Document {
+        -state DocState
+        +setState(DocState)
+        +publish()
+        +reject()
+    }
+    class Draft
+    class Moderation
+    class Published
+    DocState &lt;|.. Draft
+    DocState &lt;|.. Moderation
+    DocState &lt;|.. Published
+    Document o-- DocState
+</pre>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+using namespace std;
+
+class Document;
+class DocState {
+public:
+    virtual void publish(Document&amp; d) = 0;
+    virtual void reject(Document&amp; d) = 0;
+    virtual string name() const = 0;
+    virtual ~DocState() = default;
+};
+
+class Document {
+    unique_ptr&lt;DocState&gt; state;
+public:
+    Document();
+    void setState(unique_ptr&lt;DocState&gt; s) { state = move(s); cout &lt;&lt; &quot;  state -&gt; &quot; &lt;&lt; state-&gt;name() &lt;&lt; endl; }
+    void publish() { state-&gt;publish(*this); }
+    void reject() { state-&gt;reject(*this); }
+};
+
+class Draft : public DocState {
+public:
+    void publish(Document&amp; d) override;
+    void reject(Document&amp;) override { cout &lt;&lt; &quot;  Draft: nothing to reject&quot; &lt;&lt; endl; }
+    string name() const override { return &quot;Draft&quot;; }
+};
+class Moderation : public DocState {
+public:
+    void publish(Document&amp; d) override;
+    void reject(Document&amp; d) override { d.setState(make_unique&lt;Draft&gt;()); }
+    string name() const override { return &quot;Moderation&quot;; }
+};
+class Published : public DocState {
+public:
+    void publish(Document&amp;) override { cout &lt;&lt; &quot;  Already published&quot; &lt;&lt; endl; }
+    void reject(Document&amp;) override { cout &lt;&lt; &quot;  Can't reject a published doc&quot; &lt;&lt; endl; }
+    string name() const override { return &quot;Published&quot;; }
+};
+
+void Draft::publish(Document&amp; d) { d.setState(make_unique&lt;Moderation&gt;()); }
+void Moderation::publish(Document&amp; d) { d.setState(make_unique&lt;Published&gt;()); }
+Document::Document() : state(make_unique&lt;Draft&gt;()) {}
+
+int main() {
+    Document doc;
+    doc.publish();   // Draft -&gt; Moderation
+    doc.reject();    // Moderation -&gt; Draft
+    doc.publish();   // Draft -&gt; Moderation
+    doc.publish();   // Moderation -&gt; Published
+    doc.publish();   // Already published
+}
+</code></pre>
+<p><strong>When to use:</strong> behaviour depends heavily on state and there are many states/transitions. <strong>Pitfalls:</strong> states coupled to each other through transitions; class count grows with states.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>State vs Strategy?</summary><div class="callout-body"><p>Structurally similar (context delegates to an interface). Strategy is chosen by the client and strategies are independent. State objects represent the context's internal condition and typically trigger transitions themselves, so behaviour changes automatically as the object's state changes.</p></div></details>
+<details class="callout question"><summary>Who should decide state transitions: the context or the states?</summary><div class="callout-body"><p>Either. Letting states decide keeps transition logic next to the behaviour and makes adding states easy, but couples states to each other. Letting the context decide (e.g. a transition table) centralises the state machine but grows the context.</p></div></details>
+<details class="callout question"><summary>When is the State pattern overkill?</summary><div class="callout-body"><p>When there are only two or three states with little behaviour each, or transitions rarely change; a simple enum with a switch is clearer then.</p></div></details>
+<hr />
+<p><a href="../lld/lld-027-template-method.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-029-chain-of-responsibility.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

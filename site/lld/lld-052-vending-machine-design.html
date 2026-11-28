@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vending Machine Design · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-052-vending-machine-design.html" data-default="0"> Mark as done</label><h1>Vending Machine Design</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 11: Interview Problems (Part-1)</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Design a <strong>vending machine</strong> that sells products from slots. A user selects a product, inserts coins or notes, and the machine <strong>dispenses</strong> the product and returns <strong>change</strong>. If the product is sold out, the payment is not enough, or the user cancels, the machine <strong>refunds</strong> the money. An operator can restock products and collect cash.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Functional:</strong> show products and prices, select a product, accept coins/notes, dispense the product, return change, cancel and refund, restock (operator).</li>
+<li><strong>Non-functional:</strong> correct money handling (never lose or over-return money), clear behaviour in every state, easy to add new payment types or states.</li>
+<li><strong>Core entities:</strong> <code>VendingMachine</code>, <code>Inventory</code>, <code>Slot</code> / <code>Product</code>, <code>Coin</code> (denominations), <code>State</code> (Idle, HasMoney, Dispensing), <code>ChangeCalculator</code>.</li>
+<li>The machine's behaviour depends on its <strong>state</strong>: inserting a coin in Idle vs HasMoney does different things, so model states explicitly.</li>
+<li>Edge cases: product sold out, insufficient balance, exact change not possible, cancel mid-transaction.</li>
+<li>Change is returned greedily (largest coin first), which is optimal for standard coin systems like 1, 5, 10, 25.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Class diagram</strong></p>
+<pre class="mermaid">classDiagram
+    class VendingMachine {
+        -State state
+        -Inventory inventory
+        -int balance
+        -string selected
+        +selectProduct(string code)
+        +insertCoin(Coin c)
+        +cancel()
+        +setState(State s)
+    }
+    class State {
+        &lt;&lt;interface&gt;&gt;
+        +selectProduct(VendingMachine m, string code)
+        +insertCoin(VendingMachine m, Coin c)
+        +dispense(VendingMachine m)
+        +cancel(VendingMachine m)
+    }
+    class IdleState
+    class HasMoneyState
+    class DispensingState
+    class Inventory {
+        -Map slots
+        +getProduct(string code) Product
+        +isAvailable(string code) bool
+        +reduce(string code)
+        +restock(string code, int qty)
+    }
+    class Product {
+        +string code
+        +string name
+        +int price
+    }
+    class Coin {
+        &lt;&lt;enumeration&gt;&gt;
+        PENNY
+        NICKEL
+        DIME
+        QUARTER
+    }
+    VendingMachine --&gt; State
+    VendingMachine --&gt; Inventory
+    Inventory --&gt; Product
+    State &lt;|.. IdleState
+    State &lt;|.. HasMoneyState
+    State &lt;|.. DispensingState
+    VendingMachine ..&gt; Coin
+</pre>
+<p><strong>State transitions</strong></p>
+<pre class="mermaid">stateDiagram-v2
+    [*] --&gt; Idle
+    Idle --&gt; HasMoney: select product
+    HasMoney --&gt; HasMoney: insert coin, balance below price
+    HasMoney --&gt; Dispensing: balance reaches price
+    HasMoney --&gt; Idle: cancel, refund balance
+    Dispensing --&gt; Idle: dispense product, return change
+</pre>
+<p><strong>Patterns used</strong></p>
+<ul>
+<li><a href="../lld/lld-028-state-pattern.html">State</a>: each state class decides what <code>insertCoin</code>, <code>selectProduct</code> and <code>cancel</code> mean, removing big <code>if (state == ...)</code> chains.</li>
+<li><a href="../lld/lld-011-singleton-design-pattern.html">Singleton</a> (optional): one machine controller per physical machine.</li>
+<li><a href="../lld/lld-025-strategy-pattern.html">Strategy</a>: change calculation or payment method (coins, card) can be swapped.</li>
+</ul>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Why use the State pattern for a vending machine?</summary><div class="callout-body"><p>The same action means different things in different states (inserting a coin in Idle vs Dispensing). State classes keep each state's rules in one place, make illegal transitions explicit, and adding a new state (e.g. Maintenance) doesn't touch existing ones.</p></div></details>
+<details class="callout question"><summary>How do you handle a case where exact change can't be returned?</summary><div class="callout-body"><p>Before accepting the final coin or dispensing, check if the machine's coin inventory can make the change. If not, reject the transaction (or ask for exact change) and refund the inserted money.</p></div></details>
+<details class="callout question"><summary>How would you support card payments?</summary><div class="callout-body"><p>Introduce a <code>PaymentMethod</code> interface (Strategy) with <code>CoinPayment</code> and <code>CardPayment</code> implementations. The state machine calls <code>pay(amount)</code> and doesn't care how payment happens.</p></div></details>
+<hr />
+<p><a href="../lld/lld-051-traffic-signal-system-code.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-053-vending-machine-code.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

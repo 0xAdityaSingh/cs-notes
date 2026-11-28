@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paging in Operating System · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-092-paging-in-operating-system.html" data-default="0"> Mark as done</label><h1>Paging in Operating System</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 10: Paging and Virtual Memory in Operating System</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Paging</strong> splits a process's logical memory into fixed-size <strong>pages</strong> and physical memory into same-size <strong>frames</strong>. Any page can go into any free frame, so a process <strong>doesn't need contiguous physical memory</strong>. A <strong>page table</strong> records which frame holds each page, and the MMU uses it to translate every address.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Logical address = <strong>page number (p)</strong> + <strong>page offset (d)</strong>.</li>
+<li>Physical address = <strong>frame number (f)</strong> from <code>page_table[p]</code>, + the same offset d.</li>
+<li>Page size is a power of two (typically <strong>4 KB</strong>; huge pages of 2 MB / 1 GB also exist).</li>
+<li><strong>No external fragmentation</strong>; internal fragmentation only in each process's last page.</li>
+<li>Each process has its own page table; the <strong>PTBR</strong> (page-table base register) points to it.</li>
+<li>Without help, each access costs <strong>two</strong> memory accesses (page table + data) → solved by the <strong>TLB</strong>.</li>
+</ul>
+<h2>Example</h2>
+<p>Page size 4 KB (4096). Logical address <strong>13000</strong> → page = 13000 / 4096 = <strong>3</strong>, offset = 13000 − 12288 = <strong>712</strong>.<br />
+If <code>page_table[3] = 7</code>, physical address = 7 × 4096 + 712 = <strong>29384</strong>.</p>
+<pre class="mermaid">flowchart LR
+    LA[&quot;Logical address: page 3 | offset 712&quot;] --&gt; PT[(Page table)]
+    PT --&gt;|&quot;entry 3 → frame 7&quot;| PA[&quot;Physical address: frame 7 | offset 712 = 29384&quot;]
+    PA --&gt; RAM[(Physical memory)]
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is paging?</summary><div class="callout-body"><p>A memory-management scheme that divides logical memory into fixed-size pages and physical memory into equal-size frames, mapping pages to any free frames via a page table, so physical allocation need not be contiguous.</p></div></details>
+<details class="callout question"><summary>How is a logical address translated in paging?</summary><div class="callout-body"><p>Split it into page number and offset; look up the page number in the page table to get the frame number; the physical address is frame number × page size + offset.</p></div></details>
+<details class="callout question"><summary>Does paging eliminate fragmentation?</summary><div class="callout-body"><p>It eliminates external fragmentation, but internal fragmentation remains in the last page of each process.</p></div></details>
+<hr />
+<p><a href="../os/os-091-compaction-and-buddy-system.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-093-paging-vs-segmentation.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

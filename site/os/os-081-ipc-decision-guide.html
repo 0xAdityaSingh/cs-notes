@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IPC Decision Guide · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-081-ipc-decision-guide.html" data-default="0"> Mark as done</label><h1>IPC Decision Guide</h1>
+<p><span class="badge pro">Pro</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 8: System Calls and Inter-Process Communication</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Each IPC mechanism has a sweet spot. Choose based on whether the processes are <strong>related</strong>, on the <strong>same machine</strong>, how <strong>much data</strong> moves, whether you need <strong>message boundaries</strong>, and how much <strong>synchronization</strong> you want to manage yourself.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Parent ↔ child, simple stream:</strong> anonymous pipe.</li>
+<li><strong>Unrelated local processes, stream:</strong> named pipe (FIFO) or UNIX domain socket.</li>
+<li><strong>Discrete messages with priority, decoupled timing:</strong> message queue.</li>
+<li><strong>Large data, highest speed:</strong> shared memory or <code>mmap</code> (+ your own synchronization).</li>
+<li><strong>Event notification only (no data):</strong> signals (or eventfd).</li>
+<li><strong>Across machines, or local request/response:</strong> sockets (TCP/UDP, or UNIX domain locally).</li>
+<li><strong>Coordinating access, not moving data:</strong> semaphores / mutexes in shared memory.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart TD
+    A{Same machine?} --&gt;|No| S[Sockets: TCP / UDP]
+    A --&gt;|Yes| B{Just notify an event?}
+    B --&gt;|Yes| SIG[Signals]
+    B --&gt;|No| C{Large data, need max speed?}
+    C --&gt;|Yes| SHM[Shared memory / mmap + sync]
+    C --&gt;|No| D{Need message boundaries or priorities?}
+    D --&gt;|Yes| MQ[Message queue]
+    D --&gt;|No| E{Related processes?}
+    E --&gt;|Yes| P[Anonymous pipe]
+    E --&gt;|No| F[FIFO or UNIX domain socket]
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Which IPC would you use to send a 1 GB dataset between two local processes?</summary><div class="callout-body"><p>Shared memory (or a shared mmap of a file): it avoids copying the data through the kernel. Pair it with a semaphore or mutex for coordination.</p></div></details>
+<details class="callout question"><summary>Which IPC works between machines?</summary><div class="callout-body"><p>Sockets (TCP or UDP). The other mechanisms are local to one host.</p></div></details>
+<details class="callout question"><summary>Pipe vs UNIX domain socket?</summary><div class="callout-body"><p>Both are local byte streams, but UNIX domain sockets are bidirectional, can be connected by unrelated processes by path, support datagrams, and can pass file descriptors and credentials.</p></div></details>
+<hr />
+<p><a href="../os/os-080-sockets-in-operating-systems.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-082-address-space-in-operating-system.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

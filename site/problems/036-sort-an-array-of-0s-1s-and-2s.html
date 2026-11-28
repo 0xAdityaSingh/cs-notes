@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sort an Array of 0&#x27;s, 1&#x27;s and 2&#x27;s · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="problems/036-sort-an-array-of-0s-1s-and-2s.html" data-default="0"> Mark as done</label><h1>Sort an Array of 0's, 1's and 2's</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Arrays</span> <span class="badge topic">Two Pointers</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Given an array <code>nums</code> containing only <code>0</code>, <code>1</code> and <code>2</code>, sort it <strong>in place</strong> so that all <code>0</code>s come first, then <code>1</code>s, then <code>2</code>s. Don't use a library sort.</p></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>nums = [2, 0, 2, 1, 1, 0]</code><br />
+<strong>Output:</strong> <code>[0, 0, 1, 1, 2, 2]</code></p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>nums = [2, 0, 1]</code><br />
+<strong>Output:</strong> <code>[0, 1, 2]</code></p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>nums = [1]</code><br />
+<strong>Output:</strong> <code>[1]</code></p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= nums.length &lt;= 300</code></li>
+<li><code>nums[i]</code> is <code>0</code>, <code>1</code> or <code>2</code></li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Only three values are possible, so you could count each one and overwrite the array.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Do it in <strong>one pass</strong> with three pointers (Dutch National Flag): <code>low</code> for the next 0, <code>mid</code> scanning, <code>high</code> for the next 2.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>count0, count1, count2 = counts of each value
+overwrite nums with count0 zeros, then count1 ones, then count2 twos
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n), two passes</code> · <strong>Space:</strong> <code>O(1)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    void sortColors(vector&lt;int&gt;&amp; nums) {
+        int count[3] = {0, 0, 0};
+        for (int x : nums) count[x]++;
+        int i = 0;
+        for (int v = 0; v &lt; 3; v++)
+            while (count[v]--) nums[i++] = v;  // rewrite in order
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>low = 0, mid = 0, high = n - 1
+while mid &lt;= high:
+    if nums[mid] == 0: swap(nums[low], nums[mid]); low += 1; mid += 1
+    else if nums[mid] == 1: mid += 1
+    else: swap(nums[mid], nums[high]); high -= 1    // don't advance mid
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n), one pass</code> · <strong>Space:</strong> <code>O(1)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    void sortColors(vector&lt;int&gt;&amp; nums) {
+        int low = 0, mid = 0, high = (int)nums.size() - 1;
+        while (mid &lt;= high) {
+            if (nums[mid] == 0) swap(nums[low++], nums[mid++]);
+            else if (nums[mid] == 1) mid++;
+            else swap(nums[mid], nums[high--]);  // swapped-in value is unchecked
+        }
+    }
+};
+</code></pre></div></details>
+<hr />
+<p><a href="../problems/035-longest-increasing-subsequence.html">← Prev</a> · <a href="../problems/00-index.html">All Problems</a> · <a href="../problems/037-word-ladder-i.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

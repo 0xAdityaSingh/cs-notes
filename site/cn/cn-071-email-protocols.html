@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Email Protocols · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-071-email-protocols.html" data-default="0"> Mark as done</label><h1>Email Protocols</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 8: Application Layer</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Email uses different protocols for <strong>sending</strong> and <strong>reading</strong>. <strong>SMTP</strong> pushes mail from your client to your mail server and between mail servers. <strong>IMAP</strong> and <strong>POP3</strong> let your client retrieve mail from your mailbox. <strong>DNS MX records</strong> tell senders which server handles mail for a domain.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>SMTP:</strong> push protocol over TCP; port 25 for server-to-server, <strong>587</strong> (STARTTLS) or 465 (implicit TLS) for client submission.</li>
+<li><strong>POP3</strong> (110 / 995): downloads mail and usually deletes it from the server; simple, single-device.</li>
+<li><strong>IMAP</strong> (143 / 993): mail stays on the server with folders and flags synced across devices.</li>
+<li>Webmail (Gmail in a browser) uses HTTPS between the browser and the provider, SMTP between providers.</li>
+<li>Anti-spoofing: <strong>SPF</strong> (allowed sending IPs), <strong>DKIM</strong> (signed messages), <strong>DMARC</strong> (policy for failures).</li>
+<li><strong>MIME</strong> encodes attachments and non-ASCII content inside the text-based message.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">sequenceDiagram
+    participant A as Alice's client
+    participant MA as Alice's mail server
+    participant DNS
+    participant MB as Bob's mail server
+    participant B as Bob's client
+    A-&gt;&gt;MA: SMTP submit (port 587)
+    MA-&gt;&gt;DNS: MX record for bob-domain.com?
+    DNS--&gt;&gt;MA: mx.bob-domain.com
+    MA-&gt;&gt;MB: SMTP relay (port 25)
+    B-&gt;&gt;MB: IMAP fetch (port 993)
+    MB--&gt;&gt;B: Alice's message
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Which protocols are used for sending and receiving email?</summary><div class="callout-body"><p>SMTP sends mail (client to server and server to server); IMAP or POP3 retrieve it from the recipient's mailbox.</p></div></details>
+<details class="callout question"><summary>IMAP vs POP3?</summary><div class="callout-body"><p>IMAP keeps mail on the server and syncs folders and read status across devices. POP3 downloads messages to one device and typically removes them from the server.</p></div></details>
+<details class="callout question"><summary>How does a mail server know where to deliver mail for a domain?</summary><div class="callout-body"><p>It looks up the domain's MX records in DNS, which list the mail servers that accept mail for that domain, in priority order.</p></div></details>
+<hr />
+<p><a href="../cn/cn-070-file-transfer-protocol.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-072-nat-and-why-do-we-need-it.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

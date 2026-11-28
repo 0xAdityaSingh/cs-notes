@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reverse LL in Group of Given Size K · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="problems/038-reverse-ll-in-group-of-given-size-k.html" data-default="0"> Mark as done</label><h1>Reverse LL in Group of Given Size K</h1>
+<p><span class="badge pro">Pro</span> <span class="badge topic">Linked List</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Given the <code>head</code> of a linked list and an integer <code>k</code>, reverse the nodes of the list <strong>k at a time</strong> and return the new head.</p>
+<ul>
+<li>If the number of remaining nodes is less than <code>k</code>, leave them as they are.</li>
+<li>Change the links, not just the values.</li>
+</ul></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>head = 1 -&gt; 2 -&gt; 3 -&gt; 4 -&gt; 5</code>, <code>k = 2</code><br />
+<strong>Output:</strong> <code>2 -&gt; 1 -&gt; 4 -&gt; 3 -&gt; 5</code><br />
+<strong>Explanation:</strong> <code>5</code> is left alone.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>head = 1 -&gt; 2 -&gt; 3 -&gt; 4 -&gt; 5</code>, <code>k = 3</code><br />
+<strong>Output:</strong> <code>3 -&gt; 2 -&gt; 1 -&gt; 4 -&gt; 5</code></p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>head = 1 -&gt; 2</code>, <code>k = 1</code><br />
+<strong>Output:</strong> <code>1 -&gt; 2</code><br />
+<strong>Explanation:</strong> Groups of one don't change anything.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= k &lt;= number of nodes &lt;= 5000</code></li>
+<li><code>0 &lt;= Node.val &lt;= 1000</code></li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Copying values into an array, reversing chunks and writing them back is easy but uses O(n) space and only moves values.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Before reversing a group, check that <code>k</code> nodes exist. Reverse those <code>k</code> links, then connect the previous group's tail to the new group head and repeat.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>vals = all node values in an array
+for each full block of k in vals: reverse that block
+write vals back into the nodes in order
+return head
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n)</code> · <strong>Space:</strong> <code>O(n)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">/*
+struct ListNode {
+    int val;
+    ListNode* next;
+    ListNode(int x) : val(x), next(nullptr) {}
+};
+*/
+class Solution {
+public:
+    ListNode* reverseKGroup(ListNode* head, int k) {
+        vector&lt;int&gt; vals;
+        for (ListNode* p = head; p; p = p-&gt;next) vals.push_back(p-&gt;val);
+        for (int i = 0; i + k &lt;= (int)vals.size(); i += k)
+            reverse(vals.begin() + i, vals.begin() + i + k);
+        int i = 0;
+        for (ListNode* p = head; p; p = p-&gt;next) p-&gt;val = vals[i++];  // swaps values, not links
+        return head;
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>dummy.next = head, groupPrev = dummy
+loop:
+    kth = node k steps after groupPrev; if missing: break
+    groupNext = kth.next
+    reverse the nodes from groupPrev.next up to kth
+    first = groupPrev.next
+    groupPrev.next = kth          // new group head
+    first.next = groupNext        // old head is now the tail
+    groupPrev = first
+return dummy.next
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n)</code> · <strong>Space:</strong> <code>O(1)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">/*
+struct ListNode {
+    int val;
+    ListNode* next;
+    ListNode(int x) : val(x), next(nullptr) {}
+};
+*/
+class Solution {
+public:
+    ListNode* reverseKGroup(ListNode* head, int k) {
+        ListNode dummy(0);
+        dummy.next = head;
+        ListNode* groupPrev = &amp;dummy;
+        while (true) {
+            ListNode* kth = groupPrev;
+            for (int i = 0; i &lt; k &amp;&amp; kth; i++) kth = kth-&gt;next;
+            if (!kth) break;  // fewer than k nodes left
+            ListNode* groupNext = kth-&gt;next;
+            ListNode *prev = groupNext, *curr = groupPrev-&gt;next;
+            while (curr != groupNext) {  // standard reversal, tail points at groupNext
+                ListNode* next = curr-&gt;next;
+                curr-&gt;next = prev;
+                prev = curr;
+                curr = next;
+            }
+            ListNode* first = groupPrev-&gt;next;  // now the group's tail
+            groupPrev-&gt;next = kth;
+            groupPrev = first;
+        }
+        return dummy.next;
+    }
+};
+</code></pre></div></details>
+<hr />
+<p><a href="../problems/037-word-ladder-i.html">← Prev</a> · <a href="../problems/00-index.html">All Problems</a> · <a href="../problems/039-largest-rectangle-in-a-histogram.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

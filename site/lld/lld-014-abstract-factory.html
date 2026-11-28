@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abstract Factory · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-014-abstract-factory.html" data-default="0"> Mark as done</label><h1>Abstract Factory</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 4: Creational Design Patterns</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Abstract Factory</strong> provides an interface for creating <strong>families of related objects</strong> without specifying their concrete classes. One concrete factory produces a matching set (e.g. all <strong>dark-theme</strong> widgets or all <strong>light-theme</strong> widgets), so the client can never accidentally mix products from different families.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Participants: <strong>AbstractFactory</strong> (one create method per product type), <strong>ConcreteFactory</strong> per family, <strong>AbstractProduct</strong> per product type, <strong>ConcreteProducts</strong>.</li>
+<li>The client is configured with one factory and only talks to abstract interfaces.</li>
+<li>Guarantees <strong>consistency</strong>: products from one factory are designed to work together.</li>
+<li>Switching families = swapping one factory object (often chosen once, at startup).</li>
+<li>Adding a new <strong>family</strong> is easy (new factory); adding a new <strong>product type</strong> is hard (every factory must change).</li>
+<li>Often implemented with Factory Methods inside, and the concrete factory is frequently a Singleton.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Problem:</strong> a UI toolkit must render either a whole light theme or a whole dark theme, never a light button next to a dark checkbox.</p>
+<pre class="mermaid">classDiagram
+    class UIFactory {
+        &lt;&lt;interface&gt;&gt;
+        +createButton() Button
+        +createCheckbox() Checkbox
+    }
+    class LightFactory
+    class DarkFactory
+    UIFactory &lt;|.. LightFactory
+    UIFactory &lt;|.. DarkFactory
+    class Button {
+        &lt;&lt;interface&gt;&gt;
+        +render() string
+    }
+    class Checkbox {
+        &lt;&lt;interface&gt;&gt;
+        +render() string
+    }
+    Button &lt;|.. LightButton
+    Button &lt;|.. DarkButton
+    Checkbox &lt;|.. LightCheckbox
+    Checkbox &lt;|.. DarkCheckbox
+    LightFactory ..&gt; LightButton : creates
+    LightFactory ..&gt; LightCheckbox : creates
+    DarkFactory ..&gt; DarkButton : creates
+    DarkFactory ..&gt; DarkCheckbox : creates
+</pre>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+
+struct Button   { virtual ~Button() = default;   virtual std::string render() const = 0; };
+struct Checkbox { virtual ~Checkbox() = default; virtual std::string render() const = 0; };
+
+struct LightButton   : Button   { std::string render() const override { return &quot;[ OK ] on white&quot;; } };
+struct LightCheckbox : Checkbox { std::string render() const override { return &quot;[x] on white&quot;; } };
+struct DarkButton    : Button   { std::string render() const override { return &quot;[ OK ] on black&quot;; } };
+struct DarkCheckbox  : Checkbox { std::string render() const override { return &quot;[x] on black&quot;; } };
+
+struct UIFactory {
+    virtual ~UIFactory() = default;
+    virtual std::unique_ptr&lt;Button&gt; createButton() const = 0;
+    virtual std::unique_ptr&lt;Checkbox&gt; createCheckbox() const = 0;
+};
+struct LightFactory : UIFactory {
+    std::unique_ptr&lt;Button&gt; createButton() const override { return std::make_unique&lt;LightButton&gt;(); }
+    std::unique_ptr&lt;Checkbox&gt; createCheckbox() const override { return std::make_unique&lt;LightCheckbox&gt;(); }
+};
+struct DarkFactory : UIFactory {
+    std::unique_ptr&lt;Button&gt; createButton() const override { return std::make_unique&lt;DarkButton&gt;(); }
+    std::unique_ptr&lt;Checkbox&gt; createCheckbox() const override { return std::make_unique&lt;DarkCheckbox&gt;(); }
+};
+
+// Client code only sees the abstract interfaces.
+void renderSettingsPage(const UIFactory&amp; ui) {
+    std::cout &lt;&lt; ui.createButton()-&gt;render() &lt;&lt; &quot; | &quot; &lt;&lt; ui.createCheckbox()-&gt;render() &lt;&lt; &quot;\n&quot;;
+}
+
+int main() {
+    bool darkMode = true;  // decided once, e.g. from user settings
+    std::unique_ptr&lt;UIFactory&gt; ui = darkMode ? std::unique_ptr&lt;UIFactory&gt;(std::make_unique&lt;DarkFactory&gt;())
+                                             : std::unique_ptr&lt;UIFactory&gt;(std::make_unique&lt;LightFactory&gt;());
+    renderSettingsPage(*ui);
+    renderSettingsPage(LightFactory());
+}
+</code></pre>
+<p><strong>When to use:</strong> several product types must come from the same family (themes, database drivers, cross-platform widgets). <strong>Pitfalls:</strong> adding a new product type forces changes to every factory; it's heavy if there's only one family.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What problem does Abstract Factory solve?</summary><div class="callout-body"><p>Creating families of related objects that must be used together, without the client depending on concrete classes, and guaranteeing products from different families are never mixed.</p></div></details>
+<details class="callout question"><summary>What is the main drawback of Abstract Factory?</summary><div class="callout-body"><p>Adding a new kind of product requires changing the abstract factory interface and every concrete factory. It's easy to add families, hard to add product types.</p></div></details>
+<details class="callout question"><summary>Give a real-world example of Abstract Factory.</summary><div class="callout-body"><p>Cross-platform UI toolkits (a WindowsFactory and a MacFactory producing buttons, menus and scrollbars), or a database access layer where a PostgresFactory and a MySQLFactory produce matching connection, command and transaction objects.</p></div></details>
+<hr />
+<p><a href="../lld/lld-013-builder-pattern.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-015-prototype-pattern.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

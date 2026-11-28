@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CROSS JOIN · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-080-cross-join.html" data-default="0"> Mark as done</label><h1>CROSS JOIN</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 9: SQL Joins</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A <strong>CROSS JOIN</strong> returns the <strong>Cartesian product</strong>: every row of the first table paired with every row of the second. It has no join condition. With m and n rows, the result has <strong>m × n</strong> rows, so it's useful for generating combinations and dangerous on big tables.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>No <code>ON</code> clause; result size = rows(A) × rows(B).</li>
+<li>Uses: all user–category pairs, size × colour variants, calendar × product grids (to fill gaps with zeros).</li>
+<li>An INNER JOIN with a forgotten or always-true condition behaves like a cross join (an accidental row explosion).</li>
+<li><code>FROM a, b</code> without a <code>WHERE</code> condition is also a cross join.</li>
+<li>In MySQL, <code>CROSS JOIN</code> with an <code>ON</code> clause acts like an INNER JOIN; keep it for true cross products.</li>
+</ul>
+<h2>Example</h2>
+<p><code>employees</code></p>
+<table>
+<thead>
+<tr>
+<th>emp_id</th>
+<th>name</th>
+<th>dept_id</th>
+<th>manager_id</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Asha</td>
+<td>10</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Ravi</td>
+<td>20</td>
+<td>1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Meera</td>
+<td>NULL</td>
+<td>1</td>
+</tr>
+<tr>
+<td>4</td>
+<td>John</td>
+<td>30</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<p><code>departments</code></p>
+<table>
+<thead>
+<tr>
+<th>dept_id</th>
+<th>dept_name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10</td>
+<td>Engineering</td>
+</tr>
+<tr>
+<td>20</td>
+<td>Sales</td>
+</tr>
+<tr>
+<td>40</td>
+<td>HR</td>
+</tr>
+</tbody>
+</table>
+<p>Meera has no department, John's department (30) doesn't exist, and nobody works in HR (40).</p>
+<pre><code class="language-sql">SELECT e.name, d.dept_name
+FROM employees e
+CROSS JOIN departments d
+WHERE e.emp_id &lt;= 2;          -- just Asha and Ravi, to keep it short
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>dept_name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Asha</td>
+<td>Engineering</td>
+</tr>
+<tr>
+<td>Asha</td>
+<td>Sales</td>
+</tr>
+<tr>
+<td>Asha</td>
+<td>HR</td>
+</tr>
+<tr>
+<td>Ravi</td>
+<td>Engineering</td>
+</tr>
+<tr>
+<td>Ravi</td>
+<td>Sales</td>
+</tr>
+<tr>
+<td>Ravi</td>
+<td>HR</td>
+</tr>
+</tbody>
+</table>
+<p>Without the filter: 4 employees × 3 departments = <strong>12</strong> rows.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What does a CROSS JOIN produce?</summary><div class="callout-body"><p>The Cartesian product: every row of one table combined with every row of the other, m × n rows in total.</p></div></details>
+<details class="callout question"><summary>Give a practical use of a CROSS JOIN.</summary><div class="callout-body"><p>Generating all combinations, e.g. every (date, product) pair so a later LEFT JOIN to sales can show zero-sale days.</p></div></details>
+<details class="callout question"><summary>How can a query accidentally become a cross join?</summary><div class="callout-body"><p>By listing tables with commas and forgetting the WHERE join condition, or by writing a join condition that's always true.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-079-full-outer-join.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-081-implicit-join.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

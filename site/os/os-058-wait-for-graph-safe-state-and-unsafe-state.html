@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wait-for Graph, Safe State, and Unsafe State · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-058-wait-for-graph-safe-state-and-unsafe-state.html" data-default="0"> Mark as done</label><h1>Wait-for Graph, Safe State, and Unsafe State</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 7: Deadlock, Starvation, and Concurrency Bugs</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A <strong>wait-for graph</strong> simplifies the RAG for single-instance resources by removing resource nodes: an edge <strong>Pi → Pj</strong> means Pi is waiting for a resource held by Pj. A <strong>cycle means deadlock</strong>. A <strong>safe state</strong> is one where the OS can find an order (a <strong>safe sequence</strong>) in which every process can finish; an <strong>unsafe state</strong> has no such guaranteed order.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Wait-for graph: collapse P → R → P' into P → P'.</li>
+<li>Deadlock detection (single instances) = cycle detection in the wait-for graph: O(n²).</li>
+<li><strong>Safe state:</strong> a safe sequence exists ⇒ <strong>no deadlock</strong>.</li>
+<li><strong>Unsafe state:</strong> may lead to deadlock (not every unsafe state is deadlocked).</li>
+<li><strong>Deadlock ⊂ unsafe states</strong>; avoidance algorithms keep the system in safe states only.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart LR
+    subgraph States[&quot; &quot;]
+        direction TB
+        S[&quot;Safe states: always a way out&quot;]
+        U[&quot;Unsafe states&quot;]
+        D[&quot;Deadlock&quot;]
+    end
+    S --&gt;|risky grant| U
+    U --&gt;|may end in| D
+</pre>
+<p>Every deadlocked state is unsafe, but an unsafe state is not necessarily deadlocked yet.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is a wait-for graph?</summary><div class="callout-body"><p>A graph with only process nodes, where Pi → Pj means Pi is waiting for a resource held by Pj. It's derived from the RAG by removing resource nodes; a cycle indicates deadlock for single-instance resources.</p></div></details>
+<details class="callout question"><summary>What is a safe state?</summary><div class="callout-body"><p>A state in which there exists an order of all processes such that each process's remaining needs can be satisfied by the available resources plus those held by the processes before it.</p></div></details>
+<details class="callout question"><summary>Is every unsafe state a deadlock?</summary><div class="callout-body"><p>No. An unsafe state only means the OS can't guarantee avoiding deadlock; whether it happens depends on future requests.</p></div></details>
+<hr />
+<p><a href="../os/os-057-resource-allocation-graph.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-059-deadlock-prevention.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

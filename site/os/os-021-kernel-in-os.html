@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kernel in OS · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-021-kernel-in-os.html" data-default="0"> Mark as done</label><h1>Kernel in OS</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 4: Kernel, OS Structures, and Advanced Scheduling</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The <strong>kernel</strong> is the core of the operating system. It is always resident in memory, runs in <strong>kernel mode</strong>, and handles the most fundamental jobs: process scheduling, memory management, device control and system calls. Everything else (shells, GUIs, utilities) runs on top of it in user mode.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Responsibilities: process/thread management, memory management, device drivers &amp; I/O, file systems, IPC, security.</li>
+<li>Runs with full hardware privileges; a kernel bug can crash the whole machine.</li>
+<li>User programs reach the kernel only through <strong>system calls</strong>, <strong>interrupts</strong> and <strong>exceptions</strong>.</li>
+<li>The kernel is the OS core; the full OS also includes system programs and libraries.</li>
+<li>Kernel space vs user space: separate memory regions protected by hardware.</li>
+</ul>
+<h2>Example</h2>
+<p><img src="../assets/layers-364a23fe.svg" alt="layers-364a23fe.svg" loading="lazy"></p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is a kernel?</summary><div class="callout-body"><p>The central, always-resident part of the OS that runs in privileged mode and manages CPU, memory, devices and system calls.</p></div></details>
+<details class="callout question"><summary>Difference between the kernel and the OS?</summary><div class="callout-body"><p>The kernel is the core component that manages hardware and resources; the OS is the kernel plus system utilities, libraries, shells and often a GUI.</p></div></details>
+<details class="callout question"><summary>What is the difference between kernel space and user space?</summary><div class="callout-body"><p>Kernel space is protected memory where the kernel runs with full privileges; user space is where applications run with restricted privileges and must use system calls to request kernel services.</p></div></details>
+<hr />
+<p><a href="../os/os-020-multilevel-feedback-queue-mlfq-scheduling.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-022-types-of-operating-systems.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

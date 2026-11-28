@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semaphores · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-047-semaphores.html" data-default="0"> Mark as done</label><h1>Semaphores</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 6: Process Synchronization and Concurrency Control</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A <strong>semaphore</strong> is an integer variable accessed only through two <strong>atomic</strong> operations: <strong><code>wait()</code></strong> (also <code>P</code>, down) decrements it and blocks if the result is negative or it was zero, and <strong><code>signal()</code></strong> (also <code>V</code>, up) increments it and wakes a waiter. Semaphores handle both mutual exclusion and <strong>signalling/ordering</strong> between threads.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Binary semaphore:</strong> values 0/1; similar to a lock (but without ownership).</li>
+<li><strong>Counting semaphore:</strong> value = number of available resources (e.g. 5 DB connections).</li>
+<li>Classic definition: <code>wait(S) { while (S &lt;= 0) ; S--; }</code>, <code>signal(S) { S++; }</code>.</li>
+<li>Real implementations <strong>block</strong> waiters in a queue instead of busy-waiting.</li>
+<li>In the blocking version, a negative value's magnitude = number of waiting processes.</li>
+<li>Used for ordering: initialise to 0, B does <code>wait</code>, A does <code>signal</code> → B runs after A.</li>
+<li>Pitfalls: wrong order of wait calls → deadlock; a missing signal → threads stuck forever.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-c">#include &lt;semaphore.h&gt;
+sem_t slots;
+sem_init(&amp;slots, 0, 3);   // 3 identical resources
+
+void use_resource() {
+    sem_wait(&amp;slots);      // take one (blocks if none left)
+    /* use it */
+    sem_post(&amp;slots);      // give it back
+}
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What are wait and signal on a semaphore?</summary><div class="callout-body"><p>wait (P) decrements the semaphore and blocks the caller if no resource is available; signal (V) increments it and wakes a blocked process if any are waiting. Both are atomic.</p></div></details>
+<details class="callout question"><summary>Binary vs counting semaphore?</summary><div class="callout-body"><p>A binary semaphore takes only 0 or 1 and is used for mutual exclusion or simple signalling; a counting semaphore can take any non-negative value and tracks multiple identical resources.</p></div></details>
+<details class="callout question"><summary>If a semaphore is 4 and we do 6 waits and 3 signals, what's its value?</summary><div class="callout-body"><p>4 − 6 + 3 = 1.</p></div></details>
+<hr />
+<p><a href="../os/os-046-locks-mutexes-and-types-of-locks.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-048-mutex-vs-semaphores.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Implement Min Stack · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="problems/023-implement-min-stack.html" data-default="0"> Mark as done</label><h1>Implement Min Stack</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Stack &amp; Queues</span> <span class="badge topic">Design</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Design a stack that supports these operations, each in <strong>O(1)</strong> time:</p>
+<ul>
+<li><code>push(val)</code>, <code>pop()</code>, <code>top()</code></li>
+<li><code>getMin()</code>: return the minimum element currently in the stack.</li>
+</ul></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>push(-2)</code>, <code>push(0)</code>, <code>push(-3)</code>, <code>getMin()</code>, <code>pop()</code>, <code>top()</code>, <code>getMin()</code><br />
+<strong>Output:</strong> <code>-3, 0, -2</code><br />
+<strong>Explanation:</strong> After popping <code>-3</code>, the minimum goes back to <code>-2</code>.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>push(5)</code>, <code>push(5)</code>, <code>pop()</code>, <code>getMin()</code><br />
+<strong>Output:</strong> <code>5</code><br />
+<strong>Explanation:</strong> Duplicate minimums are handled.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>push(1)</code>, <code>push(2)</code>, <code>getMin()</code>, <code>top()</code><br />
+<strong>Output:</strong> <code>1, 2</code></p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>-2^31 &lt;= val &lt;= 2^31 - 1</code></li>
+<li><code>pop</code>, <code>top</code> and <code>getMin</code> are only called on a non-empty stack.</li>
+<li>At most <code>3 * 10^4</code> calls.</li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Scanning the stack for the minimum costs O(n). The minimum only changes when you push or pop.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Store <strong>pairs</strong> <code>(value, minimum so far)</code> on the stack. The current minimum is always in the top pair.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>stack = empty list
+push(v): append v
+pop():   remove last
+top():   return last
+getMin(): return min over the whole list
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>getMin O(n), others O(1)</code> · <strong>Space:</strong> <code>O(n)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class MinStack {
+    vector&lt;int&gt; st;
+public:
+    void push(int val) { st.push_back(val); }
+    void pop() { st.pop_back(); }
+    int top() { return st.back(); }
+    int getMin() { return *min_element(st.begin(), st.end()); }  // full scan
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>stack of pairs (value, minSoFar)
+push(v):  m = stack empty ? v : min(v, stack.top.minSoFar)
+          stack.push((v, m))
+pop():    stack.pop()
+top():    return stack.top.value
+getMin(): return stack.top.minSoFar
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(1) per operation</code> · <strong>Space:</strong> <code>O(n)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class MinStack {
+    stack&lt;pair&lt;int, int&gt;&gt; st;  // {value, min of everything at or below}
+public:
+    void push(int val) {
+        int m = st.empty() ? val : min(val, st.top().second);
+        st.push({val, m});
+    }
+    void pop() { st.pop(); }
+    int top() { return st.top().first; }
+    int getMin() { return st.top().second; }
+};
+</code></pre></div></details>
+<hr />
+<p><a href="../problems/022-detect-a-loop-in-ll.html">← Prev</a> · <a href="../problems/00-index.html">All Problems</a> · <a href="../problems/024-jump-game-i.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

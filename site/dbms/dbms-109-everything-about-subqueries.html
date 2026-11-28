@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Everything about Subqueries · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-109-everything-about-subqueries.html" data-default="0"> Mark as done</label><h1>Everything about Subqueries</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 10: Subqueries</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A <strong>subquery</strong> is a <code>SELECT</code> nested inside another SQL statement. The inner query produces a value, a list or a table that the outer query uses. Subqueries let you answer "compare against something you first have to compute" questions, like <em>employees earning more than the average</em>, in a single statement.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Scalar subquery:</strong> returns exactly one value; usable anywhere a value is (<code>WHERE salary &gt; (SELECT AVG(salary) ...)</code>, <code>SELECT</code> list).</li>
+<li><strong>Row / list subquery:</strong> returns one column of many rows; used with <code>IN</code>, <code>NOT IN</code>, <code>ANY</code>, <code>ALL</code>.</li>
+<li><strong>Table (derived table) subquery:</strong> used in <code>FROM</code>; MySQL requires an alias (<code>FROM (SELECT ...) AS t</code>).</li>
+<li><strong>Non-correlated:</strong> runs independently of the outer query (conceptually once). <strong>Correlated:</strong> references outer columns, so it's evaluated per outer row.</li>
+<li><code>EXISTS</code> / <code>NOT EXISTS</code> test whether the subquery returns any row at all.</li>
+<li>Many subqueries can be rewritten as joins; the optimizer often does this itself (semi-join).</li>
+<li>A scalar subquery that returns more than one row is an error.</li>
+</ul>
+<h2>Example</h2>
+<p>All lesson examples in this module use these two tables:</p>
+<p><strong>departments</strong></p>
+<table>
+<thead>
+<tr>
+<th>id</th>
+<th>name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Engineering</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Sales</td>
+</tr>
+<tr>
+<td>3</td>
+<td>HR</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Legal</td>
+</tr>
+</tbody>
+</table>
+<p><strong>employees</strong></p>
+<table>
+<thead>
+<tr>
+<th>id</th>
+<th>name</th>
+<th>dept_id</th>
+<th>salary</th>
+<th>manager_id</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Asha</td>
+<td>1</td>
+<td>120000</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Ravi</td>
+<td>1</td>
+<td>95000</td>
+<td>1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Meera</td>
+<td>2</td>
+<td>70000</td>
+<td>1</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Kabir</td>
+<td>2</td>
+<td>82000</td>
+<td>3</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Zoya</td>
+<td>3</td>
+<td>60000</td>
+<td>1</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Dev</td>
+<td>NULL</td>
+<td>50000</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Scalar subquery:</strong> employees paid more than the company average (79,500):</p>
+<pre><code class="language-sql">SELECT name, salary
+FROM employees
+WHERE salary &gt; (SELECT AVG(salary) FROM employees);
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>salary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Asha</td>
+<td>120000</td>
+</tr>
+<tr>
+<td>Ravi</td>
+<td>95000</td>
+</tr>
+<tr>
+<td>Kabir</td>
+<td>82000</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Derived table:</strong> average salary per department, then keep departments above 70,000:</p>
+<pre><code class="language-sql">SELECT dept_id, avg_salary
+FROM (SELECT dept_id, AVG(salary) AS avg_salary
+      FROM employees
+      WHERE dept_id IS NOT NULL
+      GROUP BY dept_id) AS d
+WHERE avg_salary &gt; 70000;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>dept_id</th>
+<th>avg_salary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>107500.0</td>
+</tr>
+<tr>
+<td>2</td>
+<td>76000.0</td>
+</tr>
+</tbody>
+</table>
+<pre class="mermaid">flowchart LR
+    A[Subquery] --&gt; B[&quot;Scalar: one value&quot;]
+    A --&gt; C[&quot;List: one column, many rows&quot;]
+    A --&gt; D[&quot;Table: derived table in FROM&quot;]
+    A --&gt; E[&quot;Correlated: refers to outer row&quot;]
+    B --&gt; B1[&quot;WHERE salary &gt; (SELECT AVG...)&quot;]
+    C --&gt; C1[&quot;IN / NOT IN / ANY / ALL&quot;]
+    D --&gt; D1[&quot;FROM (SELECT ...) AS t&quot;]
+    E --&gt; E1[&quot;EXISTS, per-row comparisons&quot;]
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What types of subqueries are there?</summary><div class="callout-body"><p>Scalar (single value), row/list (single column, used with IN, ANY, ALL), table or derived table (in FROM, needs an alias in MySQL), and correlated subqueries, which reference columns of the outer query.</p></div></details>
+<details class="callout question"><summary>Correlated vs non-correlated subquery?</summary><div class="callout-body"><p>A non-correlated subquery is independent and can be evaluated once. A correlated subquery references the outer row, so logically it is evaluated once per outer row (though optimizers may rewrite it into a join).</p></div></details>
+<details class="callout question"><summary>Subquery or join, which should you use?</summary><div class="callout-body"><p>Use whichever expresses the question most clearly. Joins are natural when you need columns from both tables; IN/EXISTS subqueries are clearer for existence tests. Modern optimizers often transform one into the other, so check EXPLAIN when performance matters.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-108-suggested-pages.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-110-introduction-to-subqueries-in.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

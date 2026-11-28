@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relationships, Cardinality and Optionality · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-026-relationships-cardinality-and-optionality.html" data-default="0"> Mark as done</label><h1>Relationships, Cardinality and Optionality</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 4: Database Design</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A <strong>relationship</strong> connects entities. Its <strong>cardinality</strong> says how many instances can be linked: <strong>one-to-one (1:1)</strong>, <strong>one-to-many (1:N)</strong> or <strong>many-to-many (M:N)</strong>. Its <strong>optionality (participation)</strong> says whether an entity <strong>must</strong> take part (mandatory, total) or <strong>may</strong> (optional, partial). Together they decide where foreign keys go and whether they can be <code>NULL</code>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>1:1</strong> (person–passport): FK with a <code>UNIQUE</code> constraint on either side.</li>
+<li><strong>1:N</strong> (customer–orders): FK on the <strong>many</strong> side (<code>orders.customer_id</code>).</li>
+<li><strong>M:N</strong> (students–courses): a <strong>junction table</strong> with two FKs and a composite PK.</li>
+<li>Mandatory participation → FK <code>NOT NULL</code>; optional → FK nullable.</li>
+<li>Relationships can have attributes (<code>enrolled_on</code>, <code>grade</code>), which go in the junction table.</li>
+<li>Crow's-foot notation: <code>||</code> exactly one, <code>|o</code> zero or one, <code>}|</code> one or more, <code>}o</code> zero or more.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">erDiagram
+    PERSON ||--o| PASSPORT : &quot;has (1:1, optional)&quot;
+    CUSTOMER ||--o{ ORDER : &quot;places (1:N)&quot;
+    STUDENT }o--o{ COURSE : &quot;enrolls in (M:N)&quot;
+</pre>
+<p>The M:N relationship becomes a junction table:</p>
+<pre><code class="language-sql">CREATE TABLE enrollments (
+    student_id  INT NOT NULL,
+    course_id   INT NOT NULL,
+    enrolled_on DATE NOT NULL,
+    grade       CHAR(2),
+    PRIMARY KEY (student_id, course_id),
+    FOREIGN KEY (student_id) REFERENCES students(id),
+    FOREIGN KEY (course_id) REFERENCES courses(id)
+);
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Where does the foreign key go in a one-to-many relationship?</summary><div class="callout-body"><p>On the 'many' side: each order row stores customer_id referencing the customer.</p></div></details>
+<details class="callout question"><summary>How do you implement a many-to-many relationship?</summary><div class="callout-body"><p>With a junction table containing foreign keys to both tables, usually with a composite primary key on the two FKs, plus any relationship attributes.</p></div></details>
+<details class="callout question"><summary>What's the difference between cardinality and participation?</summary><div class="callout-body"><p>Cardinality is the maximum number of related instances (1 or many); participation (optionality) is the minimum, i.e. whether the relationship is mandatory or optional.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-025-entity-and-attributes.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-027-everything-about-keys.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

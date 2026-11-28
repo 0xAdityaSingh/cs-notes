@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comparisons between all 3 · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-092-comparisons-between-all-3.html" data-default="0"> Mark as done</label><h1>Comparisons between all 3</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 10: Switching Techniques</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Comparing the three techniques side by side shows the trade-off between <strong>guarantees</strong> and <strong>efficiency</strong>. Circuit switching gives guaranteed, constant service but wastes capacity. Message switching needs no setup but has huge per-hop delays. Packet switching shares capacity efficiently and pipelines across hops, at the cost of variable delay and possible loss.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Setup: circuit <strong>yes</strong>; message <strong>no</strong>; packet <strong>no</strong> (datagram) / <strong>yes</strong> (virtual circuit).</li>
+<li>Store-and-forward: circuit <strong>no</strong>; message and packet <strong>yes</strong>.</li>
+<li>Unit sent: bit stream / whole message / small packets.</li>
+<li>Delay: circuit lowest after setup; packet low with pipelining; message highest.</li>
+<li>Bandwidth use: circuit wasteful for bursty data; message and packet efficient.</li>
+<li>With the shared example: circuit 22 ms, packet 18 ms, message 36 ms.</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Circuit switching</th>
+<th>Message switching</th>
+<th>Packet switching</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Path setup</td>
+<td>Required</td>
+<td>None</td>
+<td>None (datagram) / required (VC)</td>
+</tr>
+<tr>
+<td>Dedicated path</td>
+<td>Yes</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Unit of transfer</td>
+<td>Continuous stream</td>
+<td>Whole message</td>
+<td>Packets</td>
+</tr>
+<tr>
+<td>Store-and-forward</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Buffer needed at nodes</td>
+<td>None</td>
+<td>Very large</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Bandwidth usage</td>
+<td>Wasteful when idle</td>
+<td>Efficient</td>
+<td>Efficient</td>
+</tr>
+<tr>
+<td>Delay</td>
+<td>Setup, then constant</td>
+<td>High (full message per hop)</td>
+<td>Low, variable</td>
+</tr>
+<tr>
+<td>In-order delivery</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Not guaranteed (datagram)</td>
+</tr>
+<tr>
+<td>Example</td>
+<td>Telephone network</td>
+<td>Early telegraph / email relays</td>
+<td>Internet (IP)</td>
+</tr>
+<tr>
+<td>Shared example total</td>
+<td>22 ms</td>
+<td>36 ms</td>
+<td>18 ms</td>
+</tr>
+</tbody>
+</table>
+<p>12,000-bit message, 1 Mbps links, path <strong>source → R1 → R2 → destination</strong> (3 links), propagation ignored, circuit setup <strong>10 ms</strong>, packets of 3,000 bits.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Rank the three techniques by end-to-end delay for a large message over many hops.</summary><div class="callout-body"><p>Usually circuit switching is lowest once set up (or close to packet switching including setup), packet switching is next thanks to pipelining, and message switching is highest because every hop waits for the full message.</p></div></details>
+<details class="callout question"><summary>Which techniques need buffers at intermediate nodes?</summary><div class="callout-body"><p>Message switching (large buffers for whole messages) and packet switching (small buffers for packets). Circuit switching needs none.</p></div></details>
+<details class="callout question"><summary>Which technique wastes bandwidth and why?</summary><div class="callout-body"><p>Circuit switching, because the reserved capacity can't be used by anyone else even when the connection is idle.</p></div></details>
+<hr />
+<p><a href="../cn/cn-091-why-packet-switching-became-backbone-of-internet.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-093-faqs-switching.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

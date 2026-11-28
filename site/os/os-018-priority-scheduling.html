@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Priority Scheduling · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-018-priority-scheduling.html" data-default="0"> Mark as done</label><h1>Priority Scheduling</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 3: CPU Scheduling Algorithms in Operating System</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Priority scheduling</strong> gives the CPU to the ready process with the <strong>highest priority</strong>. Priorities can be set internally (memory needs, burst time) or externally (user importance). It can be <strong>preemptive</strong> (a higher-priority arrival takes the CPU) or <strong>non-preemptive</strong>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Convention varies; often a <strong>lower number = higher priority</strong>. Always state your assumption.</li>
+<li>SJF is a special case where priority = predicted burst time.</li>
+<li>Main problem: <strong>starvation</strong> (indefinite blocking) of low-priority processes.</li>
+<li>Fix: <strong>aging</strong>, gradually increasing the priority of processes that wait long.</li>
+<li>Can suffer <strong>priority inversion</strong> when a low-priority process holds a lock a high-priority one needs.</li>
+</ul>
+<h2>Example</h2>
+<p>Non-preemptive, lower number = higher priority.</p>
+<table>
+<thead>
+<tr>
+<th>Process</th>
+<th>AT</th>
+<th>BT</th>
+<th>Priority</th>
+<th>CT</th>
+<th>WT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1</td>
+<td>0</td>
+<td>4</td>
+<td>2</td>
+<td>4</td>
+<td>0</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>1</td>
+<td>3</td>
+<td>1</td>
+<td>7</td>
+<td>3</td>
+</tr>
+<tr>
+<td>P3</td>
+<td>2</td>
+<td>1</td>
+<td>3</td>
+<td>8</td>
+<td>5</td>
+</tr>
+<tr>
+<td>P4</td>
+<td>3</td>
+<td>2</td>
+<td>4</td>
+<td>10</td>
+<td>5</td>
+</tr>
+</tbody>
+</table>
+<p><img src="../assets/gantt-985b591e.svg" alt="gantt-985b591e.svg" loading="lazy"></p>
+<p>Average WT = 13/4 = <strong>3.25</strong>.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is the main problem with priority scheduling and how is it solved?</summary><div class="callout-body"><p>Starvation of low-priority processes. Aging solves it by increasing a process's priority the longer it waits.</p></div></details>
+<details class="callout question"><summary>Preemptive vs non-preemptive priority scheduling?</summary><div class="callout-body"><p>Preemptive: a newly arrived higher-priority process immediately takes the CPU. Non-preemptive: it waits until the running process finishes or blocks.</p></div></details>
+<details class="callout question"><summary>What is aging?</summary><div class="callout-body"><p>A technique that gradually raises the priority of processes that have waited a long time, ensuring they eventually run.</p></div></details>
+<hr />
+<p><a href="../os/os-017-round-robin-rr-scheduling.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-019-multilevel-queue-mlq-scheduling.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fork, exec, wait, and exit · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-070-fork-exec-wait-and-exit.html" data-default="0"> Mark as done</label><h1>fork, exec, wait, and exit</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 8: System Calls and Inter-Process Communication</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>UNIX process management revolves around four system calls: <strong><code>fork()</code></strong> creates a copy of the calling process, <strong><code>exec()</code></strong> replaces the current program with a new one, <strong><code>wait()</code></strong> makes a parent sleep until a child exits, and <strong><code>exit()</code></strong> terminates the calling process and reports a status to its parent.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><code>fork()</code> returns twice: <strong>0 in the child</strong>, the <strong>child's PID in the parent</strong>; uses <strong>copy-on-write</strong>.</li>
+<li><code>exec</code> family (<code>execl</code>, <code>execvp</code>, <code>execve</code>…) loads a new program; the PID and open file descriptors survive; it <strong>doesn't return</strong> on success.</li>
+<li><code>wait(&amp;status)</code> / <code>waitpid(pid, &amp;status, opts)</code> reap a child and collect its exit status.</li>
+<li><code>exit(code)</code> flushes stdio buffers, runs <code>atexit</code> handlers, closes files; <code>_exit</code> skips the flushing.</li>
+<li>Shells run commands with <strong>fork + exec + wait</strong>; redirection is done between fork and exec.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-c">pid_t pid = fork();
+if (pid == 0) {
+    execlp(&quot;ls&quot;, &quot;ls&quot;, &quot;-l&quot;, NULL);   // child becomes `ls -l`
+    perror(&quot;exec failed&quot;);            // only reached on error
+    _exit(1);
+}
+int status;
+waitpid(pid, &amp;status, 0);             // parent waits
+if (WIFEXITED(status)) printf(&quot;exit code %d\n&quot;, WEXITSTATUS(status));
+</code></pre>
+<pre class="mermaid">sequenceDiagram
+    participant P as Parent (shell)
+    participant C as Child
+    P-&gt;&gt;C: fork()
+    C-&gt;&gt;C: exec(&quot;ls&quot;)
+    P-&gt;&gt;P: wait()
+    C--&gt;&gt;P: exit(0)
+    P-&gt;&gt;P: wait() returns, reads status
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What happens to the PID when exec() is called?</summary><div class="callout-body"><p>It stays the same: exec replaces the program image of the existing process rather than creating a new process.</p></div></details>
+<details class="callout question"><summary>Why does a shell use fork() and exec() separately?</summary><div class="callout-body"><p>Forking first gives a child process in which the shell can set up redirection, pipes and environment before exec replaces it with the command, while the parent shell keeps running.</p></div></details>
+<details class="callout question"><summary>Difference between exit() and _exit()?</summary><div class="callout-body"><p>exit() runs atexit handlers and flushes stdio buffers before terminating; _exit() terminates immediately without that cleanup (used in children after fork to avoid double-flushing).</p></div></details>
+<hr />
+<p><a href="../os/os-069-traps-interrupts-and-exceptions.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-071-program-loading-linking-and-dynamic-libraries.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

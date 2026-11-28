@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classes and Objects · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="oops/oops-003-classes-and-objects.html" data-default="0"> Mark as done</label><h1>Classes and Objects</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">OOPs</span> <span class="badge topic">Module 1: Introduction to OOPS</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A <strong>class</strong> is a user-defined type that describes what data an object holds and what it can do. An <strong>object</strong> is one instance of that class, with its own copy of the data. In Java, objects are always created on the heap with <code>new</code> and accessed through <strong>references</strong>. In C++, objects can live on the stack (<code>Car c;</code>) or the heap (<code>new Car</code> / <code>std::make_unique&lt;Car&gt;()</code>).</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>A class declares <strong>fields</strong> (state) and <strong>methods</strong> (behaviour).</li>
+<li>Each object has its <strong>own copy</strong> of instance fields.</li>
+<li>Java: <code>Car c = new Car();</code> — <code>c</code> is a reference to a heap object. Assigning <code>Car d = c;</code> makes both refer to the <strong>same</strong> object.</li>
+<li>C++: <code>Car c;</code> creates the object directly; <code>Car d = c;</code> makes a <strong>copy</strong>. Use a pointer or reference to share.</li>
+<li>Unused Java objects are reclaimed by the garbage collector; C++ stack objects die at the end of their scope.</li>
+<li>Java's default value for an uninitialised field is <code>0</code>/<code>false</code>/<code>null</code>; C++ leaves plain fields uninitialised unless you give them a default.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Java</strong></p>
+<pre><code class="language-java">public class Main {
+    static class Car {
+        String brand;
+        int speed;
+
+        void accelerate(int by) { speed += by; }
+    }
+
+    public static void main(String[] args) {
+        Car a = new Car();
+        a.brand = &quot;Tata&quot;;
+        a.accelerate(40);
+
+        Car b = a;                 // b refers to the SAME object
+        b.accelerate(10);
+
+        System.out.println(a.brand + &quot; speed: &quot; + a.speed);   // Tata speed: 50
+    }
+}
+</code></pre>
+<p><strong>C++</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+class Car {
+public:
+    std::string brand;
+    int speed = 0;
+    void accelerate(int by) { speed += by; }
+};
+
+int main() {
+    Car a;
+    a.brand = &quot;Tata&quot;;
+    a.accelerate(40);
+
+    Car b = a;                 // b is a COPY
+    b.accelerate(10);
+    Car&amp; r = a;                // r is an alias, like a Java reference
+    r.accelerate(5);
+
+    std::cout &lt;&lt; a.brand &lt;&lt; &quot; speed: &quot; &lt;&lt; a.speed &lt;&lt; std::endl;   // Tata speed: 45
+    std::cout &lt;&lt; &quot;copy speed: &quot; &lt;&lt; b.speed &lt;&lt; std::endl;           // copy speed: 50
+}
+</code></pre>
+<pre class="mermaid">classDiagram
+    class Car {
+        +String brand
+        +int speed
+        +accelerate(int by) void
+    }
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is the difference between a class and an object?</summary><div class="callout-body"><p>A class is a blueprint or type definition; it takes no memory for instance data by itself. An object is a concrete instance created from the class at runtime, with its own copy of the instance fields.</p></div></details>
+<details class="callout question"><summary>In Java, what happens when you assign one object variable to another?</summary><div class="callout-body"><p>Only the reference is copied. Both variables point to the same object, so changes through one are visible through the other. In C++, assigning objects copies the object unless you use pointers or references.</p></div></details>
+<details class="callout question"><summary>Where are objects stored in Java and in C++?</summary><div class="callout-body"><p>Java objects always live on the heap (the variable holds a reference, possibly on the stack). In C++, objects can be on the stack, on the heap via new or smart pointers, or in static storage.</p></div></details>
+<hr />
+<p><a href="../oops/oops-002-what-is-oops.html">← Prev</a> · <a href="../oops/00-oops-index.html">OOPs</a> · <a href="../oops/oops-004-practice-classes-and-objects.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

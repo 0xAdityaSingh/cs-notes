@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WPA and WPA/WPA-2/WPA-3 Security Handshake · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-121-wpa-and-wpa-wpa-2-wpa-3-security-handshake.html" data-default="0"> Mark as done</label><h1>WPA and WPA/WPA-2/WPA-3 Security Handshake</h1>
+<p><span class="badge pro">Pro</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 13: Wireless Networking</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Wi-Fi security evolved from the broken <strong>WEP</strong> to <strong>WPA</strong> (a stop-gap), <strong>WPA2</strong> (AES-CCMP) and <strong>WPA3</strong>. In WPA2 and WPA3, after association, the AP and client run the <strong>4-way handshake</strong>: using a shared <strong>PMK</strong>, they exchange random nonces, each derive the same session key (<strong>PTK</strong>), prove it with a MIC, and the AP delivers the group key (<strong>GTK</strong>). <strong>WPA3-Personal</strong> derives the PMK with <strong>SAE</strong>, which blocks offline password guessing.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>WEP:</strong> RC4 with a short IV; crackable in minutes. Never use it.</li>
+<li><strong>WPA:</strong> TKIP (still RC4-based), an interim fix; deprecated.</li>
+<li><strong>WPA2:</strong> AES-<strong>CCMP</strong>. Personal mode: PMK = PBKDF2(passphrase, SSID, 4096 iterations).</li>
+<li><strong>WPA2 weakness:</strong> anyone who captures the handshake can try passwords <strong>offline</strong>; the 2017 <strong>KRACK</strong> attack abused key reinstallation (patched).</li>
+<li><strong>WPA3-Personal:</strong> <strong>SAE</strong> (Dragonfly) key exchange → no offline dictionary attacks, and <strong>forward secrecy</strong>. <strong>Protected Management Frames (PMF)</strong> are mandatory.</li>
+<li><strong>PTK = PRF(PMK, ANonce, SNonce, AP MAC, client MAC)</strong>; it's split into keys for confirming (KCK), encrypting the handshake (KEK) and encrypting data (TK).</li>
+<li><strong>GTK:</strong> shared group key for broadcast and multicast traffic, sent encrypted in message 3.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">sequenceDiagram
+    participant C as Client
+    participant AP as Access point
+    Note over C,AP: Both already have the PMK (from PSK, SAE or 802.1X)
+    AP-&gt;&gt;C: Message 1: ANonce
+    Note over C: Picks SNonce, derives PTK
+    C-&gt;&gt;AP: Message 2: SNonce + MIC
+    Note over AP: Derives the same PTK, checks MIC
+    AP-&gt;&gt;C: Message 3: GTK (encrypted) + MIC, install keys
+    C-&gt;&gt;AP: Message 4: ACK
+    Note over C,AP: Data now encrypted with the PTK, broadcast with the GTK
+</pre>
+<table>
+<thead>
+<tr>
+<th>Standard</th>
+<th>Year</th>
+<th>Encryption</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>WEP</td>
+<td>1997</td>
+<td>RC4</td>
+<td>Broken</td>
+</tr>
+<tr>
+<td>WPA</td>
+<td>2003</td>
+<td>TKIP (RC4)</td>
+<td>Deprecated</td>
+</tr>
+<tr>
+<td>WPA2</td>
+<td>2004</td>
+<td>AES-CCMP</td>
+<td>Acceptable with a strong passphrase</td>
+</tr>
+<tr>
+<td>WPA3</td>
+<td>2018</td>
+<td>AES-CCMP / GCMP-256, SAE, PMF</td>
+<td>Recommended</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What happens in the WPA2 4-way handshake?</summary><div class="callout-body"><p>The AP sends ANonce; the client generates SNonce, derives the PTK from the PMK, both nonces and both MACs, and returns SNonce with a MIC. The AP derives the same PTK, verifies the MIC, and sends the encrypted GTK with a MIC. The client acknowledges, and both install the keys.</p></div></details>
+<details class="callout question"><summary>Why is WPA3-Personal more secure than WPA2-Personal?</summary><div class="callout-body"><p>WPA3 uses SAE, a password-authenticated key exchange: a captured handshake can't be used for offline dictionary attacks, and each session gets fresh keys (forward secrecy). It also makes protected management frames mandatory.</p></div></details>
+<details class="callout question"><summary>Why is WEP insecure?</summary><div class="callout-body"><p>It uses RC4 with a 24-bit IV that repeats quickly and a weak integrity check, so attackers can recover the key from captured traffic within minutes.</p></div></details>
+<hr />
+<p><a href="../cn/cn-120-wi-fi-joining-flow.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-122-ieee-802-11-and-wi-fi-generations.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

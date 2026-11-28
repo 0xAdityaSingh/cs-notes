@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search in Rotated Sorted Array - I · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="problems/046-search-in-rotated-sorted-array-i.html" data-default="0"> Mark as done</label><h1>Search in Rotated Sorted Array - I</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Binary Search</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>An ascending array of <strong>distinct</strong> integers was rotated at some unknown pivot (e.g. <code>[0,1,2,4,5,6,7]</code> → <code>[4,5,6,7,0,1,2]</code>). Given the rotated array <code>nums</code> and a <code>target</code>, return its index, or <code>-1</code> if it's absent.</p></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>nums = [4, 5, 6, 7, 0, 1, 2]</code>, <code>target = 0</code><br />
+<strong>Output:</strong> <code>4</code></p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>nums = [4, 5, 6, 7, 0, 1, 2]</code>, <code>target = 3</code><br />
+<strong>Output:</strong> <code>-1</code></p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>nums = [1]</code>, <code>target = 1</code><br />
+<strong>Output:</strong> <code>0</code></p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= nums.length &lt;= 5000</code></li>
+<li><code>-10^4 &lt;= nums[i], target &lt;= 10^4</code></li>
+<li>All values are distinct.</li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>The array isn't fully sorted, but if you split it at any <code>mid</code>, <strong>at least one half is sorted</strong>.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Find the sorted half by comparing <code>nums[low]</code> with <code>nums[mid]</code>. If <code>target</code> lies inside that half's range, search there; otherwise search the other half.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>for i from 0 to n-1:
+    if nums[i] == target: return i
+return -1
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n)</code> · <strong>Space:</strong> <code>O(1)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    int search(vector&lt;int&gt;&amp; nums, int target) {
+        for (int i = 0; i &lt; (int)nums.size(); i++)
+            if (nums[i] == target) return i;
+        return -1;
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>low = 0, high = n - 1
+while low &lt;= high:
+    mid = (low + high) / 2
+    if nums[mid] == target: return mid
+    if nums[low] &lt;= nums[mid]:               // left half sorted
+        if nums[low] &lt;= target &lt; nums[mid]: high = mid - 1
+        else: low = mid + 1
+    else:                                    // right half sorted
+        if nums[mid] &lt; target &lt;= nums[high]: low = mid + 1
+        else: high = mid - 1
+return -1
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(log n)</code> · <strong>Space:</strong> <code>O(1)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    int search(vector&lt;int&gt;&amp; nums, int target) {
+        int low = 0, high = (int)nums.size() - 1;
+        while (low &lt;= high) {
+            int mid = low + (high - low) / 2;
+            if (nums[mid] == target) return mid;
+            if (nums[low] &lt;= nums[mid]) {  // left half is sorted
+                if (nums[low] &lt;= target &amp;&amp; target &lt; nums[mid]) high = mid - 1;
+                else low = mid + 1;
+            } else {                       // right half is sorted
+                if (nums[mid] &lt; target &amp;&amp; target &lt;= nums[high]) low = mid + 1;
+                else high = mid - 1;
+            }
+        }
+        return -1;
+    }
+};
+</code></pre></div></details>
+<hr />
+<p><a href="../problems/045-construct-a-bt-from-preorder-and-inorder.html">← Prev</a> · <a href="../problems/00-index.html">All Problems</a> · <a href="../problems/047-clone-graph.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

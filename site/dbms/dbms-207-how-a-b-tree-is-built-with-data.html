@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a B+ Tree Is Built with Data · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-207-how-a-b-tree-is-built-with-data.html" data-default="0"> Mark as done</label><h1>How a B+ Tree Is Built with Data</h1>
+<p><span class="badge pro">Pro</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 17: Data Storage, Keys, and Query Optimization</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A <strong>B+ tree</strong> keeps keys sorted in <strong>leaf</strong> nodes that are linked left to right, with <strong>internal</strong> nodes holding only separator keys that guide the search. When a node overflows it <strong>splits</strong> and pushes a separator up; when the root splits, the tree grows <strong>one level taller</strong>. That's why every leaf is always at the same depth and every lookup costs the same number of page reads.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Leaves hold all keys (and, in InnoDB's clustered index, the rows); internal nodes hold copies of separator keys.</li>
+<li><strong>Leaf split:</strong> half the keys move to a new leaf; the new leaf's first key is <strong>copied</strong> up.</li>
+<li><strong>Internal split:</strong> the middle key is <strong>moved</strong> up (not copied).</li>
+<li>The tree grows at the <strong>root</strong>, so it stays perfectly balanced.</li>
+<li><strong>Fanout</strong> is huge in practice (16 KB page, ~14-byte entries → ~1,170 children), so trees are shallow.</li>
+<li>Leaves are linked, so range scans walk sideways without going back up.</li>
+<li>InnoDB detects <strong>sequential inserts</strong> and splits at the insertion point instead of 50/50, leaving pages nearly full.</li>
+</ul>
+<h2>Example</h2>
+<p>Toy tree with <strong>at most 3 keys per node</strong>, inserting <code>10, 20, 30, ..., 100</code> in order (built with a small script that follows the split rules above).</p>
+<ul>
+<li>Inserting 40 overflows the leaf <code>[10 20 30 40]</code> → split into <code>[10 20]</code> and <code>[30 40]</code>, copy <strong>30</strong> up to a new root.</li>
+<li>Further splits copy 50, 70 and 90 up; the root <code>[30 50 70 90]</code> then overflows → <strong>70</strong> moves up into a new root, and the tree is now 3 levels deep.</li>
+</ul>
+<pre class="mermaid">flowchart TD
+    R[&quot;70&quot;] --&gt; I1[&quot;30 | 50&quot;]
+    R --&gt; I2[&quot;90&quot;]
+    I1 --&gt; L1[&quot;10 | 20&quot;]
+    I1 --&gt; L2[&quot;30 | 40&quot;]
+    I1 --&gt; L3[&quot;50 | 60&quot;]
+    I2 --&gt; L4[&quot;70 | 80&quot;]
+    I2 --&gt; L5[&quot;90 | 100&quot;]
+    L1 -.-&gt; L2
+    L2 -.-&gt; L3
+    L3 -.-&gt; L4
+    L4 -.-&gt; L5
+</pre>
+<p>Dashed arrows are the leaf links used by range scans. With textbook 50/50 splits, sequential keys leave every leaf <strong>half full</strong>; this is exactly why InnoDB special-cases sequential inserts.</p>
+<p>The same keys inserted in a shuffled order (<code>40, 10, 90, 30, 70, 20, 100, 60, 50, 80</code>) give a 2-level tree with root <code>[40 | 60 | 90]</code> and leaves <code>[10 20 30]</code>, <code>[40 50]</code>, <code>[60 70 80]</code>, <code>[90 100]</code>: same keys, different shape.</p>
+<p><strong>How tall does a real tree get?</strong> 100 million rows, 16 KB pages, ~16 rows per leaf page, fanout ~1,170 → 6,250,000 leaves → <strong>height 4</strong> (root + 2 internal levels + leaves). Any row is at most 4 page reads away, and the top levels are almost always cached.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What's the difference between a leaf split and an internal-node split in a B+ tree?</summary><div class="callout-body"><p>A leaf split copies the first key of the new right leaf up into the parent, so it still appears in a leaf. An internal split moves the middle key up, removing it from both halves.</p></div></details>
+<details class="callout question"><summary>Why are B+ trees always balanced?</summary><div class="callout-body"><p>They only grow at the root: when the root splits, a new root is created above it, so all leaves move one level down together and stay at the same depth.</p></div></details>
+<details class="callout question"><summary>Why is a B+ tree with 100 million rows only about 4 levels deep?</summary><div class="callout-body"><p>Each internal page holds about a thousand child pointers, so each level multiplies capacity by ~1,000: 1,170² × 16 rows per leaf already exceeds 20 million, and one more level covers billions.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-206-where-rows-actually-live.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-208-why-the-wrong-primary-key-can-quietly-destroy-you.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

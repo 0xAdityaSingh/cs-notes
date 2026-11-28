@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CASE Basics · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-140-case-basics.html" data-default="0"> Mark as done</label><h1>CASE Basics</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 11: Functions (Math and Conditional)</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A <strong>simple CASE</strong> compares one expression against a list of values (<code>CASE status WHEN 'P' THEN ...</code>). A <strong>searched CASE</strong> evaluates an independent boolean condition in each branch (<code>CASE WHEN amount &gt; 1000 THEN ...</code>). The simple form is shorter for equality lookups; the searched form handles ranges, NULL checks and multi-column logic.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Simple: <code>CASE expr WHEN value THEN result ... [ELSE result] END</code>, which uses equality only.</li>
+<li>Searched: <code>CASE WHEN condition THEN result ... [ELSE result] END</code>, so any boolean expression is allowed.</li>
+<li>A simple CASE can't match NULL: <code>CASE x WHEN NULL</code> compares <code>x = NULL</code>, which is never TRUE. Use <code>CASE WHEN x IS NULL</code>.</li>
+<li>Always add an <code>ELSE</code> unless NULL is really the right fallback.</li>
+<li>Close every CASE with <code>END</code>, and give the result column an alias.</li>
+<li>Keep branches the same type; mixing numbers and strings forces conversions.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-sql">SELECT order_id, status, amount,
+       CASE status WHEN 'P' THEN 'Pending'
+                   WHEN 'S' THEN 'Shipped'
+                   WHEN 'D' THEN 'Delivered'
+                   ELSE 'Unknown' END               AS status_text,  -- simple CASE
+       CASE WHEN amount IS NULL THEN 'no amount'
+            WHEN amount &gt;= 1000 THEN 'large'
+            ELSE 'small' END                        AS size          -- searched CASE
+FROM orders;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>order_id</th>
+<th>status</th>
+<th>amount</th>
+<th>status_text</th>
+<th>size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>P</td>
+<td>250</td>
+<td>Pending</td>
+<td>small</td>
+</tr>
+<tr>
+<td>2</td>
+<td>D</td>
+<td>1800</td>
+<td>Delivered</td>
+<td>large</td>
+</tr>
+<tr>
+<td>3</td>
+<td>X</td>
+<td>NULL</td>
+<td>Unknown</td>
+<td>no amount</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Simple CASE vs searched CASE?</summary><div class="callout-body"><p>A simple CASE compares one expression for equality against listed values. A searched CASE evaluates a full boolean condition in each WHEN, so it supports ranges, NULL tests and combined conditions.</p></div></details>
+<details class="callout question"><summary>Why doesn't <code>CASE col WHEN NULL THEN 'missing' END</code> work?</summary><div class="callout-body"><p>A simple CASE tests <code>col = NULL</code>, which is UNKNOWN, never TRUE. Use the searched form <code>CASE WHEN col IS NULL THEN 'missing' END</code>.</p></div></details>
+<details class="callout question"><summary>Is CASE a statement or an expression?</summary><div class="callout-body"><p>An expression: it returns a single value, so it can be used anywhere a value is allowed (SELECT list, WHERE, ORDER BY, GROUP BY, SET).</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-139-case-conditional-logic.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-141-case-practical-examples.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

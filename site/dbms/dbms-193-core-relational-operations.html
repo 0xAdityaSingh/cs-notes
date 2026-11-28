@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Core relational operations · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-193-core-relational-operations.html" data-default="0"> Mark as done</label><h1>Core relational operations</h1>
+<p><span class="badge topic">DBMS</span> <span class="badge topic">Module 15: Relational Algebra</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Relational algebra</strong> is the formal query language behind SQL. Each operator takes one or two <strong>relations</strong> (sets of tuples) and returns a new relation, so operators can be <strong>composed</strong> into expressions. The optimizer rewrites your SQL into an algebra tree and transforms it into a cheaper equivalent before running it.</p>
+<p>Running example (results below were checked by running the equivalent SQL):</p>
+<table>
+<thead>
+<tr>
+<th>Student</th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>sid</strong></td>
+<td><strong>name</strong></td>
+<td><strong>dept</strong></td>
+</tr>
+<tr>
+<td>1</td>
+<td>Asha</td>
+<td>CS</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Ravi</td>
+<td>EE</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Meera</td>
+<td>CS</td>
+</tr>
+<tr>
+<td>4</td>
+<td>John</td>
+<td>ME</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Enrolled</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>sid</strong></td>
+<td><strong>cid</strong></td>
+</tr>
+<tr>
+<td>1</td>
+<td>C1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>C2</td>
+</tr>
+<tr>
+<td>2</td>
+<td>C1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>C1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>C2</td>
+</tr>
+<tr>
+<td>4</td>
+<td>C3</td>
+</tr>
+</tbody>
+</table>
+<p><code>Course(cid, title)</code> = (C1, Databases), (C2, Operating Systems), (C3, Networks).</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Selection σ</strong> (filter rows): <code>σ dept='CS' (Student)</code> ↔ <code>WHERE</code>.</li>
+<li><strong>Projection π</strong> (keep columns, removes duplicates in pure algebra): <code>π dept (Student)</code> ↔ <code>SELECT DISTINCT</code>.</li>
+<li><strong>Union ∪, Difference −, Intersection ∩</strong>: need <strong>union-compatible</strong> relations (same arity, compatible domains) ↔ <code>UNION</code>, <code>EXCEPT</code>, <code>INTERSECT</code>.</li>
+<li><strong>Cartesian product ×</strong>: every pairing of tuples, |R| × |S| rows ↔ <code>CROSS JOIN</code>.</li>
+<li><strong>Rename ρ</strong>: rename a relation or attributes, needed for self-joins.</li>
+<li>Algebra works on <strong>sets</strong>; SQL works on <strong>bags</strong> (duplicates kept unless <code>DISTINCT</code>).</li>
+<li>σ, π, ∪, −, × and ρ are the <strong>fundamental</strong> operators; join, intersection and division can be derived from them.</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th>Expression</th>
+<th>SQL</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>σ dept='CS' (Student)</code></td>
+<td><code>SELECT * FROM Student WHERE dept = 'CS'</code></td>
+<td>(1, Asha, CS), (3, Meera, CS)</td>
+</tr>
+<tr>
+<td><code>π dept (Student)</code></td>
+<td><code>SELECT DISTINCT dept FROM Student</code></td>
+<td>CS, EE, ME</td>
+</tr>
+<tr>
+<td><code>π sid (σ dept='CS' (Student)) ∪ π sid (σ cid='C3' (Enrolled))</code></td>
+<td><code>... UNION ...</code></td>
+<td>1, 3, 4</td>
+</tr>
+<tr>
+<td><code>π sid (Student) − π sid (σ cid='C1' (Enrolled))</code></td>
+<td><code>... EXCEPT ...</code></td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>π sid (σ cid='C1' (Enrolled)) ∩ π sid (σ cid='C2' (Enrolled))</code></td>
+<td><code>... INTERSECT ...</code></td>
+<td>1, 3</td>
+</tr>
+<tr>
+<td><code>Student × Course</code></td>
+<td><code>SELECT * FROM Student CROSS JOIN Course</code></td>
+<td>4 × 3 = <strong>12</strong> rows</td>
+</tr>
+</tbody>
+</table>
+<pre class="mermaid">flowchart BT
+    S[(Student)] --&gt; SEL[&quot;σ dept = 'CS'&quot;]
+    SEL --&gt; PRJ[&quot;π sid&quot;]
+    E[(Enrolled)] --&gt; SEL2[&quot;σ cid = 'C3'&quot;]
+    SEL2 --&gt; PRJ2[&quot;π sid&quot;]
+    PRJ --&gt; U[&quot;∪&quot;]
+    PRJ2 --&gt; U
+</pre>
+<p>An expression is a tree: leaves are tables, inner nodes are operators, and the root is the answer.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Which relational algebra operators are fundamental?</summary><div class="callout-body"><p>Selection (σ), projection (π), union (∪), set difference (−), Cartesian product (×) and rename (ρ). Join, intersection and division can all be expressed with these.</p></div></details>
+<details class="callout question"><summary>What does union-compatible mean?</summary><div class="callout-body"><p>Two relations have the same number of attributes, and corresponding attributes have compatible domains. Union, intersection and difference are only defined between union-compatible relations.</p></div></details>
+<details class="callout question"><summary>How does SQL differ from relational algebra on duplicates?</summary><div class="callout-body"><p>Relational algebra is set-based, so projection removes duplicates. SQL uses bag semantics: SELECT keeps duplicates unless you write DISTINCT, and UNION ALL keeps them while UNION removes them.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-192-most-recent-three-orders-for-each-customer.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-194-joins-division-and-equivalent-expressions.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

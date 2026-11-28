@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Longest Common Subsequence · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="problems/025-longest-common-subsequence.html" data-default="0"> Mark as done</label><h1>Longest Common Subsequence</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Dynamic Programming</span> <span class="badge topic">Strings</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Given two strings <code>text1</code> and <code>text2</code>, return the length of their <strong>longest common subsequence</strong>. If there isn't one, return <code>0</code>.</p>
+<ul>
+<li>A subsequence keeps the original order but may skip characters.</li>
+</ul></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>text1 = "abcde"</code>, <code>text2 = "ace"</code><br />
+<strong>Output:</strong> <code>3</code><br />
+<strong>Explanation:</strong> <code>"ace"</code>.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>text1 = "abc"</code>, <code>text2 = "abc"</code><br />
+<strong>Output:</strong> <code>3</code><br />
+<strong>Explanation:</strong> The strings are equal.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>text1 = "abc"</code>, <code>text2 = "def"</code><br />
+<strong>Output:</strong> <code>0</code><br />
+<strong>Explanation:</strong> No common characters.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= text1.length, text2.length &lt;= 1000</code></li>
+<li>Lowercase English letters only.</li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Compare the last characters. If they match, they're part of the LCS; if not, drop one of them and try both options.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>That recursion has overlapping subproblems <code>lcs(i, j)</code>. Fill a DP table bottom-up; you only need the <strong>previous row</strong>.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>lcs(i, j):     // prefixes text1[0..i-1], text2[0..j-1]
+    if i == 0 or j == 0: return 0
+    if text1[i-1] == text2[j-1]: return 1 + lcs(i-1, j-1)
+    return max(lcs(i-1, j), lcs(i, j-1))
+
+return lcs(n, m)
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(2^(n+m))</code> · <strong>Space:</strong> <code>O(n + m) recursion</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+    int lcs(const string&amp; a, const string&amp; b, int i, int j) {
+        if (i == 0 || j == 0) return 0;
+        if (a[i - 1] == b[j - 1]) return 1 + lcs(a, b, i - 1, j - 1);
+        return max(lcs(a, b, i - 1, j), lcs(a, b, i, j - 1));  // drop one char
+    }
+public:
+    int longestCommonSubsequence(string text1, string text2) {
+        return lcs(text1, text2, text1.size(), text2.size());
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>prev = array of m+1 zeros
+for i from 1 to n:
+    curr = array of m+1 zeros
+    for j from 1 to m:
+        if text1[i-1] == text2[j-1]: curr[j] = 1 + prev[j-1]
+        else: curr[j] = max(prev[j], curr[j-1])
+    prev = curr
+return prev[m]
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n·m)</code> · <strong>Space:</strong> <code>O(m)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    int longestCommonSubsequence(string text1, string text2) {
+        int n = text1.size(), m = text2.size();
+        vector&lt;int&gt; prev(m + 1, 0), curr(m + 1, 0);
+        for (int i = 1; i &lt;= n; i++) {
+            for (int j = 1; j &lt;= m; j++)
+                curr[j] = text1[i - 1] == text2[j - 1] ? 1 + prev[j - 1]
+                                                       : max(prev[j], curr[j - 1]);
+            swap(prev, curr);
+        }
+        return prev[m];
+    }
+};
+</code></pre></div></details>
+<hr />
+<p><a href="../problems/024-jump-game-i.html">← Prev</a> · <a href="../problems/00-index.html">All Problems</a> · <a href="../problems/026-combination-sum.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introduction of Cryptography · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-103-introduction-of-cryptography.html" data-default="0"> Mark as done</label><h1>Introduction of Cryptography</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 12: Cryptography and Secure Protocols</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Cryptography</strong> is the science of protecting information by transforming it so that only the intended parties can read or verify it. On a network, data passes through routers, Wi-Fi access points and ISPs you don't control, so anyone on the path could read or alter it. Cryptography lets two parties communicate securely over an <strong>insecure channel</strong>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Plaintext</strong> is the readable message; <strong>ciphertext</strong> is the scrambled version sent over the network.</li>
+<li>An <strong>algorithm (cipher)</strong> is public; security rests on the secrecy of the <strong>key</strong> (Kerckhoffs's principle).</li>
+<li>Two families: <strong>symmetric</strong> (one shared key) and <strong>asymmetric</strong> (public/private key pair).</li>
+<li>Supporting primitives: <strong>hash functions</strong>, <strong>MACs</strong>, <strong>digital signatures</strong>, <strong>certificates</strong>.</li>
+<li>Used everywhere: HTTPS (TLS), SSH, VPNs (IPsec, WireGuard), Wi-Fi (WPA2/WPA3), disk encryption, messaging apps.</li>
+<li>Modern crypto relies on problems that are computationally hard (factoring, discrete logarithms, elliptic curves), not on hiding the method.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart LR
+    A[Alice: plaintext] --&gt;|encrypt with key| C[Ciphertext]
+    C --&gt;|insecure network| E{{Eavesdropper sees only ciphertext}}
+    C --&gt;|decrypt with key| B[Bob: plaintext]
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is cryptography and why is it needed in networking?</summary><div class="callout-body"><p>It's the practice of transforming data so only authorised parties can read or verify it. Networks pass data through many untrusted devices, so without encryption and integrity checks anyone on the path could read or modify traffic.</p></div></details>
+<details class="callout question"><summary>What is Kerckhoffs's principle?</summary><div class="callout-body"><p>A cryptosystem should stay secure even if everything about it except the key is public. Security must depend on the key, not on keeping the algorithm secret.</p></div></details>
+<details class="callout question"><summary>Name the two main families of encryption.</summary><div class="callout-body"><p>Symmetric encryption (the same secret key encrypts and decrypts) and asymmetric encryption (a public key and a mathematically linked private key).</p></div></details>
+<hr />
+<p><a href="../cn/cn-102-zero-trust-architecture.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-104-security-goals-of-cryptography.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

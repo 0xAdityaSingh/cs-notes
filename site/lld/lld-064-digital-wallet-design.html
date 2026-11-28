@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital Wallet Design · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-064-digital-wallet-design.html" data-default="0"> Mark as done</label><h1>Digital Wallet Design</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 13: Interview Problems (Part-3)</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Design a <strong>digital wallet</strong> (like Paytm or PayPal balance): users hold a balance, <strong>add money</strong> from a bank or card, <strong>transfer</strong> money to other users, <strong>pay merchants</strong>, and see a <strong>transaction history</strong>. Money movement must be <strong>correct under concurrency</strong>: no lost updates, no negative balances, no double spending, and no deadlocks when two users pay each other at the same time.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Functional:</strong> create wallet, add money (top-up), transfer user → user, pay merchant, withdraw to bank, view history and balance.</li>
+<li><strong>Non-functional:</strong> strong consistency for balances, idempotent requests (retries must not double-charge), auditability, low latency.</li>
+<li><strong>Core entities:</strong> <code>User</code>, <code>Wallet</code> (balance, currency, version), <code>Transaction</code> (id, from, to, amount, status, timestamp), <code>PaymentMethod</code> (card, UPI, bank), <code>WalletService</code>.</li>
+<li><strong>Transfer = one atomic unit:</strong> debit A and credit B together, or neither. Record a <code>Transaction</code> with status PENDING → SUCCESS / FAILED.</li>
+<li><strong>Concurrency:</strong> lock both wallets in a <strong>global order</strong> (by wallet id) or use optimistic version checks; see <a href="../lld/lld-065-types-of-locking-mechanism.html">Types of Locking Mechanism</a>.</li>
+<li><strong>Store money as integers</strong> (paise / cents), never floating point.</li>
+<li><strong>Patterns:</strong> <a href="../lld/lld-025-strategy-pattern.html">Strategy</a> for payment methods, <a href="../lld/lld-024-observer-pattern.html">Observer</a> for notifications, <a href="../lld/lld-011-singleton-design-pattern.html">Singleton</a> (or DI) for the service, <a href="../lld/lld-026-command-pattern.html">Command</a> for reversible transactions.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">classDiagram
+    class User {
+        +string id
+        +string name
+        +Wallet wallet
+    }
+    class Wallet {
+        +string id
+        +long balance
+        +long version
+        +credit(amount)
+        +debit(amount) bool
+    }
+    class Transaction {
+        +string id
+        +string fromWallet
+        +string toWallet
+        +long amount
+        +TxnStatus status
+        +time createdAt
+    }
+    class PaymentMethod {
+        &lt;&lt;interface&gt;&gt;
+        +pay(amount) bool
+    }
+    class CardPayment
+    class UpiPayment
+    class WalletService {
+        +addMoney(userId, amount, method)
+        +transfer(fromId, toId, amount, requestId) Transaction
+        +history(userId) List~Transaction~
+    }
+    class NotificationService {
+        +notify(user, message)
+    }
+    User &quot;1&quot; --&gt; &quot;1&quot; Wallet
+    PaymentMethod &lt;|.. CardPayment
+    PaymentMethod &lt;|.. UpiPayment
+    WalletService --&gt; Wallet
+    WalletService --&gt; Transaction
+    WalletService --&gt; PaymentMethod
+    WalletService --&gt; NotificationService
+</pre>
+<pre class="mermaid">sequenceDiagram
+    participant A as User A
+    participant S as WalletService
+    participant WA as Wallet A
+    participant WB as Wallet B
+    participant N as NotificationService
+    A-&gt;&gt;S: transfer(A, B, 500, requestId)
+    S-&gt;&gt;S: requestId already processed? return old result
+    S-&gt;&gt;S: lock wallets in id order
+    S-&gt;&gt;WA: debit(500)
+    WA--&gt;&gt;S: ok (balance enough)
+    S-&gt;&gt;WB: credit(500)
+    S-&gt;&gt;S: record Transaction SUCCESS, unlock
+    S-&gt;&gt;N: notify A and B
+    S--&gt;&gt;A: Transaction SUCCESS
+</pre>
+<p>Full implementation: <a href="../lld/lld-066-digital-wallet-code.html">Digital Wallet Code</a>.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How do you prevent deadlock when A pays B and B pays A at the same time?</summary><div class="callout-body"><p>Always acquire the two wallet locks in a fixed global order, e.g. by wallet id, regardless of who is paying whom. Then both transfers try to lock the same wallet first, so a circular wait can't form. In C++ <code>std::scoped_lock</code> (which uses a deadlock-avoidance algorithm) achieves the same.</p></div></details>
+<details class="callout question"><summary>How do you make a transfer idempotent?</summary><div class="callout-body"><p>The client sends a unique request id (idempotency key) with each transfer. The service stores processed ids with their results; a retried request with the same id returns the stored result instead of moving money again.</p></div></details>
+<details class="callout question"><summary>Why store balances as integers?</summary><div class="callout-body"><p>Floating point can't represent most decimal amounts exactly (0.1 + 0.2 != 0.3), so repeated arithmetic drifts. Storing the smallest unit (paise, cents) as an integer keeps every sum exact.</p></div></details>
+<hr />
+<p><a href="../lld/lld-063-elevator-system-code.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-065-types-of-locking-mechanism.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

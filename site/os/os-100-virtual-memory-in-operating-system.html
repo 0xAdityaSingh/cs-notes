@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtual Memory in Operating System · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-100-virtual-memory-in-operating-system.html" data-default="0"> Mark as done</label><h1>Virtual Memory in Operating System</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 10: Paging and Virtual Memory in Operating System</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Virtual memory</strong> separates logical memory from physical memory, so a process can run <strong>without being entirely in RAM</strong>. Programs see a large, private address space; only the pages actually in use need to be in physical memory, and the rest live on disk until needed.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Programs can be <strong>larger than physical memory</strong>.</li>
+<li>More processes fit in memory at once → higher CPU utilisation.</li>
+<li>Less I/O to load or swap programs (only needed pages).</li>
+<li>Easy <strong>sharing</strong> (shared libraries, shared memory) and efficient <strong>fork</strong> (copy-on-write).</li>
+<li>Implemented with <strong>demand paging</strong> (most common) or demand segmentation.</li>
+<li>Cost: page faults are very expensive; too little RAM → <strong>thrashing</strong>.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart LR
+    subgraph V[Virtual address space]
+        A[Page 0]
+        B[Page 1]
+        C[Page 2]
+        D[Page 3]
+    end
+    A --&gt; F1[(RAM frame 5)]
+    C --&gt; F2[(RAM frame 2)]
+    B -.-&gt; S[(Disk / swap)]
+    D -.-&gt; S
+</pre>
+<p>Only pages 0 and 2 are in RAM; pages 1 and 3 are loaded only if they're touched.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is virtual memory?</summary><div class="callout-body"><p>A technique that gives each process a large logical address space that is mapped onto a smaller physical memory plus disk, so processes don't have to be fully resident to run.</p></div></details>
+<details class="callout question"><summary>What are the benefits of virtual memory?</summary><div class="callout-body"><p>Programs larger than RAM, higher degree of multiprogramming, less I/O to load programs, process isolation, easy sharing, and cheap process creation with copy-on-write.</p></div></details>
+<details class="callout question"><summary>What is the main risk of virtual memory?</summary><div class="callout-body"><p>Thrashing: if processes don't have enough frames for their working sets, the system spends most of its time handling page faults.</p></div></details>
+<hr />
+<p><a href="../os/os-099-effective-access-time-with-tlb.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-101-demand-paging.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

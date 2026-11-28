@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interfaces · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="oops/oops-019-interfaces.html" data-default="0"> Mark as done</label><h1>Interfaces</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">OOPs</span> <span class="badge topic">Module 3: Advance OOPS features</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>An <strong>interface</strong> is a pure contract: a set of method signatures a class promises to provide, with no state of its own. A class can implement <strong>many</strong> interfaces, which is how Java gets multiple-type inheritance without the problems of multiple class inheritance.</p>
+<p>Since Java 8, interfaces can also have <strong>default</strong> methods (with a body, inherited unless overridden) and <strong>static</strong> methods; Java 9 added <strong>private</strong> helper methods. Fields in an interface are implicitly <code>public static final</code> constants. C++ has no <code>interface</code> keyword: the equivalent is an <strong>abstract base class with only pure virtual functions</strong> and a virtual destructor, and a class can inherit from several of them.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Interface methods are implicitly <code>public abstract</code> (unless <code>default</code>, <code>static</code> or <code>private</code>); fields are implicitly <code>public static final</code>.</li>
+<li>A class <code>extends</code> one class but <code>implements</code> any number of interfaces.</li>
+<li><strong>Default methods</strong> let you add behaviour to an interface without breaking existing implementers.</li>
+<li>If two interfaces give the same default method, the implementing class must override it and can pick one with <code>A.super.method()</code>.</li>
+<li>A <strong>functional interface</strong> has exactly one abstract method and can be implemented with a lambda (<code>Comparator</code>, <code>Runnable</code>).</li>
+<li>C++ equivalent: a class of pure virtual functions + <code>virtual ~I() = default;</code>; implement several with multiple inheritance.</li>
+<li>Use an interface for <strong>capability</strong> ("can fly", "is comparable"); use an abstract class when subclasses share <strong>state or code</strong>.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">classDiagram
+    class Flyable {
+        &lt;&lt;interface&gt;&gt;
+        +fly() String
+        +altitudeLimit() int
+    }
+    class Swimmable {
+        &lt;&lt;interface&gt;&gt;
+        +swim() String
+    }
+    class Duck {
+        +fly() String
+        +swim() String
+    }
+    class Drone {
+        +fly() String
+        +altitudeLimit() int
+    }
+    Flyable &lt;|.. Duck
+    Swimmable &lt;|.. Duck
+    Flyable &lt;|.. Drone
+</pre>
+<p><strong>Java</strong></p>
+<pre><code class="language-java">interface Flyable {
+    String fly();
+    default int altitudeLimit() { return 100; }    // default method: inherited unless overridden
+    static String unit() { return &quot;m&quot;; }            // static method: called as Flyable.unit()
+}
+
+interface Swimmable {
+    String swim();
+}
+
+class Duck implements Flyable, Swimmable {          // one class, two interfaces
+    public String fly() { return &quot;Duck flaps&quot;; }
+    public String swim() { return &quot;Duck paddles&quot;; }
+}
+
+class Drone implements Flyable {
+    public String fly() { return &quot;Drone spins rotors&quot;; }
+    @Override public int altitudeLimit() { return 120; }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Flyable[] flyers = { new Duck(), new Drone() };
+        for (Flyable f : flyers)
+            System.out.println(f.fly() + &quot; up to &quot; + f.altitudeLimit() + Flyable.unit());
+        Swimmable s = new Duck();
+        System.out.println(s.swim());
+    }
+}
+</code></pre>
+<p><strong>C++</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+struct Flyable {                                    // &quot;interface&quot;: pure virtuals only
+    virtual ~Flyable() = default;
+    virtual std::string fly() const = 0;
+    virtual int altitudeLimit() const { return 100; } // plays the role of a default method
+    static std::string unit() { return &quot;m&quot;; }
+};
+
+struct Swimmable {
+    virtual ~Swimmable() = default;
+    virtual std::string swim() const = 0;
+};
+
+struct Duck : Flyable, Swimmable {                  // multiple inheritance of interfaces
+    std::string fly() const override { return &quot;Duck flaps&quot;; }
+    std::string swim() const override { return &quot;Duck paddles&quot;; }
+};
+
+struct Drone : Flyable {
+    std::string fly() const override { return &quot;Drone spins rotors&quot;; }
+    int altitudeLimit() const override { return 120; }
+};
+
+int main() {
+    std::vector&lt;std::unique_ptr&lt;Flyable&gt;&gt; flyers;
+    flyers.push_back(std::make_unique&lt;Duck&gt;());
+    flyers.push_back(std::make_unique&lt;Drone&gt;());
+    for (const auto&amp; f : flyers)
+        std::cout &lt;&lt; f-&gt;fly() &lt;&lt; &quot; up to &quot; &lt;&lt; f-&gt;altitudeLimit() &lt;&lt; Flyable::unit() &lt;&lt; '\n';
+    std::unique_ptr&lt;Swimmable&gt; s = std::make_unique&lt;Duck&gt;();
+    std::cout &lt;&lt; s-&gt;swim() &lt;&lt; '\n';
+}
+</code></pre>
+<p>Both print:</p>
+<pre><code class="language-text">Duck flaps up to 100m
+Drone spins rotors up to 120m
+Duck paddles
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Abstract class vs interface in Java?</summary><div class="callout-body"><p>An abstract class can have instance fields, constructors and any access level, and a class can extend only one. An interface has no instance state (only constants), its methods are public, and a class can implement many. Use an abstract class to share code and state among related classes; use an interface to describe a capability that unrelated classes can have.</p></div></details>
+<details class="callout question"><summary>What happens if a class implements two interfaces that both define the same default method?</summary><div class="callout-body"><p>It's a compile error until the class overrides the method. Inside the override it can call a specific one with <code>InterfaceA.super.method()</code>.</p></div></details>
+<details class="callout question"><summary>How do you write an interface in C++?</summary><div class="callout-body"><p>As an abstract class containing only pure virtual functions and a public virtual destructor, with no data members. Classes implement it by inheriting publicly and overriding every pure virtual; multiple inheritance lets a class implement several.</p></div></details>
+<hr />
+<p><a href="../oops/oops-018-practice-abstraction.html">← Prev</a> · <a href="../oops/00-oops-index.html">OOPs</a> · <a href="../oops/oops-020-practice-interfaces.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

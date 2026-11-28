@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GREATEST(), LEAST(), and IF NULL() · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-136-greatest-least-and-if-null.html" data-default="0"> Mark as done</label><h1>GREATEST(), LEAST(), and IF NULL()</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 11: Functions (Math and Conditional)</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><code>GREATEST(a, b, ...)</code> returns the <strong>largest</strong> of its arguments and <code>LEAST(a, b, ...)</code> the <strong>smallest</strong>, comparing values <strong>across columns in the same row</strong> (unlike <code>MAX</code>/<code>MIN</code>, which aggregate down a column). <code>IFNULL(x, alt)</code> returns <code>x</code> unless it's NULL, in which case it returns <code>alt</code>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><code>GREATEST(3, 7, 5)</code> = 7; <code>LEAST(3, 7, 5)</code> = 3.</li>
+<li><strong>If any argument is NULL, GREATEST and LEAST return NULL</strong> in MySQL. Wrap nullable columns: <code>GREATEST(IFNULL(a, 0), IFNULL(b, 0))</code>.</li>
+<li><code>MAX(col)</code> works across rows; <code>GREATEST(col1, col2)</code> works across columns.</li>
+<li>Clamp a value into a range: <code>LEAST(GREATEST(x, 0), 100)</code> keeps <code>x</code> between 0 and 100.</li>
+<li>Normalise unordered pairs: <code>LEAST(a, b), GREATEST(a, b)</code> makes (2, 1) and (1, 2) the same pair.</li>
+<li><code>IFNULL</code> is MySQL's two-argument shortcut; <code>COALESCE</code> is the standard version.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-sql">SELECT student, q1, q2, q3,
+       GREATEST(q1, q2, q3)                                AS best,
+       GREATEST(IFNULL(q1, 0), IFNULL(q2, 0), IFNULL(q3, 0)) AS best_safe,
+       LEAST(GREATEST(q1 + 5, 0), 100)                     AS q1_bonus_capped
+FROM scores;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>student</th>
+<th>q1</th>
+<th>q2</th>
+<th>q3</th>
+<th>best</th>
+<th>best_safe</th>
+<th>q1_bonus_capped</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Asha</td>
+<td>80</td>
+<td>92</td>
+<td>75</td>
+<td>92</td>
+<td>92</td>
+<td>85</td>
+</tr>
+<tr>
+<td>Ravi</td>
+<td>98</td>
+<td>NULL</td>
+<td>60</td>
+<td>NULL</td>
+<td>98</td>
+<td>100</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>GREATEST vs MAX?</summary><div class="callout-body"><p>GREATEST compares several values within one row (across columns). MAX is an aggregate that finds the largest value of one column across many rows.</p></div></details>
+<details class="callout question"><summary>What does GREATEST(5, NULL, 9) return in MySQL?</summary><div class="callout-body"><p>NULL. Any NULL argument makes GREATEST and LEAST return NULL, so replace NULLs first with IFNULL or COALESCE.</p></div></details>
+<details class="callout question"><summary>How do you treat (a, b) and (b, a) as the same pair?</summary><div class="callout-body"><p>Select <code>LEAST(a, b)</code> and <code>GREATEST(a, b)</code>: both orderings produce the same normalised pair, which you can then group by.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-135-round-and-abs.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-137-null-handling-in-sql-is-null-is-not-null-if-null-and-coalesce.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

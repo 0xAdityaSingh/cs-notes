@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>File Handling · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="oops/oops-031-file-handling.html" data-default="0"> Mark as done</label><h1>File Handling</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">OOPs</span> <span class="badge topic">Module 5: Advance Programming in OOPS</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>File handling</strong> means creating, writing, reading and deleting files from a program. Because files are an OS resource, the key OOP concern is <strong>always closing them</strong>, even when something fails.</p>
+<p>Java offers the classic <code>java.io</code> streams (<code>FileReader</code>, <code>BufferedWriter</code>) and the newer <code>java.nio.file</code> API (<code>Path</code>, <code>Files</code>). Cleanup is done with <strong>try-with-resources</strong>. C++ uses <code>&lt;fstream&gt;</code> (<code>std::ifstream</code>, <code>std::ofstream</code>) and <code>&lt;filesystem&gt;</code>, with cleanup done by <strong>destructors</strong> (RAII).</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Character streams</strong> (<code>Reader</code>/<code>Writer</code>) handle text; <strong>byte streams</strong> (<code>InputStream</code>/<code>OutputStream</code>) handle binary data.</li>
+<li>Wrap streams in <strong>buffered</strong> versions (<code>BufferedReader</code>, <code>BufferedWriter</code>) to avoid a system call per character.</li>
+<li><code>java.nio.file.Files</code> has one-liners: <code>readAllLines</code>, <code>writeString</code>, <code>lines</code> (lazy stream), <code>exists</code>, <code>delete</code>, <code>createTempFile</code>.</li>
+<li>Most Java I/O methods throw the <strong>checked</strong> <code>IOException</code>; catch it or declare it.</li>
+<li><strong>try-with-resources:</strong> anything <code>AutoCloseable</code> declared in <code>try (...)</code> is closed automatically, in reverse order.</li>
+<li>C++: streams close in their destructor; check <code>if (!stream)</code> for open failures; <code>std::getline</code> reads line by line; <code>std::filesystem</code> handles paths and deletion.</li>
+</ul>
+<h2>Example</h2>
+<p>Write three lines to a temporary file, read them back, count matches, then delete the file.</p>
+<p><strong>Java</strong></p>
+<pre><code class="language-java">import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+public class Main {
+    public static void main(String[] args) {
+        try {
+            Path file = Files.createTempFile(&quot;fruits&quot;, &quot;.txt&quot;);
+            List&lt;String&gt; fruits = List.of(&quot;apple&quot;, &quot;banana&quot;, &quot;cherry&quot;);
+
+            // try-with-resources closes the writer even if an exception is thrown
+            try (BufferedWriter out = Files.newBufferedWriter(file)) {
+                for (String f : fruits) {
+                    out.write(f);
+                    out.newLine();
+                }
+            }
+            System.out.println(&quot;wrote &quot; + fruits.size() + &quot; lines&quot;);
+
+            int lineNo = 0, matches = 0;
+            try (BufferedReader in = Files.newBufferedReader(file)) {
+                String line;
+                while ((line = in.readLine()) != null) {
+                    System.out.println(&quot;line &quot; + (++lineNo) + &quot;: &quot; + line);
+                    if (line.contains(&quot;an&quot;)) matches++;
+                }
+            }
+            System.out.println(&quot;lines containing 'an': &quot; + matches);
+            System.out.println(&quot;deleted: &quot; + Files.deleteIfExists(file));
+        } catch (IOException e) {
+            System.out.println(&quot;I/O error: &quot; + e.getMessage());
+        }
+    }
+}
+</code></pre>
+<p><strong>C++</strong></p>
+<pre><code class="language-cpp">#include &lt;filesystem&gt;
+#include &lt;fstream&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+namespace fs = std::filesystem;
+
+int main() {
+    fs::path file = fs::temp_directory_path() / &quot;fruits_demo.txt&quot;;
+    std::vector&lt;std::string&gt; fruits = {&quot;apple&quot;, &quot;banana&quot;, &quot;cherry&quot;};
+
+    {   // RAII: the stream is closed when it goes out of scope
+        std::ofstream out(file);
+        if (!out) { std::cout &lt;&lt; &quot;I/O error: cannot open for writing\n&quot;; return 1; }
+        for (const auto&amp; f : fruits) out &lt;&lt; f &lt;&lt; '\n';
+    }
+    std::cout &lt;&lt; &quot;wrote &quot; &lt;&lt; fruits.size() &lt;&lt; &quot; lines\n&quot;;
+
+    int lineNo = 0, matches = 0;
+    {
+        std::ifstream in(file);
+        std::string line;
+        while (std::getline(in, line)) {
+            std::cout &lt;&lt; &quot;line &quot; &lt;&lt; ++lineNo &lt;&lt; &quot;: &quot; &lt;&lt; line &lt;&lt; &quot;\n&quot;;
+            if (line.find(&quot;an&quot;) != std::string::npos) matches++;
+        }
+    }
+    std::cout &lt;&lt; &quot;lines containing 'an': &quot; &lt;&lt; matches &lt;&lt; &quot;\n&quot;;
+    std::cout &lt;&lt; std::boolalpha &lt;&lt; &quot;deleted: &quot; &lt;&lt; fs::remove(file) &lt;&lt; &quot;\n&quot;;
+}
+</code></pre>
+<p>Output (both):</p>
+<pre><code class="language-text">wrote 3 lines
+line 1: apple
+line 2: banana
+line 3: cherry
+lines containing 'an': 1
+deleted: true
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Why use try-with-resources?</summary><div class="callout-body"><p>It guarantees <code>close()</code> is called on every resource declared in the try header, whether the block finishes normally or throws, in reverse order of creation. It also records exceptions thrown by <code>close()</code> as suppressed exceptions instead of hiding the original one. Before Java 7 this needed verbose nested finally blocks.</p></div></details>
+<details class="callout question"><summary>Byte streams vs character streams?</summary><div class="callout-body"><p>Byte streams (<code>InputStream</code>, <code>OutputStream</code>) move raw bytes and suit binary files like images. Character streams (<code>Reader</code>, <code>Writer</code>) decode bytes into characters using a charset (UTF-8 by default in <code>Files</code> methods), which is right for text.</p></div></details>
+<details class="callout question"><summary>Why buffer file I/O?</summary><div class="callout-body"><p>Each unbuffered read or write can become a separate system call, which is slow. A buffered stream reads or writes large chunks into memory and serves small requests from that buffer, cutting system calls dramatically.</p></div></details>
+<hr />
+<p><a href="../oops/oops-030-generics.html">← Prev</a> · <a href="../oops/00-oops-index.html">OOPs</a> · <a href="../oops/oops-032-design-principles.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

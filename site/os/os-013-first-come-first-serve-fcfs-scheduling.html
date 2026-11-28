@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First Come First Serve (FCFS) Scheduling · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-013-first-come-first-serve-fcfs-scheduling.html" data-default="0"> Mark as done</label><h1>First Come First Serve (FCFS) Scheduling</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 3: CPU Scheduling Algorithms in Operating System</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>First Come First Serve (FCFS)</strong> runs processes in the <strong>order they arrive</strong>, like a queue at a ticket counter. It's <strong>non-preemptive</strong> and simple to implement with a FIFO queue, but one long job can make everyone behind it wait.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Non-preemptive; implemented with a FIFO ready queue.</li>
+<li>Simple and fair in arrival order; no starvation.</li>
+<li>Suffers from the <strong>convoy effect</strong>: short jobs stuck behind a long job.</li>
+<li>Average waiting time is often high and depends heavily on arrival order.</li>
+<li>Poor for interactive/time-sharing systems.</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th>Process</th>
+<th>AT</th>
+<th>BT</th>
+<th>CT</th>
+<th>TAT</th>
+<th>WT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1</td>
+<td>0</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>0</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>1</td>
+<td>3</td>
+<td>8</td>
+<td>7</td>
+<td>4</td>
+</tr>
+<tr>
+<td>P3</td>
+<td>2</td>
+<td>8</td>
+<td>16</td>
+<td>14</td>
+<td>6</td>
+</tr>
+<tr>
+<td>P4</td>
+<td>3</td>
+<td>6</td>
+<td>22</td>
+<td>19</td>
+<td>13</td>
+</tr>
+</tbody>
+</table>
+<p><img src="../assets/gantt-98da158f.svg" alt="gantt-98da158f.svg" loading="lazy"></p>
+<p>Average TAT = 45/4 = <strong>11.25</strong>, average WT = 23/4 = <strong>5.75</strong>.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is the convoy effect?</summary><div class="callout-body"><p>In FCFS, when a long CPU-bound process holds the CPU, many short processes queue behind it, increasing average waiting time and leaving I/O devices idle.</p></div></details>
+<details class="callout question"><summary>Is FCFS preemptive?</summary><div class="callout-body"><p>No. Once a process gets the CPU it keeps it until it finishes or blocks for I/O.</p></div></details>
+<details class="callout question"><summary>Does FCFS cause starvation?</summary><div class="callout-body"><p>No. Every process eventually reaches the front of the queue, although it may wait a long time.</p></div></details>
+<hr />
+<p><a href="../os/os-012-cpu-scheduling-basics.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-014-shortest-job-first-sjf-scheduling.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

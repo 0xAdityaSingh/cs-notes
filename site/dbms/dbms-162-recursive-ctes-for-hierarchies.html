@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recursive CTEs for Hierarchies · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-162-recursive-ctes-for-hierarchies.html" data-default="0"> Mark as done</label><h1>Recursive CTEs for Hierarchies</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 12: CTEs and Temp Structures</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A <strong>recursive CTE</strong> (<code>WITH RECURSIVE</code>) repeatedly feeds its own output back into itself. It has an <strong>anchor member</strong> (the starting rows) and a <strong>recursive member</strong> (rows derived from the previous iteration), joined with <code>UNION ALL</code>. It stops when an iteration produces <strong>no new rows</strong>. It's the standard way to walk <strong>hierarchies</strong> (org charts, categories, folders) and to <strong>generate series</strong>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Shape: <code>WITH RECURSIVE r AS (anchor UNION ALL SELECT ... FROM r JOIN ... ) SELECT ... FROM r;</code></li>
+<li>The anchor runs once; the recursive part runs on the rows produced by the previous step only.</li>
+<li>Track depth with a counter column (<code>lvl + 1</code>) and build a path string for readable output.</li>
+<li>Always make sure recursion terminates (a <code>WHERE</code> stop condition, or a hierarchy without cycles).</li>
+<li>MySQL guards runaway recursion with <code>cte_max_recursion_depth</code> (default 1000).</li>
+<li>In MySQL the anchor's column types fix the types: widen string paths with <code>CAST(name AS CHAR(200))</code>.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart TD
+    A[Asha: CEO] --&gt; B[Ben]
+    A --&gt; C[Cara]
+    B --&gt; D[Dev]
+    B --&gt; F[Fay]
+    C --&gt; E[Eli]
+</pre>
+<p><strong>Walk the org chart</strong> from the CEO down:</p>
+<pre><code class="language-sql">WITH RECURSIVE chain AS (
+    SELECT emp_id, name, manager_id, 0 AS lvl,
+           CAST(name AS CHAR(200)) AS path              -- anchor: the root
+    FROM employees
+    WHERE manager_id IS NULL
+    UNION ALL
+    SELECT e.emp_id, e.name, e.manager_id, c.lvl + 1,
+           CONCAT(c.path, ' &gt; ', e.name)                 -- recursive step
+    FROM employees e
+    JOIN chain c ON e.manager_id = c.emp_id
+)
+SELECT emp_id, name, lvl, path FROM chain ORDER BY path;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>emp_id</th>
+<th>name</th>
+<th>lvl</th>
+<th>path</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Asha</td>
+<td>0</td>
+<td>Asha</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Ben</td>
+<td>1</td>
+<td>Asha &gt; Ben</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Dev</td>
+<td>2</td>
+<td>Asha &gt; Ben &gt; Dev</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Fay</td>
+<td>2</td>
+<td>Asha &gt; Ben &gt; Fay</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Cara</td>
+<td>1</td>
+<td>Asha &gt; Cara</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Eli</td>
+<td>2</td>
+<td>Asha &gt; Cara &gt; Eli</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Generate a number series</strong> (useful for filling gaps):</p>
+<pre><code class="language-sql">WITH RECURSIVE n AS (
+    SELECT 1 AS x
+    UNION ALL
+    SELECT x + 1 FROM n WHERE x &lt; 5
+)
+SELECT x FROM n;      -- 1, 2, 3, 4, 5
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What are the two parts of a recursive CTE?</summary><div class="callout-body"><p>The anchor member, which produces the starting rows and runs once, and the recursive member, which references the CTE itself and runs repeatedly on the previous iteration's rows until it returns nothing. They're combined with UNION ALL (or UNION).</p></div></details>
+<details class="callout question"><summary>How do you prevent infinite recursion?</summary><div class="callout-body"><p>Add a stop condition in the recursive member (e.g. <code>WHERE x &lt; 100</code> or a depth limit), make sure the data has no cycles (or track visited ids in a path and exclude them), and rely on MySQL's cte_max_recursion_depth as a safety net.</p></div></details>
+<details class="callout question"><summary>Why might a recursive CTE's path column get truncated in MySQL?</summary><div class="callout-body"><p>The column types are taken from the anchor member. If the anchor selects <code>name</code> (say VARCHAR(20)), later concatenations are cut to that width. Casting in the anchor, e.g. <code>CAST(name AS CHAR(200))</code>, fixes it.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-161-non-recursive-ctes.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-163-most-frequently-ordered-product-s-for-each-customer.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

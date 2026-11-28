@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DDL vs DML · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-015-ddl-vs-dml.html" data-default="0"> Mark as done</label><h1>DDL vs DML</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 2: Core Foundations</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>DDL (Data Definition Language)</strong> commands define and change the <strong>structure</strong> of the database: tables, indexes, views. <strong>DML (Data Manipulation Language)</strong> commands work with the <strong>data inside</strong> those structures. In MySQL, DDL statements cause an <strong>implicit commit</strong> and generally can't be rolled back, while DML runs inside transactions.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>DDL:</strong> <code>CREATE</code>, <code>ALTER</code>, <code>DROP</code>, <code>TRUNCATE</code>, <code>RENAME</code>.</li>
+<li><strong>DML:</strong> <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>, <code>MERGE</code>/upsert (and <code>SELECT</code> is often grouped here as DQL).</li>
+<li><strong>DCL:</strong> <code>GRANT</code>, <code>REVOKE</code>. <strong>TCL:</strong> <code>COMMIT</code>, <code>ROLLBACK</code>, <code>SAVEPOINT</code>.</li>
+<li>DDL implicitly commits any open transaction in MySQL.</li>
+<li>DML changes can be undone with <code>ROLLBACK</code> before <code>COMMIT</code>.</li>
+<li><code>TRUNCATE</code> is DDL (drops and recreates the table storage), unlike <code>DELETE</code> which is DML.</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>DDL</th>
+<th>DML</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Acts on</td>
+<td>Structure (schema)</td>
+<td>Data (rows)</td>
+</tr>
+<tr>
+<td>Examples</td>
+<td>CREATE, ALTER, DROP, TRUNCATE</td>
+<td>INSERT, UPDATE, DELETE</td>
+</tr>
+<tr>
+<td>Transactional in MySQL</td>
+<td>No (implicit commit)</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Fires triggers</td>
+<td>No</td>
+<td>Yes (row triggers)</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sql">START TRANSACTION;
+DELETE FROM orders WHERE status = 'test';
+ROLLBACK;                -- the deleted rows are back
+
+START TRANSACTION;
+INSERT INTO logs VALUES (1, 'x');
+CREATE TABLE tmp (id INT);   -- implicit COMMIT: the INSERT is now permanent
+ROLLBACK;                    -- too late for the INSERT
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Difference between DDL and DML?</summary><div class="callout-body"><p>DDL defines or changes database structure (CREATE, ALTER, DROP, TRUNCATE); DML reads or modifies the data inside tables (INSERT, UPDATE, DELETE, SELECT).</p></div></details>
+<details class="callout question"><summary>Can you roll back a DROP TABLE in MySQL?</summary><div class="callout-body"><p>No. DDL causes an implicit commit and isn't transactional in MySQL (PostgreSQL, by contrast, supports transactional DDL).</p></div></details>
+<details class="callout question"><summary>Is TRUNCATE DDL or DML?</summary><div class="callout-body"><p>DDL. It removes all rows by recreating the table's storage, resets AUTO_INCREMENT, doesn't fire DELETE triggers and can't be rolled back in MySQL.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-014-null-vs-0-vs-empty-string.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-016-query-lifecycle.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

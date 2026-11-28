@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strategy Pattern · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-025-strategy-pattern.html" data-default="0"> Mark as done</label><h1>Strategy Pattern</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 6: Behavioural Design Patterns</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The <strong>Strategy</strong> pattern defines a <strong>family of interchangeable algorithms</strong>, puts each one in its own class behind a common interface, and lets the client (the <strong>context</strong>) <strong>choose or swap the algorithm at run time</strong>. It replaces long <code>if/else</code> or <code>switch</code> chains on "which algorithm" with composition.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Participants: <strong>Strategy</strong> interface, <strong>ConcreteStrategies</strong>, <strong>Context</strong> that holds a strategy and delegates to it.</li>
+<li>Follows <strong>Open/Closed</strong>: add a new algorithm by adding a class, not editing the context.</li>
+<li>Favours <strong>composition over inheritance</strong>: the behaviour is a field, not a subclass.</li>
+<li>Strategies can be swapped at run time (<code>setStrategy</code>).</li>
+<li>In modern C++ a strategy can simply be a <code>std::function</code> / lambda.</li>
+<li>Examples: payment methods, sorting/compression algorithms, pricing/discount rules, route planning (car, walk, bike).</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Problem:</strong> checkout must support several payment methods, and new ones get added often.</p>
+<pre class="mermaid">classDiagram
+    class PaymentStrategy {
+        &lt;&lt;interface&gt;&gt;
+        +pay(amount) bool
+    }
+    class CardPayment {
+        -cardNumber string
+        +pay(amount) bool
+    }
+    class UpiPayment {
+        -upiId string
+        +pay(amount) bool
+    }
+    class Checkout {
+        -strategy PaymentStrategy
+        +setStrategy(PaymentStrategy)
+        +checkout(amount)
+    }
+    PaymentStrategy &lt;|.. CardPayment
+    PaymentStrategy &lt;|.. UpiPayment
+    Checkout o-- PaymentStrategy
+</pre>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+using namespace std;
+
+class PaymentStrategy {
+public:
+    virtual bool pay(double amount) = 0;
+    virtual ~PaymentStrategy() = default;
+};
+
+class CardPayment : public PaymentStrategy {
+    string last4;
+public:
+    explicit CardPayment(string l4) : last4(move(l4)) {}
+    bool pay(double a) override { cout &lt;&lt; &quot;Paid &quot; &lt;&lt; a &lt;&lt; &quot; by card ****&quot; &lt;&lt; last4 &lt;&lt; endl; return true; }
+};
+
+class UpiPayment : public PaymentStrategy {
+    string id;
+public:
+    explicit UpiPayment(string i) : id(move(i)) {}
+    bool pay(double a) override { cout &lt;&lt; &quot;Paid &quot; &lt;&lt; a &lt;&lt; &quot; via UPI &quot; &lt;&lt; id &lt;&lt; endl; return true; }
+};
+
+class Checkout {
+    unique_ptr&lt;PaymentStrategy&gt; strategy;
+public:
+    void setStrategy(unique_ptr&lt;PaymentStrategy&gt; s) { strategy = move(s); }
+    void checkout(double amount) {
+        if (!strategy) { cout &lt;&lt; &quot;No payment method selected&quot; &lt;&lt; endl; return; }
+        strategy-&gt;pay(amount);
+    }
+};
+
+int main() {
+    Checkout c;
+    c.checkout(10);
+    c.setStrategy(make_unique&lt;CardPayment&gt;(&quot;4242&quot;));
+    c.checkout(499.0);
+    c.setStrategy(make_unique&lt;UpiPayment&gt;(&quot;user@bank&quot;));   // swapped at run time
+    c.checkout(120.5);
+}
+</code></pre>
+<p><strong>When to use:</strong> several variants of one algorithm, chosen by configuration or user input. <strong>Pitfalls:</strong> overkill for two variants that never change; clients must know which strategy to pick.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Strategy vs State?</summary><div class="callout-body"><p>Both delegate behaviour to an object behind an interface. In Strategy, the client chooses the algorithm and strategies don't know each other. In State, the object's behaviour changes automatically as its internal state changes, and states usually trigger transitions to other states.</p></div></details>
+<details class="callout question"><summary>Template Method vs Strategy?</summary><div class="callout-body"><p>Template Method uses inheritance: a base class fixes the algorithm's skeleton and subclasses override steps, chosen at compile time. Strategy uses composition: the whole algorithm is a separate object that can be swapped at run time.</p></div></details>
+<details class="callout question"><summary>How does Strategy support the Open/Closed Principle?</summary><div class="callout-body"><p>New algorithms are added as new strategy classes without modifying the context or existing strategies, so the context is closed for modification but open for extension.</p></div></details>
+<hr />
+<p><a href="../lld/lld-024-observer-pattern.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-026-command-pattern.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

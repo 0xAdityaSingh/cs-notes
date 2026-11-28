@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>File Descriptor in Operating System · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-115-file-descriptor-in-operating-system.html" data-default="0"> Mark as done</label><h1>File Descriptor in Operating System</h1>
+<p><span class="badge topic">Operating Systems</span> <span class="badge topic">Module 12: File System in Operating System</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A <strong>file descriptor</strong> is a small non-negative <strong>integer</strong> that a process uses to refer to an open file (or pipe, socket, device). <code>open()</code> returns it, and <code>read</code>, <code>write</code> and <code>close</code> take it. It's an <strong>index into the process's file descriptor table</strong>, which points to entries in the system-wide <strong>open file table</strong>, which in turn point to the file's <strong>inode</strong>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>By convention: <strong>0 = stdin</strong>, <strong>1 = stdout</strong>, <strong>2 = stderr</strong>.</li>
+<li><code>open()</code> returns the <strong>lowest unused</strong> descriptor number.</li>
+<li>Three levels: per-process FD table → system-wide open file table (offset, access mode, reference count) → in-memory inode.</li>
+<li>After <code>fork()</code>, parent and child share the same open-file-table entries, so they <strong>share the file offset</strong>.</li>
+<li><code>dup()</code> / <code>dup2()</code> copy a descriptor; the shell uses <code>dup2</code> for redirection (<code>&gt; out.txt</code>).</li>
+<li>Each process has a limit on open descriptors (<code>ulimit -n</code>); leaking descriptors eventually makes <code>open</code> fail with <code>EMFILE</code>.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart LR
+    subgraph P[Process FD table]
+        F0[0: stdin]
+        F1[1: stdout]
+        F3[3]
+    end
+    subgraph O[System-wide open file table]
+        E1[&quot;offset 120, read-only, refcount 1&quot;]
+    end
+    subgraph I[In-memory inode table]
+        N1[&quot;inode 4521: notes.txt&quot;]
+    end
+    F3 --&gt; E1 --&gt; N1
+</pre>
+<pre><code class="language-c">int fd = open(&quot;notes.txt&quot;, O_RDONLY);   // e.g. returns 3
+char buf[100];
+read(fd, buf, sizeof buf);
+dup2(fd, 0);                            // stdin now reads from notes.txt
+close(fd);
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is a file descriptor?</summary><div class="callout-body"><p>A small integer handle returned by open() that indexes the process's file descriptor table, which leads to the open-file entry and inode of the file.</p></div></details>
+<details class="callout question"><summary>What are file descriptors 0, 1 and 2?</summary><div class="callout-body"><p>Standard input, standard output and standard error.</p></div></details>
+<details class="callout question"><summary>How does shell output redirection work using file descriptors?</summary><div class="callout-body"><p>After fork, the child opens the target file and calls dup2(fd, 1) so descriptor 1 (stdout) refers to the file, then calls exec. The program writes to stdout as usual, but the output goes to the file.</p></div></details>
+<hr />
+<p><a href="../os/os-114-files-directories-and-paths.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-116-file-access-methods.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

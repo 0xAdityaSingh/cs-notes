@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finding First and Latest Events · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-168-finding-first-and-latest-events.html" data-default="0"> Mark as done</label><h1>Finding First and Latest Events</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 13: Dates and Time</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>"When did each user first sign up / last log in?" is a classic question. For just the <strong>timestamp</strong>, use <code>MIN()</code> / <code>MAX()</code> with <code>GROUP BY</code>. When you need the <strong>whole row</strong> of that first or latest event (which device, which page), rank the rows with <code>ROW_NUMBER()</code> and keep rank 1, or join back to the <code>MIN</code>/<code>MAX</code> result.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Timestamp only: <code>SELECT user_id, MIN(event_time), MAX(event_time) FROM events GROUP BY user_id</code>.</li>
+<li>Whole row: <code>ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY event_time DESC)</code> = 1 → latest event.</li>
+<li>Ties: <code>ROW_NUMBER</code> picks one arbitrarily; <code>RANK</code> returns all tied rows. Add a tie-breaker column for determinism.</li>
+<li>Older alternative: join to a <code>GROUP BY</code> subquery on <code>(user_id, MAX(event_time))</code>.</li>
+<li><code>ORDER BY event_time DESC LIMIT 1</code> finds the latest for <strong>one</strong> user, not per user.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>events</strong></p>
+<table>
+<thead>
+<tr>
+<th>user_id</th>
+<th>event_time</th>
+<th>device</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>2024-01-05 09:00:00</td>
+<td>web</td>
+</tr>
+<tr>
+<td>1</td>
+<td>2024-02-10 18:30:00</td>
+<td>ios</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2024-01-20 08:15:00</td>
+<td>android</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2024-01-20 12:00:00</td>
+<td>web</td>
+</tr>
+<tr>
+<td>3</td>
+<td>2024-03-01 07:45:00</td>
+<td>ios</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sql">-- First and latest timestamps
+SELECT user_id, MIN(event_time) AS first_seen, MAX(event_time) AS last_seen
+FROM events
+GROUP BY user_id;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>user_id</th>
+<th>first_seen</th>
+<th>last_seen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>2024-01-05 09:00:00</td>
+<td>2024-02-10 18:30:00</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2024-01-20 08:15:00</td>
+<td>2024-01-20 12:00:00</td>
+</tr>
+<tr>
+<td>3</td>
+<td>2024-03-01 07:45:00</td>
+<td>2024-03-01 07:45:00</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sql">-- Latest event row (with its device) per user
+WITH ranked AS (
+    SELECT user_id, event_time, device,
+           ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY event_time DESC) AS rn
+    FROM events
+)
+SELECT user_id, event_time, device FROM ranked WHERE rn = 1;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>user_id</th>
+<th>event_time</th>
+<th>device</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>2024-02-10 18:30:00</td>
+<td>ios</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2024-01-20 12:00:00</td>
+<td>web</td>
+</tr>
+<tr>
+<td>3</td>
+<td>2024-03-01 07:45:00</td>
+<td>ios</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Why can't you just add <code>device</code> to <code>SELECT user_id, MAX(event_time), device ... GROUP BY user_id</code>?</summary><div class="callout-body"><p><code>device</code> isn't aggregated or grouped, so under ONLY_FULL_GROUP_BY MySQL rejects it, and without that mode it returns a device from an arbitrary row, not necessarily the latest one.</p></div></details>
+<details class="callout question"><summary>How do you get the latest row per group with window functions?</summary><div class="callout-body"><p>Number rows within each group in descending time order with <code>ROW_NUMBER() OVER (PARTITION BY group ORDER BY time DESC)</code> in a CTE, then keep rows where the number is 1.</p></div></details>
+<details class="callout question"><summary>ROW_NUMBER vs RANK for 'latest event'?</summary><div class="callout-body"><p>ROW_NUMBER returns exactly one row per group even when two events share the same timestamp; RANK returns all tied rows. Pick based on whether ties should all appear.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-167-filtering-with-date-ranges.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-169-calculating-date-differences-datediff-timestampdiff.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

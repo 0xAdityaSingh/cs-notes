@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deadlock Detection · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-062-deadlock-detection.html" data-default="0"> Mark as done</label><h1>Deadlock Detection</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 7: Deadlock, Starvation, and Concurrency Bugs</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Deadlock detection</strong> lets deadlocks happen, then <strong>periodically checks</strong> for them. For single-instance resources it searches for a <strong>cycle in the wait-for graph</strong>. For multiple instances it uses a <strong>Banker's-like algorithm</strong> with the current requests instead of max claims.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Single instance: cycle detection in the wait-for graph, O(n²).</li>
+<li>Multiple instances: <code>Work = Available</code>; mark processes with zero allocation as finished; repeatedly finish any process whose current <code>Request ≤ Work</code> and add its allocation to Work. <strong>Unfinished processes are deadlocked.</strong></li>
+<li>How often to run it: on every blocked request (expensive), periodically, or when CPU utilisation drops.</li>
+<li>Used by <strong>databases</strong> (wait-for graph over transactions and locks) and in debugging tools.</li>
+<li>Detection only finds deadlocks; it must be paired with <strong>recovery</strong>.</li>
+</ul>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How do you detect deadlock with single-instance resources?</summary><div class="callout-body"><p>Maintain a wait-for graph and periodically search it for cycles; any cycle is a deadlock.</p></div></details>
+<details class="callout question"><summary>How does the detection algorithm for multiple instances differ from the Banker's safety algorithm?</summary><div class="callout-body"><p>It uses each process's current outstanding Request instead of its maximum Need, and the processes left unfinished at the end are the deadlocked ones.</p></div></details>
+<details class="callout question"><summary>How often should deadlock detection run?</summary><div class="callout-body"><p>It's a trade-off: running on every blocked request finds deadlocks immediately but is costly; running periodically or when CPU utilisation drops is cheaper but lets deadlocks persist longer.</p></div></details>
+<hr />
+<p><a href="../os/os-061-bankers-algorithm.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-063-deadlock-recovery.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

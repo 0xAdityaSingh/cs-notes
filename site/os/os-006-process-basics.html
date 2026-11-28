@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Process Basics · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-006-process-basics.html" data-default="0"> Mark as done</label><h1>Process Basics</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 2: Process Management in Operating System</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A <strong>process</strong> is a <strong>program in execution</strong>. It's the OS's unit of work: the program's code plus everything needed to run it, including its current position (program counter), registers, memory (stack, heap, data) and open files.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>A program is passive (a file on disk); a process is active (running, with state).</li>
+<li>Memory layout: <strong>text</strong> (code), <strong>data</strong> (globals), <strong>heap</strong> (dynamic), <strong>stack</strong> (function calls).</li>
+<li>Each process has a unique <strong>PID</strong> and is described by a <strong>PCB</strong>.</li>
+<li>Processes are isolated: separate address spaces, communicating only via IPC.</li>
+<li>One program can have many processes (e.g. several browser windows or tabs).</li>
+</ul>
+<h2>Example</h2>
+<p><img src="../assets/layers-1401393a.svg" alt="layers-1401393a.svg" loading="lazy"></p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is a process?</summary><div class="callout-body"><p>A program in execution: its code plus its current activity, i.e. program counter, registers, stack, heap, data section and OS resources like open files.</p></div></details>
+<details class="callout question"><summary>What are the sections of a process in memory?</summary><div class="callout-body"><p>Text (code), data (initialised and uninitialised globals), heap (dynamically allocated memory) and stack (function frames, local variables, return addresses).</p></div></details>
+<details class="callout question"><summary>Can one program create multiple processes?</summary><div class="callout-body"><p>Yes. Running the same executable twice creates two independent processes with separate memory and PIDs.</p></div></details>
+<hr />
+<p><a href="../os/os-005-os-and-protection.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-007-program-vs-process-vs-thread.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

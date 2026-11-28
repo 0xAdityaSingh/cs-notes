@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Wi-Fi avoids Collisions · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-124-how-wi-fi-avoids-collisions.html" data-default="0"> Mark as done</label><h1>How Wi-Fi avoids Collisions</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 13: Wireless Networking</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Wi-Fi uses <strong>CSMA/CA (Carrier Sense Multiple Access with Collision Avoidance)</strong>. Since a radio can't detect collisions while transmitting, it tries to <strong>avoid</strong> them: listen first, wait a fixed gap (<strong>DIFS</strong>) plus a <strong>random backoff</strong>, then send, and expect an <strong>ACK</strong> after a short gap (<strong>SIFS</strong>). No ACK means assume a collision and retry with a larger backoff window. <strong>RTS/CTS</strong> handles the <strong>hidden node</strong> problem.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Carrier sense:</strong> physical (energy on the channel) and virtual (<strong>NAV</strong>, a timer set from the Duration field of overheard frames).</li>
+<li><strong>Backoff:</strong> a random number of slots from the contention window; the countdown pauses while the medium is busy.</li>
+<li><strong>Binary exponential backoff:</strong> the contention window doubles after each failed attempt (up to a maximum).</li>
+<li><strong>SIFS &lt; DIFS</strong>, so an ACK always gets the medium before any new transmission.</li>
+<li><strong>Hidden node:</strong> A and C both reach the AP but can't hear each other, so their frames collide at the AP.</li>
+<li><strong>RTS/CTS:</strong> the sender asks (RTS), the AP grants (CTS); everyone hearing the CTS stays silent for the stated duration.</li>
+<li>Wi-Fi 6 adds <strong>OFDMA</strong> scheduling by the AP, reducing contention. More in <a href="../cn/cn-021-medium-access-and-csma.html">Medium Access and CSMA</a>.</li>
+</ul>
+<h2>Example</h2>
+<p>One successful transmission (durations not to scale):</p>
+<p><img src="../assets/gantt-7d28964d.svg" alt="gantt-7d28964d.svg" loading="lazy"></p>
+<p>Hidden-node fix with RTS/CTS:</p>
+<pre class="mermaid">sequenceDiagram
+    participant A as Station A
+    participant AP as Access point
+    participant C as Station C (can't hear A)
+    A-&gt;&gt;AP: RTS (duration)
+    AP-&gt;&gt;A: CTS (duration)
+    AP--&gt;&gt;C: CTS overheard, C sets NAV and stays silent
+    A-&gt;&gt;AP: DATA
+    AP-&gt;&gt;A: ACK
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How does CSMA/CA differ from CSMA/CD?</summary><div class="callout-body"><p>CSMA/CD (wired Ethernet) transmits and detects collisions while sending, then backs off. CSMA/CA (Wi-Fi) tries to avoid collisions beforehand with inter-frame spaces, random backoff and optional RTS/CTS, and infers collisions from missing ACKs.</p></div></details>
+<details class="callout question"><summary>What is the hidden node problem and how does RTS/CTS solve it?</summary><div class="callout-body"><p>Two stations can both reach the AP but can't hear each other, so carrier sense fails and their frames collide at the AP. With RTS/CTS the AP's CTS is heard by every station in its range, so hidden stations defer for the announced duration.</p></div></details>
+<details class="callout question"><summary>Why is SIFS shorter than DIFS?</summary><div class="callout-body"><p>So that the response frames of an ongoing exchange (ACK, CTS) get priority over stations waiting to start a new transmission, keeping the exchange atomic.</p></div></details>
+<hr />
+<p><a href="../cn/cn-123-why-wi-fi-speed-drops-in-real-life.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-125-wi-fi-frame-types.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare-and-Swap · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-045-compare-and-swap.html" data-default="0"> Mark as done</label><h1>Compare-and-Swap</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 6: Process Synchronization and Concurrency Control</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Compare-and-Swap (CAS)</strong> atomically checks whether a memory location still holds an <strong>expected</strong> value and, only if it does, replaces it with a <strong>new</strong> value. It returns whether it succeeded (or the old value). CAS is the foundation of most <strong>lock-free</strong> algorithms.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Semantics: <code>if (*addr == expected) { *addr = new; return true; } return false;</code>, all atomically.</li>
+<li>Typical pattern: read → compute → CAS; <strong>retry in a loop</strong> if someone changed it meanwhile.</li>
+<li>x86 <code>CMPXCHG</code>; C++ <code>compare_exchange_weak/strong</code>; Java <code>AtomicInteger.compareAndSet</code>.</li>
+<li>More powerful than TAS: can implement any lock-free data structure (consensus number ∞).</li>
+<li><strong>ABA problem:</strong> value changes A → B → A, and CAS wrongly succeeds. Fixed with version tags or hazard pointers.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-cpp">#include &lt;atomic&gt;
+std::atomic&lt;int&gt; counter{0};
+
+void increment() {
+    int old = counter.load();
+    while (!counter.compare_exchange_weak(old, old + 1))
+        ;  // 'old' is refreshed on failure; retry
+}
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How does compare-and-swap work?</summary><div class="callout-body"><p>It atomically compares the value at an address with an expected value and, if equal, writes a new value. Otherwise it fails and (usually) reports the current value.</p></div></details>
+<details class="callout question"><summary>What is the ABA problem?</summary><div class="callout-body"><p>A thread reads A, gets delayed, and meanwhile another thread changes the value to B and back to A. The first thread's CAS succeeds even though the state changed. Version counters or tagged pointers prevent it.</p></div></details>
+<details class="callout question"><summary>CAS vs test-and-set?</summary><div class="callout-body"><p>TAS can only set a flag; CAS can conditionally install any value, so it supports lock-free counters, stacks and queues, not just locks.</p></div></details>
+<hr />
+<p><a href="../os/os-044-test-and-set.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-046-locks-mutexes-and-types-of-locks.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

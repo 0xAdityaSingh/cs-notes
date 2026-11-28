@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 140" width="600" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<text x="60" y="35.0" font-size="14" fill="#94a3b8" text-anchor="end">core 1</text>
+<rect x="71.0" y="10" width="508.0" height="40" rx="6" fill="#8b5cf6"/>
+<text x="325.0" y="35.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">A</text>
+<text x="60" y="85.0" font-size="14" fill="#94a3b8" text-anchor="end">core 2</text>
+<rect x="71.0" y="60" width="508.0" height="40" rx="6" fill="#0ea5e9"/>
+<text x="325.0" y="85.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">B</text>
+<line x1="70" y1="102" x2="580.0" y2="102" stroke="#94a3b8"/>
+<line x1="70.0" y1="100" x2="70.0" y2="107" stroke="#94a3b8"/>
+<text x="70.0" y="122" font-size="12" fill="#94a3b8" text-anchor="middle">0</text>
+<line x1="580.0" y1="100" x2="580.0" y2="107" stroke="#94a3b8"/>
+<text x="580.0" y="122" font-size="12" fill="#94a3b8" text-anchor="middle">6</text>
+</svg>

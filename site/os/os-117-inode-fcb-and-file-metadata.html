@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inode, FCB, and File Metadata · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-117-inode-fcb-and-file-metadata.html" data-default="0"> Mark as done</label><h1>Inode, FCB, and File Metadata</h1>
+<p><span class="badge topic">Operating Systems</span> <span class="badge topic">Module 12: File System in Operating System</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Every file has a <strong>File Control Block (FCB)</strong> holding its <strong>metadata</strong>: permissions, owner, size, timestamps and the location of its data blocks. In UNIX file systems the FCB is called an <strong>inode</strong>. Notably, the inode does <strong>not</strong> store the file's name: names live in directory entries that point to the inode number.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Inode contents: file type, permissions, owner UID/GID, size, link count, timestamps (<code>atime</code>, <code>mtime</code>, <code>ctime</code>), and <strong>block pointers</strong>.</li>
+<li>Classic ext2/ext3 inode: <strong>12 direct</strong> pointers, <strong>1 single indirect</strong>, <strong>1 double indirect</strong>, <strong>1 triple indirect</strong>.</li>
+<li>Small files are fast (direct pointers); large files are still supported through indirection.</li>
+<li>Inodes are numbered; <code>ls -i</code> shows the inode number, <code>stat</code> shows the metadata.</li>
+<li>A file system can run out of <strong>inodes</strong> even when it has free space (many tiny files).</li>
+<li>ext4 replaces indirect pointers with <strong>extents</strong> (start block + length) for large contiguous runs.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Maximum file size</strong>, 4 KB blocks and 4-byte block pointers, so one block holds 4096 / 4 = <strong>1024</strong> pointers:</p>
+<table>
+<thead>
+<tr>
+<th>Pointer type</th>
+<th>Blocks reachable</th>
+<th>Data size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12 direct</td>
+<td>12</td>
+<td>48 KB</td>
+</tr>
+<tr>
+<td>1 single indirect</td>
+<td>1024</td>
+<td>4 MB</td>
+</tr>
+<tr>
+<td>1 double indirect</td>
+<td>1024² = 1,048,576</td>
+<td>4 GB</td>
+</tr>
+<tr>
+<td>1 triple indirect</td>
+<td>1024³ = 1,073,741,824</td>
+<td>4 TB</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Total ≈ 4 TB + 4 GB + 4 MB + 48 KB</strong> (in practice capped by other limits, such as a 32-bit size field).</p>
+<pre class="mermaid">flowchart LR
+    I[Inode] --&gt; D[&quot;12 direct pointers&quot;] --&gt; DB[(data blocks)]
+    I --&gt; S[Single indirect] --&gt; SB[&quot;block of 1024 pointers&quot;] --&gt; DB
+    I --&gt; DD[Double indirect] --&gt; L1[pointer block] --&gt; L2[pointer block] --&gt; DB
+    I --&gt; T[Triple indirect] --&gt; T1[pointer block] --&gt; T2[pointer block] --&gt; T3[pointer block] --&gt; DB
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is an inode?</summary><div class="callout-body"><p>The UNIX file control block: an on-disk structure storing a file's metadata (type, permissions, owner, size, timestamps, link count) and pointers to its data blocks. It doesn't store the filename.</p></div></details>
+<details class="callout question"><summary>Where is a file's name stored if not in the inode?</summary><div class="callout-body"><p>In directory entries, which map names to inode numbers. That's why one inode can have several names (hard links).</p></div></details>
+<details class="callout question"><summary>With 4 KB blocks and 4-byte pointers, how much data can a single indirect block address?</summary><div class="callout-body"><p>One block holds 1024 pointers, each to a 4 KB block, so 1024 × 4 KB = 4 MB.</p></div></details>
+<hr />
+<p><a href="../os/os-116-file-access-methods.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-118-hard-link-vs-soft-link.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

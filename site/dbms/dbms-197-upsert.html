@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UPSERT · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-197-upsert.html" data-default="0"> Mark as done</label><h1>UPSERT</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 16: Data Modification and Schema Evolution</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>An <strong>UPSERT</strong> inserts a row, or <strong>updates it if it already exists</strong> (by primary key or unique key), in a single atomic statement. In MySQL this is <code>INSERT ... ON DUPLICATE KEY UPDATE</code>. It avoids the race in "SELECT to check, then INSERT or UPDATE", where two clients can both see "not found" and collide.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Triggers on a duplicate <strong>PRIMARY KEY or any UNIQUE index</strong>.</li>
+<li>MySQL 8.0.19+: refer to the new values with a row alias: <code>INSERT ... VALUES (...) AS new ON DUPLICATE KEY UPDATE qty = qty + new.qty</code>. The older <code>VALUES(col)</code> function is deprecated.</li>
+<li><code>ROW_COUNT()</code> returns 1 for an insert, 2 for an update, 0 if the row was unchanged.</li>
+<li><code>REPLACE INTO</code> is different: it <strong>deletes</strong> the old row and inserts a new one (fires delete triggers, resets columns you didn't specify, can cascade foreign keys).</li>
+<li>PostgreSQL / SQLite syntax: <code>INSERT ... ON CONFLICT (key) DO UPDATE SET col = excluded.col</code>.</li>
+<li>With multiple unique keys, a row matching <strong>different</strong> existing rows on each key gives unpredictable results; avoid that design.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-sql">CREATE TABLE inventory (
+    product_id INT PRIMARY KEY,
+    qty        INT NOT NULL
+);
+INSERT INTO inventory VALUES (1, 10), (2, 5);
+
+-- receive stock: add to existing, insert new products
+INSERT INTO inventory (product_id, qty)
+VALUES (1, 3), (3, 7) AS new
+ON DUPLICATE KEY UPDATE qty = inventory.qty + new.qty;
+
+SELECT * FROM inventory;
+-- (1, 13), (2, 5), (3, 7)
+</code></pre>
+<pre class="mermaid">flowchart TD
+    A[&quot;INSERT row&quot;] --&gt; B{&quot;PK or UNIQUE value already exists?&quot;}
+    B --&gt;|No| C[Insert new row]
+    B --&gt;|Yes| D[&quot;Run the ON DUPLICATE KEY UPDATE assignments on the existing row&quot;]
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How do you write an upsert in MySQL?</summary><div class="callout-body"><p>INSERT INTO t (cols) VALUES (...) AS new ON DUPLICATE KEY UPDATE col = new.col (MySQL 8.0.19+), or with the older VALUES(col) function. It inserts, or updates the row whose primary or unique key collides.</p></div></details>
+<details class="callout question"><summary>Why is an upsert better than SELECT then INSERT/UPDATE?</summary><div class="callout-body"><p>The check-then-act version has a race: two transactions can both see no row and both insert (one fails), or interleave updates. The upsert is a single atomic statement handled by the storage engine with the right locks.</p></div></details>
+<details class="callout question"><summary>REPLACE INTO vs ON DUPLICATE KEY UPDATE?</summary><div class="callout-body"><p>REPLACE deletes the conflicting row and inserts a new one: columns not supplied revert to defaults, delete triggers fire, ON DELETE CASCADE can remove child rows, and AUTO_INCREMENT ids may change. ON DUPLICATE KEY UPDATE modifies the existing row in place.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-196-insert.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-198-update.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

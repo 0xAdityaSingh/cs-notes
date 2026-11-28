@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Java Basics · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="oops/oops-001-java-basics.html" data-default="0"> Mark as done</label><h1>Java Basics</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">OOPs</span> <span class="badge topic">Module 1: Introduction to OOPS</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Java</strong> is a statically typed, object-oriented language that compiles source code (<code>.java</code>) into <strong>bytecode</strong> (<code>.class</code>), which runs on the <strong>Java Virtual Machine (JVM)</strong>. Because the JVM exists for every platform, the same bytecode runs anywhere: <em>write once, run anywhere</em>. C++, by contrast, compiles straight to native machine code for one platform.</p>
+<p>Every Java program lives inside classes; execution starts at <code>public static void main(String[] args)</code>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>JDK</strong> (Development Kit) = compiler <code>javac</code> + tools + JRE. <strong>JRE</strong> (Runtime Environment) = JVM + standard library. <strong>JVM</strong> = executes bytecode, with a JIT compiler and garbage collector.</li>
+<li><strong>Primitive types:</strong> <code>byte</code>, <code>short</code>, <code>int</code>, <code>long</code>, <code>float</code>, <code>double</code>, <code>char</code> (16-bit Unicode), <code>boolean</code>. Sizes are fixed on every platform, unlike C++ where <code>int</code>/<code>long</code> sizes vary.</li>
+<li><strong>Everything else is a reference type</strong> (objects, arrays, <code>String</code>). Java has references but no pointer arithmetic.</li>
+<li><strong><code>String</code> is immutable;</strong> compare contents with <code>.equals()</code>, not <code>==</code> (which compares references). In C++, <code>std::string</code> is mutable and <code>==</code> compares contents.</li>
+<li><strong>Arrays</strong> are objects with a <code>.length</code> field and bounds checking (<code>ArrayIndexOutOfBoundsException</code>). C++ raw arrays have no bounds checks; <code>std::vector::at()</code> does.</li>
+<li><strong>Memory</strong> is managed by the <strong>garbage collector</strong>: there is no <code>delete</code> and no destructor. C++ uses RAII and destructors.</li>
+<li>Control flow (<code>if</code>, <code>switch</code>, <code>for</code>, enhanced <code>for</code>, <code>while</code>, <code>do-while</code>) looks almost identical in both languages.</li>
+</ul>
+<h2>Example</h2>
+<p>The same small program in both languages: types, a string, an array and a loop.</p>
+<p><strong>Java</strong></p>
+<pre><code class="language-java">public class Main {
+    public static void main(String[] args) {
+        int count = 3;
+        double price = 19.5;
+        boolean inStock = true;
+        String name = &quot;Pen&quot;;
+
+        int[] marks = {90, 75, 82};
+        int total = 0;
+        for (int m : marks) {
+            total += m;
+        }
+
+        System.out.println(name + &quot; x&quot; + count + &quot; in stock: &quot; + inStock);
+        System.out.println(&quot;Price: &quot; + price);
+        System.out.println(&quot;Total marks: &quot; + total + &quot; of &quot; + marks.length + &quot; subjects&quot;);
+
+        String a = new String(&quot;hi&quot;);
+        String b = new String(&quot;hi&quot;);
+        System.out.println(a == b);        // false: different objects
+        System.out.println(a.equals(b));   // true: same contents
+    }
+}
+</code></pre>
+<p><strong>C++</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+int main() {
+    int count = 3;
+    double price = 19.5;
+    bool inStock = true;
+    std::string name = &quot;Pen&quot;;
+
+    std::vector&lt;int&gt; marks = {90, 75, 82};
+    int total = 0;
+    for (int m : marks) {
+        total += m;
+    }
+
+    std::cout &lt;&lt; name &lt;&lt; &quot; x&quot; &lt;&lt; count &lt;&lt; &quot; in stock: &quot; &lt;&lt; std::boolalpha &lt;&lt; inStock &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;Price: &quot; &lt;&lt; price &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;Total marks: &quot; &lt;&lt; total &lt;&lt; &quot; of &quot; &lt;&lt; marks.size() &lt;&lt; &quot; subjects&quot; &lt;&lt; std::endl;
+
+    std::string a = &quot;hi&quot;;
+    std::string b = &quot;hi&quot;;
+    std::cout &lt;&lt; (a == b) &lt;&lt; std::endl;   // true: std::string compares contents
+}
+</code></pre>
+<pre class="mermaid">flowchart LR
+    A[&quot;Main.java&quot;] --&gt;|javac| B[&quot;Main.class (bytecode)&quot;]
+    B --&gt;|JVM: interpreter + JIT| C[&quot;Runs on any OS&quot;]
+    D[&quot;main.cpp&quot;] --&gt;|g++| E[&quot;Native executable&quot;]
+    E --&gt; F[&quot;Runs on one OS/CPU&quot;]
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is the difference between JDK, JRE and JVM?</summary><div class="callout-body"><p>The JVM executes bytecode. The JRE is the JVM plus the standard class libraries, enough to run Java programs. The JDK is the JRE plus development tools like the javac compiler and debugger, needed to build programs.</p></div></details>
+<details class="callout question"><summary>Why does <code>==</code> on two Strings sometimes return false even when they look equal?</summary><div class="callout-body"><p><code>==</code> compares references (whether both variables point to the same object). Two separately created String objects with the same characters are different objects. Use <code>.equals()</code> to compare contents.</p></div></details>
+<details class="callout question"><summary>Why is Java called platform independent while C++ is not?</summary><div class="callout-body"><p>Java compiles to bytecode for the JVM, and a JVM exists for each platform, so the same .class file runs everywhere. C++ compiles to native machine code for a specific OS and CPU, so it must be recompiled per platform.</p></div></details>
+<hr />
+<p><a href="../oops/00-oops-index.html">OOPs</a> · <a href="../oops/oops-002-what-is-oops.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

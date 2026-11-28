@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signals in Operating Systems · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-079-signals-in-operating-systems.html" data-default="0"> Mark as done</label><h1>Signals in Operating Systems</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 8: System Calls and Inter-Process Communication</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A <strong>signal</strong> is a small <strong>asynchronous notification</strong> sent to a process to tell it an event happened, like Ctrl+C (<code>SIGINT</code>), a child exiting (<code>SIGCHLD</code>) or an illegal memory access (<code>SIGSEGV</code>). The process can take the <strong>default action</strong>, <strong>ignore</strong> the signal, or <strong>catch</strong> it with a handler.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Common signals: <code>SIGINT</code> (Ctrl+C), <code>SIGTERM</code> (polite kill), <code>SIGKILL</code> (force kill), <code>SIGSEGV</code>, <code>SIGCHLD</code>, <code>SIGPIPE</code>, <code>SIGALRM</code>, <code>SIGSTOP</code>/<code>SIGCONT</code>, <code>SIGHUP</code>.</li>
+<li><strong><code>SIGKILL</code> and <code>SIGSTOP</code> can't be caught, blocked or ignored.</strong></li>
+<li>Default actions: terminate, terminate + core dump, ignore, stop, continue.</li>
+<li>Sent with <code>kill(pid, sig)</code>, <code>raise()</code>, the <code>kill</code> command, or by the kernel.</li>
+<li>Handlers set with <code>sigaction()</code>; they must only call <strong>async-signal-safe</strong> functions (no <code>printf</code>, <code>malloc</code>).</li>
+<li>Signals can be <strong>blocked</strong> (masked) and stay pending until unblocked.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-c">#include &lt;signal.h&gt;
+volatile sig_atomic_t stop = 0;
+void on_sigint(int sig) { stop = 1; }       // just set a flag
+
+int main() {
+    struct sigaction sa = {0};
+    sa.sa_handler = on_sigint;
+    sigaction(SIGINT, &amp;sa, NULL);
+    while (!stop) { /* work */ }
+    puts(&quot;clean shutdown&quot;);
+}
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is a signal?</summary><div class="callout-body"><p>A software interrupt delivered to a process to notify it of an event; the process handles it with the default action, ignores it, or runs a custom handler.</p></div></details>
+<details class="callout question"><summary>Difference between SIGTERM and SIGKILL?</summary><div class="callout-body"><p>SIGTERM asks the process to terminate and can be caught for a graceful shutdown. SIGKILL immediately kills the process and can't be caught, blocked or ignored.</p></div></details>
+<details class="callout question"><summary>Why should signal handlers be minimal?</summary><div class="callout-body"><p>They can interrupt the program anywhere, including inside malloc or printf. Calling non-async-signal-safe functions can corrupt state or deadlock, so handlers usually just set a flag.</p></div></details>
+<hr />
+<p><a href="../os/os-078-memory-mapped-files-and-mmap.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-080-sockets-in-operating-systems.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

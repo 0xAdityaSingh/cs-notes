@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adapter Pattern · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-016-adapter-pattern.html" data-default="0"> Mark as done</label><h1>Adapter Pattern</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 5: Structural Design Patterns</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The <strong>Adapter</strong> pattern lets two classes with <strong>incompatible interfaces</strong> work together. An adapter <strong>wraps</strong> an existing class (the <em>adaptee</em>) and exposes the interface the client expects (the <em>target</em>), translating each call. It's the software version of a travel plug adapter.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Participants: <strong>Target</strong> (interface the client uses), <strong>Adaptee</strong> (existing class with the wrong interface), <strong>Adapter</strong> (implements Target, delegates to Adaptee).</li>
+<li><strong>Object adapter:</strong> holds an adaptee instance (composition). Preferred, works with subclasses of the adaptee.</li>
+<li><strong>Class adapter:</strong> inherits from both target and adaptee (multiple inheritance). Less flexible.</li>
+<li>Typical use: integrating a <strong>third-party SDK</strong> or <strong>legacy code</strong> you can't change.</li>
+<li>The adapter only converts the interface; it shouldn't add new behaviour.</li>
+<li>Follows the <strong>Open/Closed Principle</strong>: add adapters without touching client or adaptee code.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Problem:</strong> the app talks to a <code>PaymentProcessor</code> interface that takes rupees, but a third-party SDK only offers <code>makeCharge(paise)</code>.</p>
+<pre class="mermaid">classDiagram
+    class PaymentProcessor {
+        &lt;&lt;interface&gt;&gt;
+        +pay(double rupees)
+    }
+    class StripeSdk {
+        +makeCharge(long paise)
+    }
+    class StripeAdapter {
+        -StripeSdk sdk
+        +pay(double rupees)
+    }
+    PaymentProcessor &lt;|.. StripeAdapter
+    StripeAdapter --&gt; StripeSdk
+    Checkout --&gt; PaymentProcessor
+</pre>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+
+// Target: what our code expects
+class PaymentProcessor {
+public:
+    virtual void pay(double rupees) = 0;
+    virtual ~PaymentProcessor() = default;
+};
+
+// Adaptee: third-party code we can't change
+class StripeSdk {
+public:
+    void makeCharge(long paise) { std::cout &lt;&lt; &quot;Stripe charged &quot; &lt;&lt; paise &lt;&lt; &quot; paise&quot; &lt;&lt; std::endl; }
+};
+
+// Adapter: translates pay(rupees) into makeCharge(paise)
+class StripeAdapter : public PaymentProcessor {
+    StripeSdk sdk;
+public:
+    void pay(double rupees) override { sdk.makeCharge(static_cast&lt;long&gt;(rupees * 100)); }
+};
+
+class Checkout {
+    std::unique_ptr&lt;PaymentProcessor&gt; processor;
+public:
+    explicit Checkout(std::unique_ptr&lt;PaymentProcessor&gt; p) : processor(std::move(p)) {}
+    void complete(double amount) { processor-&gt;pay(amount); }
+};
+
+int main() {
+    Checkout checkout(std::make_unique&lt;StripeAdapter&gt;());
+    checkout.complete(499.50);   // Stripe charged 49950 paise
+}
+</code></pre>
+<p><strong>When to use:</strong> reusing an existing class whose interface doesn't match, especially third-party or legacy code.<br />
+<strong>Pitfalls:</strong> a chain of adapters on adapters is a sign the interfaces should be redesigned; don't sneak business logic into the adapter.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What problem does the Adapter pattern solve?</summary><div class="callout-body"><p>It lets a client use a class whose interface is incompatible with what the client expects, by wrapping that class in an adapter that implements the expected interface and translates calls.</p></div></details>
+<details class="callout question"><summary>Object adapter vs class adapter?</summary><div class="callout-body"><p>An object adapter holds an instance of the adaptee and delegates to it (composition), so it works with any subclass of the adaptee. A class adapter inherits from both the target and the adaptee (multiple inheritance), which ties it to one concrete adaptee class.</p></div></details>
+<details class="callout question"><summary>Adapter vs Decorator vs Proxy vs Facade?</summary><div class="callout-body"><p>All wrap other objects, but for different reasons. Adapter changes the interface to one the client expects. Decorator keeps the same interface and adds behaviour. Proxy keeps the same interface and controls access (lazy loading, security, caching). Facade provides a new, simpler interface over a whole subsystem of many classes.</p></div></details>
+<hr />
+<p><a href="../lld/lld-015-prototype-pattern.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-017-decorator-pattern.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NULL Handling in SQL: IS NULL, IS NOT NULL, IF NULL(), and COALESCE() · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-137-null-handling-in-sql-is-null-is-not-null-if-null-and-coalesce.html" data-default="0"> Mark as done</label><h1>NULL Handling in SQL: IS NULL, IS NOT NULL, IF NULL(), and COALESCE()</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 11: Functions (Math and Conditional)</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>NULL means "unknown" or "missing"</strong>, not zero or empty. Any comparison with NULL (<code>= NULL</code>, <code>&lt;&gt; NULL</code>, <code>&gt; NULL</code>) gives <strong>UNKNOWN</strong>, and <code>WHERE</code> keeps only rows where the condition is <strong>TRUE</strong>. So you test for NULL with <code>IS NULL</code> / <code>IS NOT NULL</code>, and replace it with <code>IFNULL</code> or <code>COALESCE</code>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>SQL uses <strong>three-valued logic</strong>: TRUE, FALSE, UNKNOWN. <code>NULL = NULL</code> is UNKNOWN, not TRUE.</li>
+<li><code>WHERE col = NULL</code> never matches anything; use <code>WHERE col IS NULL</code>.</li>
+<li>MySQL's <strong>null-safe equality</strong> <code>a &lt;=&gt; b</code> is TRUE when both are NULL (standard: <code>IS NOT DISTINCT FROM</code>).</li>
+<li><code>COALESCE(a, b, c)</code> returns the first non-NULL argument; <code>IFNULL(a, b)</code> is the two-argument form.</li>
+<li>Aggregates <strong>ignore NULLs</strong>: <code>AVG(col)</code> divides by the non-NULL count; <code>COUNT(col)</code> skips NULLs but <code>COUNT(*)</code> counts every row.</li>
+<li><strong>NOT IN trap:</strong> <code>x NOT IN (1, NULL)</code> is never TRUE, so a NULL in a subquery result returns no rows. Use <code>NOT EXISTS</code> instead.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart LR
+    A[&quot;WHERE condition&quot;] --&gt; B{&quot;Result?&quot;}
+    B --&gt;|TRUE| K[&quot;Row kept&quot;]
+    B --&gt;|FALSE| X[&quot;Row dropped&quot;]
+    B --&gt;|&quot;UNKNOWN (NULL involved)&quot;| X
+</pre>
+<pre><code class="language-sql">SELECT name, phone,
+       phone IS NULL               AS missing,
+       IFNULL(phone, 'not given')  AS phone_display,
+       COALESCE(phone, email, 'no contact') AS best_contact
+FROM customers;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>phone</th>
+<th>missing</th>
+<th>phone_display</th>
+<th>best_contact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Asha</td>
+<td>98765</td>
+<td>0</td>
+<td>98765</td>
+<td>98765</td>
+</tr>
+<tr>
+<td>Ravi</td>
+<td>NULL</td>
+<td>1</td>
+<td>not given</td>
+<td>ravi@mail.com</td>
+</tr>
+<tr>
+<td>Mina</td>
+<td>NULL</td>
+<td>1</td>
+<td>not given</td>
+<td>no contact</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Why does <code>WHERE phone = NULL</code> return no rows?</summary><div class="callout-body"><p>Comparing anything with NULL yields UNKNOWN, not TRUE, and WHERE only keeps TRUE rows. Use <code>WHERE phone IS NULL</code>.</p></div></details>
+<details class="callout question"><summary>COUNT(*) vs COUNT(column)?</summary><div class="callout-body"><p>COUNT(*) counts all rows. COUNT(column) counts only rows where that column is not NULL.</p></div></details>
+<details class="callout question"><summary>Why can NOT IN with a subquery return no rows at all?</summary><div class="callout-body"><p>If the subquery returns a NULL, <code>x NOT IN (..., NULL)</code> evaluates to UNKNOWN for every x, so nothing passes the filter. NOT EXISTS, or filtering NULLs out of the subquery, avoids this.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-136-greatest-least-and-if-null.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-138-call-count-between-pairs.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

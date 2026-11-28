@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Basic Cryptography Terms · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-105-basic-cryptography-terms.html" data-default="0"> Mark as done</label><h1>Basic Cryptography Terms</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 12: Cryptography and Secure Protocols</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A small vocabulary covers most cryptography discussions: <strong>plaintext</strong>, <strong>ciphertext</strong>, <strong>key</strong>, <strong>cipher</strong>, <strong>encryption</strong>, <strong>decryption</strong>, <strong>nonce/IV</strong>, <strong>salt</strong>, <strong>key space</strong> and <strong>cryptanalysis</strong>. Knowing them precisely makes protocol explanations much easier.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Cipher:</strong> the algorithm that encrypts and decrypts. <strong>Block ciphers</strong> (AES) work on fixed-size blocks; <strong>stream ciphers</strong> (ChaCha20) on a keystream.</li>
+<li><strong>Key:</strong> secret input to the cipher; <strong>key length</strong> sets the key space (AES-128 has 2^128 keys).</li>
+<li><strong>Nonce / IV:</strong> a value used once per message so the same plaintext doesn't produce the same ciphertext. Must never repeat with the same key in GCM or ChaCha20.</li>
+<li><strong>Salt:</strong> random value added before hashing passwords, so identical passwords hash differently and precomputed (rainbow) tables fail.</li>
+<li><strong>Cryptanalysis:</strong> breaking ciphers; <strong>brute force</strong> tries every key.</li>
+<li><strong>Encoding (Base64) is not encryption:</strong> anyone can reverse it, no key involved.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart LR
+    P[Plaintext] --&gt; E[&quot;Encrypt (cipher + key + nonce)&quot;]
+    E --&gt; C[Ciphertext]
+    C --&gt; D[&quot;Decrypt (cipher + key + nonce)&quot;]
+    D --&gt; P2[Plaintext]
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Difference between encoding, encryption and hashing?</summary><div class="callout-body"><p>Encoding (Base64, URL encoding) changes representation and is reversible by anyone. Encryption is reversible only with the key. Hashing is one-way: it produces a fixed-size digest that can't be reversed.</p></div></details>
+<details class="callout question"><summary>What is a nonce or IV and why must it not repeat?</summary><div class="callout-body"><p>A per-message unique value fed to the cipher so identical plaintexts produce different ciphertexts. Reusing a nonce with the same key in modes like AES-GCM leaks plaintext relationships and can break authentication.</p></div></details>
+<details class="callout question"><summary>What is a salt?</summary><div class="callout-body"><p>A random value stored with a password hash and mixed in before hashing, so identical passwords get different hashes and precomputed rainbow-table attacks become useless.</p></div></details>
+<hr />
+<p><a href="../cn/cn-104-security-goals-of-cryptography.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-106-symmetric-encryption.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

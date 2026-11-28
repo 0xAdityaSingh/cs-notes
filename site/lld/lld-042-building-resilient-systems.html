@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building Resilient Systems · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-042-building-resilient-systems.html" data-default="0"> Mark as done</label><h1>Building Resilient Systems</h1>
+<p><span class="badge pro">Pro</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 9: Exceptions and Error Handling</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Resilient</strong> systems keep working, or fail gracefully, when dependencies are slow or down. The core toolkit: <strong>timeouts</strong> so calls don't hang, <strong>retries with exponential backoff and jitter</strong> for transient errors, <strong>circuit breakers</strong> to stop hammering a failing service, <strong>bulkheads</strong> to isolate failures, <strong>idempotency</strong> so retries are safe, and <strong>fallbacks</strong> when all else fails.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Timeouts:</strong> every remote call needs one; no timeout means a slow dependency eventually blocks all your threads.</li>
+<li><strong>Retries:</strong> only for transient errors (timeouts, 503) and only on <strong>idempotent</strong> operations; cap the attempts.</li>
+<li><strong>Exponential backoff + jitter:</strong> delay = random(0, base · 2^attempt), capped. Jitter prevents synchronized retry storms.</li>
+<li><strong>Circuit breaker:</strong> CLOSED → (failures exceed threshold) → OPEN (fail fast) → (cool-down) → HALF-OPEN (trial call) → CLOSED or OPEN.</li>
+<li><strong>Bulkhead:</strong> separate thread pools / connection pools per dependency so one slow service can't starve the rest.</li>
+<li><strong>Idempotency keys:</strong> the server stores the result per key, so a retried request returns the same result instead of charging twice.</li>
+<li><strong>Fallbacks / graceful degradation:</strong> cached data, default values, or a reduced feature set.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">stateDiagram-v2
+    direction LR
+    [*] --&gt; Closed
+    Closed --&gt; Open: failures reach threshold
+    Open --&gt; HalfOpen: cool-down elapsed
+    HalfOpen --&gt; Closed: trial call succeeds
+    HalfOpen --&gt; Open: trial call fails
+</pre>
+<p>A circuit breaker with an injectable clock (so the demo is deterministic) plus backoff with jitter:</p>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;chrono&gt;
+#include &lt;functional&gt;
+#include &lt;iostream&gt;
+#include &lt;random&gt;
+#include &lt;stdexcept&gt;
+
+class CircuitBreaker {
+public:
+    enum class State { Closed, Open, HalfOpen };
+    using Clock = std::function&lt;long long()&gt;;     // milliseconds
+
+    CircuitBreaker(int threshold, long long coolDownMs, Clock now)
+        : threshold(threshold), coolDownMs(coolDownMs), now(std::move(now)) {}
+
+    template &lt;class F&gt;
+    bool call(F f) {
+        if (state == State::Open) {
+            if (now() - openedAt &lt; coolDownMs) return false;   // fail fast
+            state = State::HalfOpen;                            // allow one trial
+        }
+        try {
+            f();
+            failures = 0;
+            state = State::Closed;
+            return true;
+        } catch (const std::exception&amp;) {
+            if (state == State::HalfOpen || ++failures &gt;= threshold) {
+                state = State::Open;
+                openedAt = now();
+            }
+            return false;
+        }
+    }
+    State getState() const { return state; }
+
+private:
+    int threshold;
+    long long coolDownMs;
+    Clock now;
+    State state = State::Closed;
+    int failures = 0;
+    long long openedAt = 0;
+};
+
+// Full-jitter exponential backoff: random in [0, min(cap, base * 2^attempt)]
+long long backoffMs(int attempt, long long baseMs, long long capMs, std::mt19937&amp; rng) {
+    long long ceiling = std::min(capMs, baseMs &lt;&lt; attempt);
+    return std::uniform_int_distribution&lt;long long&gt;(0, ceiling)(rng);
+}
+
+int main() {
+    long long fakeTime = 0;
+    CircuitBreaker cb(3, 1000, [&amp;] { return fakeTime; });
+    bool serviceUp = false;
+    auto remote = [&amp;] { if (!serviceUp) throw std::runtime_error(&quot;503&quot;); };
+
+    for (int i = 0; i &lt; 3; ++i) cb.call(remote);                  // 3 failures
+    bool openNow = cb.getState() == CircuitBreaker::State::Open;
+    bool rejected = !cb.call(remote);                              // fails fast while open
+
+    fakeTime += 1500;                                              // cool-down passes
+    serviceUp = true;
+    bool recovered = cb.call(remote) &amp;&amp; cb.getState() == CircuitBreaker::State::Closed;
+
+    std::mt19937 rng(42);
+    bool backoffOk = true;
+    for (int a = 0; a &lt; 6; ++a) {
+        long long d = backoffMs(a, 100, 2000, rng);
+        backoffOk = backoffOk &amp;&amp; d &gt;= 0 &amp;&amp; d &lt;= std::min(2000LL, 100LL &lt;&lt; a);
+        std::cout &lt;&lt; &quot;attempt &quot; &lt;&lt; a &lt;&lt; &quot; wait &quot; &lt;&lt; d &lt;&lt; &quot; ms\n&quot;;
+    }
+    std::cout &lt;&lt; std::boolalpha &lt;&lt; &quot;open=&quot; &lt;&lt; openNow &lt;&lt; &quot; rejected=&quot; &lt;&lt; rejected
+              &lt;&lt; &quot; recovered=&quot; &lt;&lt; recovered &lt;&lt; &quot;\n&quot;;
+    return (openNow &amp;&amp; rejected &amp;&amp; recovered &amp;&amp; backoffOk) ? 0 : 1;
+}
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Why add jitter to exponential backoff?</summary><div class="callout-body"><p>Without jitter, many clients that failed at the same moment retry at exactly the same times, creating synchronized load spikes (a thundering herd). Randomising the delay spreads retries out.</p></div></details>
+<details class="callout question"><summary>Explain the circuit breaker states.</summary><div class="callout-body"><p>Closed: calls pass through and failures are counted. Open: calls fail immediately without touching the dependency, for a cool-down period. Half-open: a trial call is allowed; success closes the circuit, failure reopens it.</p></div></details>
+<details class="callout question"><summary>Why must retried operations be idempotent?</summary><div class="callout-body"><p>A request may have succeeded even though the response was lost. If the operation isn't idempotent (e.g. 'charge $10'), a retry performs it twice. Idempotency keys or naturally idempotent operations make retries safe.</p></div></details>
+<hr />
+<p><a href="../lld/lld-041-exception-handling-lld.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-043-all-about-apis.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

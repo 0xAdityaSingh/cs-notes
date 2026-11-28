@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elevator System Code · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-063-elevator-system-code.html" data-default="0"> Mark as done</label><h1>Elevator System Code</h1>
+<p><span class="badge pro">Pro</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 13: Interview Problems (Part-3)</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The code simulates the design in discrete <strong>ticks</strong>: each tick, every car moves one floor toward its next stop (LOOK order) or opens its doors if it arrived. Hall calls go through a <strong>dispatch strategy</strong> (nearest suitable car) and become stops on the chosen car; car calls go straight to that car. Everything is deterministic, so the demo output is the same on every run.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Each car keeps its stops in a <code>set&lt;int&gt;</code>; LOOK picks the nearest stop <strong>in the current direction</strong>, and reverses only when none are left ahead.</li>
+<li>A car that arrives at a stop spends one tick with doors open, then continues.</li>
+<li><code>NearestCarStrategy</code> cost: distance if the car is idle or moving toward the floor, otherwise distance to the far end of its sweep and back.</li>
+<li>The dispatcher is an interface, so the system can switch strategy at runtime.</li>
+<li>The simulation runs until all cars are idle, with a safety cap on ticks.</li>
+<li>Cars in maintenance are skipped by the dispatcher.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-cpp">#include &lt;cstdlib&gt;
+#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;set&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+enum class Dir { UP, DOWN, IDLE };
+string dirName(Dir d) { return d == Dir::UP ? &quot;UP&quot; : d == Dir::DOWN ? &quot;DOWN&quot; : &quot;IDLE&quot;; }
+
+class ElevatorCar {
+public:
+    int id, floor;
+    Dir dir = Dir::IDLE;
+    bool doorsOpen = false, maintenance = false;
+    set&lt;int&gt; stops;
+    ElevatorCar(int id, int floor) : id(id), floor(floor) {}
+
+    void addStop(int f) { if (f != floor || dir != Dir::IDLE) stops.insert(f); }
+
+    // one tick of the LOOK algorithm
+    void step(int t) {
+        if (doorsOpen) { doorsOpen = false; cout &lt;&lt; &quot;t=&quot; &lt;&lt; t &lt;&lt; &quot;  car &quot; &lt;&lt; id &lt;&lt; &quot; doors close at &quot; &lt;&lt; floor &lt;&lt; &quot;\n&quot;; }
+        if (stops.empty()) { dir = Dir::IDLE; return; }
+        bool above = stops.upper_bound(floor) != stops.end();
+        bool below = stops.lower_bound(floor) != stops.begin();
+        if (dir == Dir::IDLE || (dir == Dir::UP &amp;&amp; !above) || (dir == Dir::DOWN &amp;&amp; !below))
+            dir = above &amp;&amp; (dir != Dir::DOWN || !below) ? Dir::UP : Dir::DOWN;   // reverse only when nothing ahead
+        floor += dir == Dir::UP ? 1 : -1;
+        if (stops.erase(floor)) {
+            doorsOpen = true;
+            cout &lt;&lt; &quot;t=&quot; &lt;&lt; t &lt;&lt; &quot;  car &quot; &lt;&lt; id &lt;&lt; &quot; stops at floor &quot; &lt;&lt; floor &lt;&lt; &quot; (doors open)\n&quot;;
+            if (stops.empty()) dir = Dir::IDLE;
+        }
+    }
+};
+
+class DispatchStrategy {
+public:
+    virtual ~DispatchStrategy() = default;
+    virtual ElevatorCar* choose(vector&lt;unique_ptr&lt;ElevatorCar&gt;&gt;&amp; cars, int floor, Dir want) = 0;
+};
+
+class NearestCarStrategy : public DispatchStrategy {
+    int topFloor;
+    int cost(const ElevatorCar&amp; c, int floor) const {
+        if (c.dir == Dir::IDLE) return abs(c.floor - floor);
+        bool towards = (c.dir == Dir::UP &amp;&amp; floor &gt;= c.floor) || (c.dir == Dir::DOWN &amp;&amp; floor &lt;= c.floor);
+        if (towards) return abs(c.floor - floor);
+        int end = c.dir == Dir::UP ? *c.stops.rbegin() : *c.stops.begin();   // finish sweep, come back
+        return abs(c.floor - end) + abs(end - floor);
+    }
+public:
+    explicit NearestCarStrategy(int top) : topFloor(top) {}
+    ElevatorCar* choose(vector&lt;unique_ptr&lt;ElevatorCar&gt;&gt;&amp; cars, int floor, Dir) override {
+        ElevatorCar* best = nullptr; int bestCost = 1 &lt;&lt; 30;
+        for (auto&amp; c : cars)
+            if (!c-&gt;maintenance &amp;&amp; cost(*c, floor) &lt; bestCost) { bestCost = cost(*c, floor); best = c.get(); }
+        return best;
+    }
+};
+
+class ElevatorSystem {
+    vector&lt;unique_ptr&lt;ElevatorCar&gt;&gt; cars;
+    unique_ptr&lt;DispatchStrategy&gt; dispatcher;
+public:
+    int tick = 0;
+    ElevatorSystem(int nCars, unique_ptr&lt;DispatchStrategy&gt; d) : dispatcher(std::move(d)) {
+        for (int i = 1; i &lt;= nCars; i++) cars.push_back(make_unique&lt;ElevatorCar&gt;(i, 0));
+    }
+    ElevatorCar&amp; car(int id) { return *cars[id - 1]; }
+    void hallCall(int floor, Dir want) {
+        ElevatorCar* c = dispatcher-&gt;choose(cars, floor, want);
+        cout &lt;&lt; &quot;t=&quot; &lt;&lt; tick &lt;&lt; &quot; hall call floor &quot; &lt;&lt; floor &lt;&lt; &quot; &quot; &lt;&lt; dirName(want) &lt;&lt; &quot; -&gt; car &quot; &lt;&lt; c-&gt;id &lt;&lt; &quot;\n&quot;;
+        c-&gt;addStop(floor);
+    }
+    void carCall(int id, int floor) {
+        cout &lt;&lt; &quot;t=&quot; &lt;&lt; tick &lt;&lt; &quot; car &quot; &lt;&lt; id &lt;&lt; &quot; button &quot; &lt;&lt; floor &lt;&lt; &quot;\n&quot;;
+        car(id).addStop(floor);
+    }
+    bool busy() const {
+        for (auto&amp; c : cars) if (!c-&gt;stops.empty() || c-&gt;doorsOpen) return true;
+        return false;
+    }
+    void step() {
+        tick++;
+        for (auto&amp; c : cars) c-&gt;step(tick);
+    }
+    void status() const {
+        for (auto&amp; c : cars) cout &lt;&lt; &quot;  car &quot; &lt;&lt; c-&gt;id &lt;&lt; &quot;: floor &quot; &lt;&lt; c-&gt;floor &lt;&lt; &quot;, &quot; &lt;&lt; dirName(c-&gt;dir) &lt;&lt; &quot;\n&quot;;
+    }
+};
+
+int main() {
+    ElevatorSystem sys(2, make_unique&lt;NearestCarStrategy&gt;(10));
+    sys.car(2).floor = 9;            // car 2 starts high up
+
+    sys.hallCall(3, Dir::UP);        // car 1 (from 0) is closer
+    sys.hallCall(8, Dir::DOWN);      // car 2 (from 9) is closer
+    for (int i = 0; i &lt; 3; i++) sys.step();
+    sys.carCall(1, 7);               // passenger in car 1 goes up to 7
+    sys.carCall(2, 2);               // passenger in car 2 goes down to 2
+    sys.hallCall(5, Dir::UP);        // car 1 is heading up past 5
+    int cap = 50;
+    while (sys.busy() &amp;&amp; cap--) sys.step();
+    cout &lt;&lt; &quot;all idle at t=&quot; &lt;&lt; sys.tick &lt;&lt; &quot;\n&quot;;
+    sys.status();
+}
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How would you add an express elevator that only serves certain floors?</summary><div class="callout-body"><p>Give each car a set of allowed floors and make the dispatch strategy skip cars that can't serve the requested floor. The car's <code>addStop</code> can also reject floors outside its set.</p></div></details>
+<details class="callout question"><summary>How would you handle capacity limits?</summary><div class="callout-body"><p>Track load (weight sensor or passenger count) on each car. When full, the car keeps its car-call stops but ignores new hall calls, and the dispatcher excludes it until load drops.</p></div></details>
+<details class="callout question"><summary>How would you test an elevator controller?</summary><div class="callout-body"><p>Make time a discrete tick (as here) so tests are deterministic, then assert on car positions and served stops after scripted request sequences; test strategies in isolation with fake car states.</p></div></details>
+<hr />
+<p><a href="../lld/lld-062-elevator-system-design.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-064-digital-wallet-design.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

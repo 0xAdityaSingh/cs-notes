@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory Allocation APIs: malloc, free, brk, and mmap · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-084-memory-allocation-apis-malloc-free-brk-and-mmap.html" data-default="0"> Mark as done</label><h1>Memory Allocation APIs: malloc, free, brk, and mmap</h1>
+<p><span class="badge pro">Pro</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 9: Memory Management in Operating System</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><code>malloc</code> and <code>free</code> are <strong>C library</strong> functions, not system calls. The allocator manages a pool of heap memory in user space and only asks the kernel for more when it runs out, using <strong><code>brk</code>/<code>sbrk</code></strong> (grow the heap's end) for small allocations and <strong><code>mmap</code></strong> (map fresh anonymous pages) for large ones.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><code>malloc(n)</code>: find a free block of ≥ n bytes in the allocator's free lists; split it if bigger.</li>
+<li><code>free(p)</code>: return the block to the free lists; <strong>coalesce</strong> with neighbouring free blocks.</li>
+<li><code>brk</code> / <code>sbrk</code>: move the <strong>program break</strong> (end of the heap). Cheap, but only the top of the heap can be returned to the OS.</li>
+<li><code>mmap(MAP_ANONYMOUS)</code>: used by glibc for allocations ≥ 128 KB (<code>M_MMAP_THRESHOLD</code>); freed with <code>munmap</code>, returned to the OS immediately.</li>
+<li>Allocators: glibc ptmalloc, jemalloc, tcmalloc (per-thread caches, size classes).</li>
+<li>Bugs: memory leaks, double free, use-after-free, buffer overflows corrupting allocator metadata.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart TD
+    A[&quot;malloc(n)&quot;] --&gt; B{Free block in allocator lists?}
+    B --&gt;|Yes| C[Return it, split if larger]
+    B --&gt;|No| D{n ≥ ~128 KB?}
+    D --&gt;|Yes| E[&quot;mmap() new anonymous pages&quot;]
+    D --&gt;|No| F[&quot;brk()/sbrk(): extend the heap&quot;]
+    E --&gt; C
+    F --&gt; C
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Is malloc a system call?</summary><div class="callout-body"><p>No. It's a C library function that manages heap memory in user space and only occasionally calls brk/sbrk or mmap to get more memory from the kernel.</p></div></details>
+<details class="callout question"><summary>When does malloc use mmap instead of brk?</summary><div class="callout-body"><p>For large allocations (glibc's default threshold is 128 KB), so they can be returned to the OS independently with munmap when freed.</p></div></details>
+<details class="callout question"><summary>What happens on free()?</summary><div class="callout-body"><p>The block is marked free and placed on the allocator's free lists, possibly merged with adjacent free blocks. It's usually not returned to the OS unless it was mmapped or sits at the top of the heap.</p></div></details>
+<hr />
+<p><a href="../os/os-083-stack-heap-code-and-data-segments.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-085-logical-address-vs-physical-address-and-mmu.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

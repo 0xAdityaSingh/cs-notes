@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why the Wrong Primary Key Can Quietly Destroy You · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-208-why-the-wrong-primary-key-can-quietly-destroy-you.html" data-default="0"> Mark as done</label><h1>Why the Wrong Primary Key Can Quietly Destroy You</h1>
+<p><span class="badge pro">Pro</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 17: Data Storage, Keys, and Query Optimization</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>In InnoDB the primary key decides <strong>where every row lives</strong> and is <strong>copied into every secondary index</strong>. A random, wide key such as a <code>CHAR(36)</code> UUID makes inserts land on random pages (page splits, half-empty pages, poor caching) and bloats every index. A short, monotonically increasing key keeps inserts appending at the right edge of the tree.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Random keys</strong> (UUIDv4, hashes) insert all over the tree → frequent <strong>page splits</strong>, ~50–70% page fill, and the whole index must stay in the buffer pool to avoid random I/O.</li>
+<li><strong>Sequential keys</strong> (AUTO_INCREMENT, UUIDv7, time-ordered ids) always append to the last leaf → pages ~94% full (15/16), hot pages cached.</li>
+<li><strong>Width matters:</strong> the PK is stored in every secondary index entry. <code>CHAR(36)</code> UUID = 36 bytes vs <code>BIGINT</code> = 8 bytes.</li>
+<li>Changing a PK value means moving the row and updating every secondary index: PKs should be <strong>immutable</strong>.</li>
+<li>Natural keys (email, phone) are often wide and changeable: use them as <code>UNIQUE</code>, not as the PK.</li>
+<li>If you need UUIDs: store them as <code>BINARY(16)</code>, prefer time-ordered UUIDv7, or use <code>UUID_TO_BIN(uuid, 1)</code> to swap time fields to the front.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Index size, 100 million rows, 3 secondary indexes</strong> (each secondary entry ≈ indexed column + PK):</p>
+<table>
+<thead>
+<tr>
+<th>Primary key</th>
+<th>PK bytes</th>
+<th>Extra bytes per row across 3 secondary indexes</th>
+<th>Total extra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BIGINT</code></td>
+<td>8</td>
+<td>3 × 8 = 24</td>
+<td>~2.4 GB</td>
+</tr>
+<tr>
+<td><code>BINARY(16)</code> UUID</td>
+<td>16</td>
+<td>3 × 16 = 48</td>
+<td>~4.8 GB</td>
+</tr>
+<tr>
+<td><code>CHAR(36)</code> UUID (utf8mb4, 1 byte per char for hex)</td>
+<td>36</td>
+<td>3 × 36 = 108</td>
+<td>~10.8 GB</td>
+</tr>
+</tbody>
+</table>
+<pre class="mermaid">flowchart LR
+    subgraph SEQ[&quot;Sequential key: append at the right edge&quot;]
+        A1[&quot;page full&quot;] --&gt; A2[&quot;page full&quot;] --&gt; A3[&quot;last page: new rows go here&quot;]
+    end
+    subgraph RND[&quot;Random key: insert anywhere&quot;]
+        B1[&quot;page 60% full&quot;] --&gt; B2[&quot;split!&quot;] --&gt; B3[&quot;page 55% full&quot;] --&gt; B4[&quot;split!&quot;]
+    end
+</pre>
+<pre><code class="language-sql">-- prefer
+CREATE TABLE orders (
+    id          BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    public_id   BINARY(16) NOT NULL UNIQUE,   -- UUID for external use
+    customer_id BIGINT NOT NULL,
+    INDEX idx_customer (customer_id)          -- stores (customer_id, id): small
+);
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Why are random UUID primary keys bad for InnoDB?</summary><div class="callout-body"><p>Rows are stored in PK order, so random keys insert into random leaf pages. That causes frequent page splits, half-empty pages and random I/O once the index is bigger than the buffer pool. The wide key is also copied into every secondary index.</p></div></details>
+<details class="callout question"><summary>How can you use UUIDs without these problems?</summary><div class="callout-body"><p>Keep a BIGINT AUTO_INCREMENT primary key and store the UUID in a UNIQUE BINARY(16) column, or use time-ordered UUIDs (UUIDv7, or UUID_TO_BIN(uuid, 1) for UUIDv1) stored as BINARY(16) so inserts stay mostly sequential.</p></div></details>
+<details class="callout question"><summary>Why shouldn't you use email as a primary key?</summary><div class="callout-body"><p>It's wide (inflating every secondary index), it can change (forcing the row to move and all indexes to update), and comparisons on strings are slower. Make it UNIQUE and use a surrogate integer PK.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-207-how-a-b-tree-is-built-with-data.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-209-index-strategy-at-scale.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

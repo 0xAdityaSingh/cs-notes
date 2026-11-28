@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PubSub System Code · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-057-pubsub-system-code.html" data-default="0"> Mark as done</label><h1>PubSub System Code</h1>
+<p><span class="badge pro">Pro</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 12: Interview Problems (Part-2)</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The code implements the <a href="../lld/lld-056-pubsub-system-design.html">Pub/Sub design</a> with a thread-safe <code>Broker</code>. Topics map to subscriber lists. The broker uses a <strong><code>shared_mutex</code></strong>: subscribe and unsubscribe take an exclusive lock, while <code>publish</code> takes a shared lock so many publishers can deliver at once. Each subscriber protects its own state with its own mutex.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><code>shared_mutex</code> gives many concurrent publishers (readers of the topic map) and exclusive subscription changes (writers).</li>
+<li>Subscribers are held by <code>shared_ptr</code>, so one unsubscribing during delivery can't leave a dangling pointer.</li>
+<li><code>publish</code> copies the subscriber list under the lock, then delivers <strong>outside</strong> it, so a slow subscriber never holds the broker lock.</li>
+<li>Each subscriber has its own mutex because messages for it can arrive from several publisher threads at once.</li>
+<li>Per-topic order is preserved for each publisher thread; there's no global order across topics or publishers.</li>
+<li>The demo is deterministic: threads publish to separate topics, and results are printed after <code>join()</code>.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;map&gt;
+#include &lt;memory&gt;
+#include &lt;mutex&gt;
+#include &lt;shared_mutex&gt;
+#include &lt;string&gt;
+#include &lt;thread&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+struct Message { string topic; string payload; };
+
+class Subscriber {
+public:
+    virtual ~Subscriber() = default;
+    virtual void onMessage(const Message&amp; m) = 0;
+};
+
+class CollectingSubscriber : public Subscriber {
+    mutable mutex m;
+    vector&lt;string&gt; received;
+public:
+    string name;
+    explicit CollectingSubscriber(string n) : name(std::move(n)) {}
+    void onMessage(const Message&amp; msg) override {
+        lock_guard&lt;mutex&gt; g(m);
+        received.push_back(msg.topic + &quot;:&quot; + msg.payload);
+    }
+    vector&lt;string&gt; messages() const { lock_guard&lt;mutex&gt; g(m); return received; }
+};
+
+class Broker {
+    map&lt;string, vector&lt;shared_ptr&lt;Subscriber&gt;&gt;&gt; topics;
+    mutable shared_mutex lock;
+public:
+    void subscribe(const string&amp; topic, shared_ptr&lt;Subscriber&gt; s) {
+        unique_lock&lt;shared_mutex&gt; g(lock);
+        topics[topic].push_back(std::move(s));
+    }
+    void unsubscribe(const string&amp; topic, const shared_ptr&lt;Subscriber&gt;&amp; s) {
+        unique_lock&lt;shared_mutex&gt; g(lock);
+        auto&amp; subs = topics[topic];
+        subs.erase(remove(subs.begin(), subs.end(), s), subs.end());
+    }
+    int publish(const string&amp; topic, const string&amp; payload) {
+        vector&lt;shared_ptr&lt;Subscriber&gt;&gt; subs;
+        {
+            shared_lock&lt;shared_mutex&gt; g(lock);   // many publishers at once
+            auto it = topics.find(topic);
+            if (it == topics.end()) return 0;
+            subs = it-&gt;second;                  // copy, then deliver outside the lock
+        }
+        Message m{topic, payload};
+        for (auto&amp; s : subs) s-&gt;onMessage(m);
+        return (int)subs.size();
+    }
+};
+
+int main() {
+    Broker broker;
+    auto billing = make_shared&lt;CollectingSubscriber&gt;(&quot;billing&quot;);
+    auto shipping = make_shared&lt;CollectingSubscriber&gt;(&quot;shipping&quot;);
+    auto audit = make_shared&lt;CollectingSubscriber&gt;(&quot;audit&quot;);
+
+    broker.subscribe(&quot;orders&quot;, billing);
+    broker.subscribe(&quot;orders&quot;, shipping);
+    broker.subscribe(&quot;orders&quot;, audit);
+    broker.subscribe(&quot;payments&quot;, audit);
+
+    // Two publishers on different threads, each on its own topic.
+    thread orderPublisher([&amp;] {
+        for (int i = 1; i &lt;= 3; i++) broker.publish(&quot;orders&quot;, &quot;order-&quot; + to_string(i));
+    });
+    thread paymentPublisher([&amp;] {
+        for (int i = 1; i &lt;= 2; i++) broker.publish(&quot;payments&quot;, &quot;payment-&quot; + to_string(i));
+    });
+    orderPublisher.join();
+    paymentPublisher.join();
+
+    broker.unsubscribe(&quot;orders&quot;, shipping);
+    int delivered = broker.publish(&quot;orders&quot;, &quot;order-4&quot;);
+    cout &lt;&lt; &quot;order-4 delivered to &quot; &lt;&lt; delivered &lt;&lt; &quot; subscribers\n&quot;;
+
+    for (auto&amp; s : {billing, shipping, audit}) {
+        auto msgs = s-&gt;messages();
+        sort(msgs.begin(), msgs.end());     // cross-topic order isn't guaranteed; sort for stable output
+        cout &lt;&lt; s-&gt;name &lt;&lt; &quot; (&quot; &lt;&lt; msgs.size() &lt;&lt; &quot;):&quot;;
+        for (auto&amp; m : msgs) cout &lt;&lt; &quot; &quot; &lt;&lt; m;
+        cout &lt;&lt; &quot;\n&quot;;
+    }
+}
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Why copy the subscriber list before delivering?</summary><div class="callout-body"><p>So the broker lock is held only briefly. Delivering while holding the lock would block every subscribe, unsubscribe and (with an exclusive lock) every other publisher until the slowest subscriber finished.</p></div></details>
+<details class="callout question"><summary>How would you make delivery asynchronous?</summary><div class="callout-body"><p>Give each subscriber a thread-safe queue plus a worker thread. <code>publish</code> pushes the message to each subscriber's queue and returns immediately; workers pop and call <code>onMessage</code>. Add a bounded size and a back-pressure or drop policy.</p></div></details>
+<details class="callout question"><summary>How would you add message filtering (e.g. only orders above $100)?</summary><div class="callout-body"><p>Store a predicate with each subscription (<code>subscribe(topic, subscriber, filter)</code>) and evaluate it before delivery, so subscribers only receive messages they care about.</p></div></details>
+<hr />
+<p><a href="../lld/lld-056-pubsub-system-design.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-058-atm-machine-design.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

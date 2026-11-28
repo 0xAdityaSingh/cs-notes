@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Most Recent Three Orders for Each Customer · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-192-most-recent-three-orders-for-each-customer.html" data-default="0"> Mark as done</label><h1>Most Recent Three Orders for Each Customer</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">SQL Practice</span> <span class="badge topic">Module 14: Window Functions</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>For each customer, return their <strong>three most recent orders</strong> (all of them if they have fewer than three). Output <code>customer_name</code>, <code>customer_id</code>, <code>order_id</code> and <code>order_date</code>, ordered by <code>customer_name</code>, then <code>customer_id</code>, then <code>order_date</code> descending. A customer never has two orders on the same day.</p></div></div>
+<h2>Tables</h2>
+<p><strong>customers</strong></p>
+<table>
+<thead>
+<tr>
+<th>column</th>
+<th>type</th>
+<th>notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>customer_id</td>
+<td>INT</td>
+<td>primary key</td>
+</tr>
+<tr>
+<td>name</td>
+<td>VARCHAR</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>orders</strong></p>
+<table>
+<thead>
+<tr>
+<th>column</th>
+<th>type</th>
+<th>notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>order_id</td>
+<td>INT</td>
+<td>primary key</td>
+</tr>
+<tr>
+<td>order_date</td>
+<td>DATE</td>
+<td></td>
+</tr>
+<tr>
+<td>customer_id</td>
+<td>INT</td>
+<td>foreign key → customers</td>
+</tr>
+<tr>
+<td>cost</td>
+<td>INT</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2>Example</h2>
+<p><strong>Input:</strong> customers</p>
+<table>
+<thead>
+<tr>
+<th>customer_id</th>
+<th>name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Winston</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Jonathan</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Annabelle</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Marwan</td>
+</tr>
+</tbody>
+</table>
+<p><strong>orders</strong></p>
+<table>
+<thead>
+<tr>
+<th>order_id</th>
+<th>order_date</th>
+<th>customer_id</th>
+<th>cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>2020-07-31</td>
+<td>1</td>
+<td>30</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2020-07-30</td>
+<td>2</td>
+<td>40</td>
+</tr>
+<tr>
+<td>3</td>
+<td>2020-07-31</td>
+<td>3</td>
+<td>70</td>
+</tr>
+<tr>
+<td>4</td>
+<td>2020-07-29</td>
+<td>4</td>
+<td>100</td>
+</tr>
+<tr>
+<td>5</td>
+<td>2020-06-10</td>
+<td>1</td>
+<td>1010</td>
+</tr>
+<tr>
+<td>6</td>
+<td>2020-08-01</td>
+<td>2</td>
+<td>102</td>
+</tr>
+<tr>
+<td>7</td>
+<td>2020-08-01</td>
+<td>3</td>
+<td>111</td>
+</tr>
+<tr>
+<td>8</td>
+<td>2020-08-03</td>
+<td>1</td>
+<td>99</td>
+</tr>
+<tr>
+<td>9</td>
+<td>2020-08-07</td>
+<td>2</td>
+<td>32</td>
+</tr>
+<tr>
+<td>10</td>
+<td>2020-07-15</td>
+<td>1</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Output:</strong></p>
+<table>
+<thead>
+<tr>
+<th>customer_name</th>
+<th>customer_id</th>
+<th>order_id</th>
+<th>order_date</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Annabelle</td>
+<td>3</td>
+<td>7</td>
+<td>2020-08-01</td>
+</tr>
+<tr>
+<td>Annabelle</td>
+<td>3</td>
+<td>3</td>
+<td>2020-07-31</td>
+</tr>
+<tr>
+<td>Jonathan</td>
+<td>2</td>
+<td>9</td>
+<td>2020-08-07</td>
+</tr>
+<tr>
+<td>Jonathan</td>
+<td>2</td>
+<td>6</td>
+<td>2020-08-01</td>
+</tr>
+<tr>
+<td>Jonathan</td>
+<td>2</td>
+<td>2</td>
+<td>2020-07-30</td>
+</tr>
+<tr>
+<td>Marwan</td>
+<td>4</td>
+<td>4</td>
+<td>2020-07-29</td>
+</tr>
+<tr>
+<td>Winston</td>
+<td>1</td>
+<td>8</td>
+<td>2020-08-03</td>
+</tr>
+<tr>
+<td>Winston</td>
+<td>1</td>
+<td>1</td>
+<td>2020-07-31</td>
+</tr>
+<tr>
+<td>Winston</td>
+<td>1</td>
+<td>10</td>
+<td>2020-07-15</td>
+</tr>
+</tbody>
+</table>
+<p>Winston's oldest order (2020-06-10) is dropped because he has four.</p>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Number each customer's orders from newest to oldest.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p><code>ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date DESC)</code>, then keep <code>rn &lt;= 3</code>.</p></div></details>
+<h2>Approach</h2>
+<details class="callout note"><summary>Approach</summary><div class="callout-body"><p>Join orders to customers, number orders per customer by <code>order_date DESC</code> with <code>ROW_NUMBER()</code>, keep the first three, and apply the required final ordering in the outer query.</p></div></details>
+<h2>Solution</h2>
+<details class="callout success"><summary>SQL (MySQL)</summary><div class="callout-body"><pre><code class="language-sql">WITH ranked AS (
+    SELECT c.name AS customer_name, o.customer_id, o.order_id, o.order_date,
+           ROW_NUMBER() OVER (PARTITION BY o.customer_id ORDER BY o.order_date DESC) AS rn
+    FROM orders o
+    JOIN customers c ON c.customer_id = o.customer_id
+)
+SELECT customer_name, customer_id, order_id, order_date
+FROM ranked
+WHERE rn &lt;= 3
+ORDER BY customer_name, customer_id, order_date DESC;
+</code></pre></div></details>
+<hr />
+<p><a href="../dbms/dbms-191-most-experienced-employees-in-each-project.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-193-core-relational-operations.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bridge Pattern · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-021-bridge-pattern.html" data-default="0"> Mark as done</label><h1>Bridge Pattern</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 5: Structural Design Patterns</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The <strong>Bridge</strong> pattern <strong>separates an abstraction from its implementation</strong> so the two can vary independently. Instead of one inheritance tree that multiplies every abstraction by every implementation (CircleVector, CircleRaster, SquareVector...), the abstraction <strong>holds a reference</strong> to an implementation interface, creating two small hierarchies connected by a "bridge".</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Participants: <strong>Abstraction</strong> (high-level interface, holds an Implementor), <strong>RefinedAbstraction</strong>, <strong>Implementor</strong> (low-level interface), <strong>ConcreteImplementors</strong>.</li>
+<li>Turns m × n subclasses into m + n classes.</li>
+<li>Both sides can be extended without touching the other (Open/Closed Principle).</li>
+<li>The implementation can be chosen or swapped at run time.</li>
+<li>Real examples: GUI toolkits over different OS window systems, a <code>Notification</code> abstraction over email/SMS/push senders, JDBC drivers.</li>
+<li>Usually designed up front; Adapter is the after-the-fact fix for incompatible classes.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Problem:</strong> shapes (circle, square) must be drawn by different renderers (vector, raster) without a subclass for every pair.</p>
+<pre class="mermaid">classDiagram
+    class Shape {
+        &lt;&lt;abstract&gt;&gt;
+        #Renderer renderer
+        +draw()
+    }
+    class Circle
+    class Square
+    class Renderer {
+        &lt;&lt;interface&gt;&gt;
+        +renderCircle(double radius)
+        +renderSquare(double side)
+    }
+    class VectorRenderer
+    class RasterRenderer
+    Shape &lt;|-- Circle
+    Shape &lt;|-- Square
+    Renderer &lt;|.. VectorRenderer
+    Renderer &lt;|.. RasterRenderer
+    Shape o--&gt; Renderer : bridge
+</pre>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+
+// Implementor hierarchy
+class Renderer {
+public:
+    virtual void renderCircle(double radius) = 0;
+    virtual void renderSquare(double side) = 0;
+    virtual ~Renderer() = default;
+};
+
+class VectorRenderer : public Renderer {
+public:
+    void renderCircle(double r) override { std::cout &lt;&lt; &quot;Vector circle r=&quot; &lt;&lt; r &lt;&lt; std::endl; }
+    void renderSquare(double s) override { std::cout &lt;&lt; &quot;Vector square s=&quot; &lt;&lt; s &lt;&lt; std::endl; }
+};
+
+class RasterRenderer : public Renderer {
+public:
+    void renderCircle(double r) override { std::cout &lt;&lt; &quot;Pixel circle r=&quot; &lt;&lt; r &lt;&lt; std::endl; }
+    void renderSquare(double s) override { std::cout &lt;&lt; &quot;Pixel square s=&quot; &lt;&lt; s &lt;&lt; std::endl; }
+};
+
+// Abstraction hierarchy, holding a renderer (the bridge)
+class Shape {
+protected:
+    std::shared_ptr&lt;Renderer&gt; renderer;
+public:
+    explicit Shape(std::shared_ptr&lt;Renderer&gt; r) : renderer(std::move(r)) {}
+    virtual void draw() = 0;
+    virtual ~Shape() = default;
+};
+
+class Circle : public Shape {
+    double radius;
+public:
+    Circle(std::shared_ptr&lt;Renderer&gt; r, double rad) : Shape(std::move(r)), radius(rad) {}
+    void draw() override { renderer-&gt;renderCircle(radius); }
+};
+
+class Square : public Shape {
+    double side;
+public:
+    Square(std::shared_ptr&lt;Renderer&gt; r, double s) : Shape(std::move(r)), side(s) {}
+    void draw() override { renderer-&gt;renderSquare(side); }
+};
+
+int main() {
+    auto vector = std::make_shared&lt;VectorRenderer&gt;();
+    auto raster = std::make_shared&lt;RasterRenderer&gt;();
+    Circle(vector, 5).draw();
+    Circle(raster, 5).draw();
+    Square(raster, 3).draw();
+}
+</code></pre>
+<p><strong>When to use:</strong> a class varies along two independent dimensions (what it is, and how it's carried out), or the implementation must be switchable at run time.<br />
+<strong>Pitfalls:</strong> adds indirection and more classes for problems that only have one dimension; the implementor interface must be general enough for every abstraction.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What problem does the Bridge pattern solve?</summary><div class="callout-body"><p>Class explosion when a concept varies in two independent dimensions. Bridge splits them into an abstraction hierarchy and an implementation hierarchy connected by composition, so m abstractions and n implementations need m + n classes instead of m × n.</p></div></details>
+<details class="callout question"><summary>Bridge vs Strategy?</summary><div class="callout-body"><p>They look alike (an object holding an interface it delegates to). Strategy swaps one algorithm inside a single class, and the context usually has no hierarchy of its own. Bridge is structural: it separates a whole abstraction hierarchy from an implementation hierarchy so both can grow independently.</p></div></details>
+<details class="callout question"><summary>Bridge vs Adapter?</summary><div class="callout-body"><p>Bridge is designed up front to let abstraction and implementation evolve separately. Adapter is applied after the fact to make an existing incompatible class fit an interface the client already expects.</p></div></details>
+<hr />
+<p><a href="../lld/lld-020-proxy-pattern.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-022-flyweight-pattern.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

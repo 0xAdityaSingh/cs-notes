@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First Fit, Best Fit, Worst Fit, and Next Fit · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-089-first-fit-best-fit-worst-fit-and-next-fit.html" data-default="0"> Mark as done</label><h1>First Fit, Best Fit, Worst Fit, and Next Fit</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 9: Memory Management in Operating System</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>With variable partitions, the OS must choose <strong>which free hole</strong> to put a new process in. <strong>First fit</strong> takes the first hole big enough. <strong>Best fit</strong> takes the smallest hole that fits. <strong>Worst fit</strong> takes the largest hole. <strong>Next fit</strong> is first fit that resumes searching from where the last allocation ended.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>First fit:</strong> fast; tends to leave small holes near the start of memory.</li>
+<li><strong>Best fit:</strong> minimises leftover per allocation, but leaves many tiny unusable holes; must search the whole list (unless sorted).</li>
+<li><strong>Worst fit:</strong> leaves the biggest leftover (hoping it's still useful); usually performs worst in practice.</li>
+<li><strong>Next fit:</strong> spreads allocations across memory; slightly worse than first fit in simulations.</li>
+<li>Simulations: first fit and best fit beat worst fit in speed and utilisation; first fit is usually fastest.</li>
+</ul>
+<h2>Example</h2>
+<p>Free holes: <strong>100, 500, 200, 300, 600 KB</strong> (in order). Requests: <strong>212, 417, 112, 426 KB</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Request</th>
+<th>First fit</th>
+<th>Best fit</th>
+<th>Worst fit</th>
+<th>Next fit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>212</td>
+<td>500 → 288 left</td>
+<td>300 → 88 left</td>
+<td>600 → 388 left</td>
+<td>500 → 288 left</td>
+</tr>
+<tr>
+<td>417</td>
+<td>600 → 183 left</td>
+<td>500 → 83 left</td>
+<td>500 → 83 left</td>
+<td>600 → 183 left</td>
+</tr>
+<tr>
+<td>112</td>
+<td>288 → 176 left</td>
+<td>200 → 88 left</td>
+<td>388 → 276 left</td>
+<td>183 → 71 left</td>
+</tr>
+<tr>
+<td>426</td>
+<td><strong>must wait</strong></td>
+<td>600 → 174 left</td>
+<td><strong>must wait</strong></td>
+<td><strong>must wait</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Here <strong>best fit</strong> is the only strategy that places all four processes.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Explain first, best and worst fit.</summary><div class="callout-body"><p>First fit allocates the first hole large enough; best fit the smallest adequate hole; worst fit the largest hole.</p></div></details>
+<details class="callout question"><summary>Which placement strategy is generally best?</summary><div class="callout-body"><p>First fit and best fit are similar in storage utilisation, and first fit is faster. Worst fit generally performs worst.</p></div></details>
+<details class="callout question"><summary>What is next fit?</summary><div class="callout-body"><p>A variant of first fit that starts each search from where the previous allocation ended rather than from the beginning of memory.</p></div></details>
+<hr />
+<p><a href="../os/os-088-fixed-vs-variable-partitioning.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-090-internal-vs-external-fragmentation.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

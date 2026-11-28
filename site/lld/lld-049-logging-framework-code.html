@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logging Framework (Code) · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-049-logging-framework-code.html" data-default="0"> Mark as done</label><h1>Logging Framework (Code)</h1>
+<p><span class="badge pro">Pro</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 11: Interview Problems (Part-1)</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>This program implements the logging design: a <strong>Singleton</strong> <code>Logger</code> with a global minimum level, a list of <strong>appenders</strong> (console, file and an in-memory one for testing), and <strong>formatter strategies</strong> (plain and JSON). A mutex in <code>Logger::log</code> makes each message's fan-out to all appenders atomic, so lines from different threads never interleave.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><code>LogLevel</code> is an ordered <code>enum class</code>, so filtering is a simple comparison.</li>
+<li>Each appender owns a <code>shared_ptr&lt;LogFormatter&gt;</code> and its own minimum level.</li>
+<li><code>Logger::log</code> returns immediately when the level is below the global minimum: no message object is built.</li>
+<li>One mutex around the appender loop: simple and correct; the cost is that slow appenders (file, network) block callers. Async logging is the upgrade.</li>
+<li><code>FileAppender</code> writes to a temporary file and flushes per line, so a crash doesn't lose recent logs.</li>
+<li><code>main()</code> logs from 4 threads at once and checks that exactly the expected number of complete lines arrived.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-cpp">#include &lt;cstdio&gt;
+#include &lt;filesystem&gt;
+#include &lt;fstream&gt;
+#include &lt;functional&gt;
+#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;mutex&gt;
+#include &lt;sstream&gt;
+#include &lt;string&gt;
+#include &lt;thread&gt;
+#include &lt;vector&gt;
+
+enum class LogLevel { Debug, Info, Warn, Error, Fatal };
+
+const char* levelName(LogLevel l) {
+    switch (l) {
+        case LogLevel::Debug: return &quot;DEBUG&quot;;
+        case LogLevel::Info:  return &quot;INFO&quot;;
+        case LogLevel::Warn:  return &quot;WARN&quot;;
+        case LogLevel::Error: return &quot;ERROR&quot;;
+        case LogLevel::Fatal: return &quot;FATAL&quot;;
+    }
+    return &quot;?&quot;;
+}
+
+struct LogMessage {
+    LogLevel level;
+    std::string text;
+    std::string thread;
+};
+
+// Strategy: how a message becomes a line.
+class LogFormatter {
+public:
+    virtual ~LogFormatter() = default;
+    virtual std::string format(const LogMessage&amp; m) const = 0;
+};
+
+class PlainFormatter : public LogFormatter {
+public:
+    std::string format(const LogMessage&amp; m) const override {
+        return std::string(&quot;[&quot;) + levelName(m.level) + &quot;] [&quot; + m.thread + &quot;] &quot; + m.text;
+    }
+};
+
+class JsonFormatter : public LogFormatter {
+public:
+    std::string format(const LogMessage&amp; m) const override {
+        return std::string(&quot;{\&quot;level\&quot;:\&quot;&quot;) + levelName(m.level) + &quot;\&quot;,\&quot;thread\&quot;:\&quot;&quot; + m.thread +
+               &quot;\&quot;,\&quot;msg\&quot;:\&quot;&quot; + m.text + &quot;\&quot;}&quot;;   // ponytail: no JSON escaping; add it if messages can contain quotes
+    }
+};
+
+// Destination for messages; each has its own threshold and formatter.
+class LogAppender {
+public:
+    LogAppender(LogLevel min, std::shared_ptr&lt;LogFormatter&gt; f) : min_(min), formatter_(std::move(f)) {}
+    virtual ~LogAppender() = default;
+    void append(const LogMessage&amp; m) {
+        if (m.level &gt;= min_) write(formatter_-&gt;format(m));
+    }
+protected:
+    virtual void write(const std::string&amp; line) = 0;
+private:
+    LogLevel min_;
+    std::shared_ptr&lt;LogFormatter&gt; formatter_;
+};
+
+class ConsoleAppender : public LogAppender {
+public:
+    using LogAppender::LogAppender;
+protected:
+    void write(const std::string&amp; line) override { std::cout &lt;&lt; line &lt;&lt; &quot;\n&quot;; }
+};
+
+class FileAppender : public LogAppender {
+public:
+    FileAppender(const std::string&amp; path, LogLevel min, std::shared_ptr&lt;LogFormatter&gt; f)
+        : LogAppender(min, std::move(f)), out_(path, std::ios::app) {}
+protected:
+    void write(const std::string&amp; line) override { out_ &lt;&lt; line &lt;&lt; std::endl; }  // flush per line
+private:
+    std::ofstream out_;
+};
+
+class MemoryAppender : public LogAppender {        // handy for tests
+public:
+    using LogAppender::LogAppender;
+    std::vector&lt;std::string&gt; lines;
+protected:
+    void write(const std::string&amp; line) override { lines.push_back(line); }
+};
+
+class Logger {
+public:
+    static Logger&amp; instance() {
+        static Logger logger;
+        return logger;
+    }
+    Logger(const Logger&amp;) = delete;
+    Logger&amp; operator=(const Logger&amp;) = delete;
+
+    void setLevel(LogLevel l) { std::lock_guard&lt;std::mutex&gt; lock(m_); min_ = l; }
+    void addAppender(std::shared_ptr&lt;LogAppender&gt; a) { std::lock_guard&lt;std::mutex&gt; lock(m_); appenders_.push_back(std::move(a)); }
+
+    void log(LogLevel level, const std::string&amp; text) {
+        std::lock_guard&lt;std::mutex&gt; lock(m_);     // one message reaches all appenders before the next
+        if (level &lt; min_) return;                  // cheap early exit
+        std::ostringstream tid;
+        tid &lt;&lt; std::this_thread::get_id();
+        LogMessage msg{level, text, tid.str()};
+        for (auto&amp; a : appenders_) a-&gt;append(msg);
+    }
+    void debug(const std::string&amp; t) { log(LogLevel::Debug, t); }
+    void info(const std::string&amp; t)  { log(LogLevel::Info, t); }
+    void warn(const std::string&amp; t)  { log(LogLevel::Warn, t); }
+    void error(const std::string&amp; t) { log(LogLevel::Error, t); }
+
+private:
+    Logger() = default;
+    std::mutex m_;
+    LogLevel min_ = LogLevel::Info;
+    std::vector&lt;std::shared_ptr&lt;LogAppender&gt;&gt; appenders_;
+};
+
+int main() {
+    auto plain = std::make_shared&lt;PlainFormatter&gt;();
+    auto json = std::make_shared&lt;JsonFormatter&gt;();
+    std::string path = (std::filesystem::temp_directory_path() / &quot;lld_logging_demo.log&quot;).string();
+    std::remove(path.c_str());
+
+    auto console = std::make_shared&lt;ConsoleAppender&gt;(LogLevel::Warn, plain);   // only WARN and above
+    auto file = std::make_shared&lt;FileAppender&gt;(path, LogLevel::Debug, json);    // everything that passes the logger
+    auto memory = std::make_shared&lt;MemoryAppender&gt;(LogLevel::Info, plain);
+
+    Logger&amp; log = Logger::instance();
+    log.addAppender(console);
+    log.addAppender(file);
+    log.addAppender(memory);
+
+    log.debug(&quot;cache warmed&quot;);        // dropped: below the global INFO level
+    log.info(&quot;server started&quot;);       // file + memory
+    log.warn(&quot;disk 85% full&quot;);        // console + file + memory
+    log.error(&quot;payment failed&quot;);      // console + file + memory
+
+    log.setLevel(LogLevel::Debug);
+    log.debug(&quot;now visible&quot;);         // file only (console is WARN+, memory is INFO+)
+
+    // 4 threads x 50 messages at the same time
+    std::vector&lt;std::thread&gt; workers;
+    for (int t = 0; t &lt; 4; t++)
+        workers.emplace_back([&amp;log, t] {
+            for (int i = 0; i &lt; 50; i++) log.info(&quot;worker &quot; + std::to_string(t) + &quot; item &quot; + std::to_string(i));
+        });
+    for (auto&amp; w : workers) w.join();
+
+    std::ifstream in(path);
+    int fileLines = 0;
+    for (std::string line; std::getline(in, line);) fileLines++;
+    std::remove(path.c_str());
+
+    bool wellFormed = true;                        // every memory line must be a complete message
+    for (auto&amp; l : memory-&gt;lines) wellFormed &amp;= l.rfind(&quot;[INFO]&quot;, 0) == 0 || l.rfind(&quot;[WARN]&quot;, 0) == 0 || l.rfind(&quot;[ERROR]&quot;, 0) == 0;
+
+    std::cout &lt;&lt; &quot;memory appender: &quot; &lt;&lt; memory-&gt;lines.size() &lt;&lt; &quot; lines, file appender: &quot; &lt;&lt; fileLines &lt;&lt; &quot; lines\n&quot;;
+    bool ok = memory-&gt;lines.size() == 203 &amp;&amp; fileLines == 204 &amp;&amp; wellFormed;
+    std::cout &lt;&lt; (ok ? &quot;all checks passed&quot; : &quot;CHECK FAILED&quot;) &lt;&lt; &quot;\n&quot;;
+    return ok ? 0 : 1;
+}
+</code></pre>
+<p>Console output:</p>
+<pre><code class="language-text">[WARN] [0x...] disk 85% full
+[ERROR] [0x...] payment failed
+memory appender: 203 lines, file appender: 204 lines
+all checks passed
+</code></pre>
+<p>The memory appender gets INFO + WARN + ERROR + 200 worker lines = 203; the file also gets the late DEBUG line = 204.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How would you make logging asynchronous?</summary><div class="callout-body"><p>Logger::log pushes the LogMessage into a bounded concurrent queue and returns; a background thread pops messages and calls the appenders. Decide what happens when the queue is full (block, drop oldest, drop DEBUG) and flush the queue on shutdown.</p></div></details>
+<details class="callout question"><summary>How would you add log rotation to FileAppender?</summary><div class="callout-body"><p>Before each write, check the file size (or date). When it exceeds the limit, close the file, rename it (app.log → app.log.1, shifting older ones), and open a fresh app.log. Keep only the last N files.</p></div></details>
+<details class="callout question"><summary>How would you support per-module loggers like <code>getLogger("payments")</code>?</summary><div class="callout-body"><p>Keep a registry of named loggers, each with its own level, that forward to shared appenders (and optionally to a parent logger, as Log4j's hierarchy does). The Singleton becomes a LoggerFactory holding the registry.</p></div></details>
+<hr />
+<p><a href="../lld/lld-048-logging-framework-design.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-050-traffic-signal-system-design.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

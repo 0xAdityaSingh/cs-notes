@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abstraction · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="oops/oops-017-abstraction.html" data-default="0"> Mark as done</label><h1>Abstraction</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">OOPs</span> <span class="badge topic">Module 3: Advance OOPS features</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Abstraction</strong> means exposing <strong>what</strong> an object does while hiding <strong>how</strong> it does it. Callers work against a simple, stable contract (a method name and its meaning) and never depend on the internal details. In Java this is done with <strong>abstract classes</strong> and <strong>interfaces</strong>; in C++ with classes that have <strong>pure virtual functions</strong>.</p>
+<p>An <strong>abstract class</strong> can't be instantiated. It can declare abstract methods (no body) that subclasses must implement, and it can also hold fields, constructors and concrete methods shared by all subclasses.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Java: <code>abstract class Shape { abstract double area(); }</code>. C++: <code>class Shape { public: virtual double area() const = 0; };</code> (pure virtual).</li>
+<li>An abstract class <strong>can't be instantiated</strong>, but you can hold references or pointers of its type (<code>Shape s = new Circle(2);</code>).</li>
+<li>A subclass must implement every abstract method, or be declared abstract itself.</li>
+<li>Abstract classes can have <strong>constructors, fields and concrete methods</strong>, unlike a pure interface.</li>
+<li>In C++, give the base class a <strong>virtual destructor</strong> so deleting through a base pointer destroys the derived object correctly.</li>
+<li>Abstraction (hide complexity behind a contract) is different from encapsulation (hide data and protect invariants), though they work together.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">classDiagram
+    class Shape {
+        &lt;&lt;abstract&gt;&gt;
+        -String name
+        +Shape(String name)
+        +area()* double
+        +describe() String
+    }
+    class Circle {
+        -double r
+        +area() double
+    }
+    class Rectangle {
+        -double w
+        -double h
+        +area() double
+    }
+    Shape &lt;|-- Circle
+    Shape &lt;|-- Rectangle
+</pre>
+<p><strong>Java</strong></p>
+<pre><code class="language-java">abstract class Shape {
+    private final String name;
+
+    Shape(String name) { this.name = name; }
+
+    abstract double area();                       // no body: subclasses must implement
+
+    String describe() {                           // concrete method shared by all shapes
+        return name + &quot; with area &quot; + String.format(&quot;%.2f&quot;, area());
+    }
+}
+
+class Circle extends Shape {
+    private final double r;
+    Circle(double r) { super(&quot;Circle&quot;); this.r = r; }
+    @Override double area() { return Math.PI * r * r; }
+}
+
+class Rectangle extends Shape {
+    private final double w, h;
+    Rectangle(double w, double h) { super(&quot;Rectangle&quot;); this.w = w; this.h = h; }
+    @Override double area() { return w * h; }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Shape[] shapes = { new Circle(1), new Rectangle(2, 3) };
+        for (Shape s : shapes) System.out.println(s.describe());
+        // Shape s = new Shape(&quot;x&quot;);  // compile error: Shape is abstract
+    }
+}
+</code></pre>
+<p><strong>C++</strong></p>
+<pre><code class="language-cpp">#include &lt;cmath&gt;
+#include &lt;cstdio&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+class Shape {
+    std::string name;
+public:
+    explicit Shape(std::string n) : name(std::move(n)) {}
+    virtual ~Shape() = default;                    // virtual destructor for safe deletion
+    virtual double area() const = 0;               // pure virtual: makes Shape abstract
+    std::string describe() const {
+        char buf[64];
+        std::snprintf(buf, sizeof buf, &quot;%.2f&quot;, area());
+        return name + &quot; with area &quot; + buf;
+    }
+};
+
+class Circle : public Shape {
+    double r;
+public:
+    explicit Circle(double r) : Shape(&quot;Circle&quot;), r(r) {}
+    double area() const override { return M_PI * r * r; }
+};
+
+class Rectangle : public Shape {
+    double w, h;
+public:
+    Rectangle(double w, double h) : Shape(&quot;Rectangle&quot;), w(w), h(h) {}
+    double area() const override { return w * h; }
+};
+
+int main() {
+    std::vector&lt;std::unique_ptr&lt;Shape&gt;&gt; shapes;
+    shapes.push_back(std::make_unique&lt;Circle&gt;(1));
+    shapes.push_back(std::make_unique&lt;Rectangle&gt;(2, 3));
+    for (const auto&amp; s : shapes) std::printf(&quot;%s\n&quot;, s-&gt;describe().c_str());
+    // Shape s(&quot;x&quot;);  // compile error: Shape is abstract
+}
+</code></pre>
+<p>Both print:</p>
+<pre><code class="language-text">Circle with area 3.14
+Rectangle with area 6.00
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is the difference between abstraction and encapsulation?</summary><div class="callout-body"><p>Abstraction hides implementation complexity behind a simple contract (what an object does). Encapsulation bundles data with the methods that use it and restricts direct access to protect invariants (how the data is guarded). Abstraction is a design-level idea; encapsulation is enforced with access modifiers.</p></div></details>
+<details class="callout question"><summary>Can an abstract class have a constructor? Why would it?</summary><div class="callout-body"><p>Yes. It can't be called with <code>new</code> directly, but subclass constructors call it (via <code>super(...)</code> in Java or the initializer list in C++) to initialise the fields the abstract class owns.</p></div></details>
+<details class="callout question"><summary>How do you make a class abstract in C++ without the <code>abstract</code> keyword?</summary><div class="callout-body"><p>Declare at least one pure virtual function, <code>virtual void f() = 0;</code>. Any class with an unimplemented pure virtual function can't be instantiated. A pure virtual destructor (with a definition) works when there's no other natural candidate.</p></div></details>
+<hr />
+<p><a href="../oops/oops-016-practice-polymorphism.html">← Prev</a> · <a href="../oops/00-oops-index.html">OOPs</a> · <a href="../oops/oops-018-practice-abstraction.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

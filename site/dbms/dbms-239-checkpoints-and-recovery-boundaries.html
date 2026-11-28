@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkpoints and recovery boundaries · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-239-checkpoints-and-recovery-boundaries.html" data-default="0"> Mark as done</label><h1>Checkpoints and recovery boundaries</h1>
+<p><span class="badge topic">DBMS</span> <span class="badge topic">Module 23: Crash Recovery and Durability</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Without help, recovery would have to scan the <strong>entire log</strong> from the beginning. A <strong>checkpoint</strong> records a point where enough state is on disk that recovery can <strong>start near it</strong>. The checkpoint record lists the transactions <strong>active</strong> at that moment. Recovery then redoes from the checkpoint and undoes any transaction that never committed, including those that started before the checkpoint.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Simple checkpoint: stop new updates, flush the log and all dirty pages, write <code>&lt;checkpoint L&gt;</code> with the active transaction list L.</li>
+<li><strong>Fuzzy checkpoints</strong> (ARIES, InnoDB) don't stop the system: they record the dirty page table and active transactions while work continues.</li>
+<li>Recovery boundary: redo starts at the checkpoint (ARIES: at the oldest recLSN in the dirty page table).</li>
+<li><strong>Winners</strong> = committed after the checkpoint → redo. <strong>Losers</strong> = in L or started later, with no commit → undo.</li>
+<li>Undo of a loser may need log records from <strong>before</strong> the checkpoint (it was already active).</li>
+<li>ARIES phases: <strong>Analysis</strong> → <strong>Redo</strong> (repeat history) → <strong>Undo</strong> (losers, writing compensation log records).</li>
+<li>InnoDB writes fuzzy checkpoints continuously; the checkpoint age limits how much redo log recovery must replay.</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th>LSN</th>
+<th>Record</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>&lt;T1 start&gt;</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>&lt;T1, A, 100 → 50&gt;</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>&lt;T2 start&gt;</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>&lt;T2, B, 200 → 250&gt;</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>&lt;T1 commit&gt;</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>&lt;checkpoint {T2}&gt;</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>&lt;T3 start&gt;</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>&lt;T3, C, 300 → 350&gt;</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>&lt;T2, D, 400 → 450&gt;</code></td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>&lt;T3 commit&gt;</code></td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>&lt;T4 start&gt;</code></td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>&lt;T4, E, 500 → 550&gt;</code></td>
+</tr>
+<tr>
+<td></td>
+<td><strong>crash</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>T1</strong> committed before the checkpoint → nothing to do.</li>
+<li><strong>Winner:</strong> T3 (committed after the checkpoint). <strong>Losers:</strong> T2 (in the checkpoint list, never committed) and T4.</li>
+<li><strong>Redo</strong> from the checkpoint (repeat history): C = 350, D = 450, E = 550.</li>
+<li><strong>Undo</strong> losers in reverse log order: E → 500, D → 400, and B → 200 (LSN 4, before the checkpoint).</li>
+<li>Final state: <strong>A = 50, B = 200, C = 350, D = 400, E = 500</strong>. (Computed with a script that replays this log.)</li>
+</ul>
+<pre class="mermaid">flowchart LR
+    A[Crash] --&gt; B[&quot;Analysis: from checkpoint, find winners and losers&quot;]
+    B --&gt; C[&quot;Redo: replay updates from checkpoint&quot;]
+    C --&gt; D[&quot;Undo: roll back losers, even before the checkpoint&quot;]
+    D --&gt; E[Database consistent]
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Why are checkpoints needed?</summary><div class="callout-body"><p>They bound recovery time: recovery starts from the last checkpoint instead of scanning and replaying the whole log from the beginning.</p></div></details>
+<details class="callout question"><summary>In checkpoint-based recovery, which transactions are redone and which undone?</summary><div class="callout-body"><p>Transactions that committed after the checkpoint are redone (winners). Transactions active at the checkpoint or started after it that never committed are undone (losers); undo may go back before the checkpoint for losers that were already active.</p></div></details>
+<details class="callout question"><summary>What are the three phases of ARIES recovery?</summary><div class="callout-body"><p>Analysis (scan from the checkpoint to find active transactions and dirty pages), Redo (repeat history from the oldest needed LSN, including losers' updates), and Undo (roll back losers in reverse order, writing compensation log records).</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-238-wal-undo-and-redo-through-a-crash.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

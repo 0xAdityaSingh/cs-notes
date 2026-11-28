@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privileges and Roles · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-222-privileges-and-roles.html" data-default="0"> Mark as done</label><h1>Privileges and Roles</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 21: Transactions and Access Control</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A <strong>privilege</strong> is a permission to perform a specific action on a specific object. A <strong>role</strong> is a <strong>named collection of privileges</strong> that can be granted to many users; changing the role changes all its users at once. MySQL 8.0 added roles; before that, privileges were granted to each user individually.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Data privileges: <code>SELECT</code>, <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>.</li>
+<li>Structure privileges: <code>CREATE</code>, <code>ALTER</code>, <code>DROP</code>, <code>INDEX</code>, <code>CREATE VIEW</code>, <code>TRIGGER</code>.</li>
+<li>Admin privileges: <code>CREATE USER</code>, <code>GRANT OPTION</code>, <code>PROCESS</code>, <code>SUPER</code> (deprecated in favour of dynamic privileges like <code>SYSTEM_VARIABLES_ADMIN</code>).</li>
+<li>Create a role: <code>CREATE ROLE 'read_only';</code> then <code>GRANT SELECT ON shop.* TO 'read_only';</code>.</li>
+<li>Assign: <code>GRANT 'read_only' TO 'alice'@'%';</code>.</li>
+<li>Roles must be <strong>activated</strong>: <code>SET DEFAULT ROLE ALL TO 'alice'@'%';</code> (or <code>SET ROLE</code> per session, or <code>activate_all_roles_on_login</code>).</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-sql">CREATE ROLE 'read_only', 'app_rw';
+
+GRANT SELECT ON shop.* TO 'read_only';
+GRANT SELECT, INSERT, UPDATE, DELETE ON shop.* TO 'app_rw';
+
+CREATE USER 'analyst'@'%' IDENTIFIED BY 'S3cure!pass';
+CREATE USER 'web'@'10.0.%' IDENTIFIED BY 'An0ther!pass';
+
+GRANT 'read_only' TO 'analyst'@'%';
+GRANT 'app_rw'    TO 'web'@'10.0.%';
+
+SET DEFAULT ROLE ALL TO 'analyst'@'%', 'web'@'10.0.%';
+
+SHOW GRANTS FOR 'web'@'10.0.%' USING 'app_rw';
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is a role in MySQL?</summary><div class="callout-body"><p>A named set of privileges that can be granted to users. Users get the role's privileges once it's activated, and changing the role updates all its members.</p></div></details>
+<details class="callout question"><summary>Why must roles be activated in MySQL?</summary><div class="callout-body"><p>Granted roles are inactive by default in a session. You set them as default roles (SET DEFAULT ROLE), activate them with SET ROLE, or enable activate_all_roles_on_login.</p></div></details>
+<details class="callout question"><summary>Why prefer roles over granting privileges to each user?</summary><div class="callout-body"><p>Roles centralise permission management: onboarding, offboarding and changing what a job function can do are single operations, reducing mistakes and privilege drift.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-221-permissions-and-transactions-part-1.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-223-grants.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

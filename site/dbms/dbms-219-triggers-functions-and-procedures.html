@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Triggers, functions and procedures · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-219-triggers-functions-and-procedures.html" data-default="0"> Mark as done</label><h1>Triggers, functions and procedures</h1>
+<p><span class="badge topic">DBMS</span> <span class="badge topic">Module 20: Views, Database-Side Logic and Safe SQL</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Databases can run code themselves. <strong>Stored procedures</strong> perform actions and are invoked with <code>CALL</code>. <strong>Stored functions</strong> return a single value and can be used inside SQL expressions. <strong>Triggers</strong> run automatically <strong>before or after</strong> an <code>INSERT</code>, <code>UPDATE</code> or <code>DELETE</code> on a table. They keep logic next to the data, but at the cost of hidden behaviour.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Procedure:</strong> <code>CREATE PROCEDURE</code>, IN/OUT/INOUT parameters, can run any statement including transactions; called with <code>CALL</code>.</li>
+<li><strong>Function:</strong> <code>CREATE FUNCTION ... RETURNS type</code>, must return a value, usable in SELECT/WHERE; declare <code>DETERMINISTIC</code> / <code>READS SQL DATA</code> as appropriate.</li>
+<li><strong>Trigger:</strong> <code>CREATE TRIGGER t BEFORE|AFTER INSERT|UPDATE|DELETE ON tbl FOR EACH ROW</code>; access <code>NEW.col</code> and <code>OLD.col</code>.</li>
+<li>BEFORE triggers can validate or modify <code>NEW</code> values; AFTER triggers suit audit logs.</li>
+<li>Trigger work runs <strong>inside the same transaction</strong> as the statement that fired it.</li>
+<li>Downsides: logic hidden from application code, harder to test and debug, extra write cost, and surprising cascades.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-sql">-- Audit every salary change
+CREATE TABLE salary_audit (
+  emp_id     INT,
+  old_salary DECIMAL(10,2),
+  new_salary DECIMAL(10,2),
+  changed_at DATETIME
+);
+
+CREATE TRIGGER trg_salary_audit
+AFTER UPDATE ON employees
+FOR EACH ROW
+  INSERT INTO salary_audit
+  VALUES (OLD.id, OLD.salary, NEW.salary, NOW());
+
+-- Function usable inside queries
+CREATE FUNCTION with_tax(amount DECIMAL(10,2))
+RETURNS DECIMAL(10,2) DETERMINISTIC
+  RETURN ROUND(amount * 1.18, 2);
+
+SELECT id, with_tax(amount) FROM orders;
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Difference between a stored procedure and a stored function?</summary><div class="callout-body"><p>A function must return exactly one value and can be called inside SQL expressions; a procedure is invoked with CALL, can return results through OUT parameters or result sets, and can perform transactions.</p></div></details>
+<details class="callout question"><summary>BEFORE vs AFTER trigger?</summary><div class="callout-body"><p>A BEFORE trigger runs before the row change and can validate or modify NEW values (or reject the change). An AFTER trigger runs once the change is applied and is typically used for auditing or derived tables.</p></div></details>
+<details class="callout question"><summary>Why do many teams avoid heavy use of triggers?</summary><div class="callout-body"><p>They hide business logic inside the database, run implicitly (surprising side effects), are hard to test and version, add write overhead and can cascade into other triggers.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-218-views-and-materialized-views.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-220-parameterized-queries-and-sql-injection.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

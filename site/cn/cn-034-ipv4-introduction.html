@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IPv4 Introduction · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-034-ipv4-introduction.html" data-default="0"> Mark as done</label><h1>IPv4 Introduction</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 5: Network Layer: IP Addressing</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>IPv4</strong> is the fourth version of the Internet Protocol and still carries most internet traffic. An IPv4 address is a <strong>32-bit</strong> number written as four decimal <strong>octets</strong> (dotted decimal, e.g. <code>192.168.1.10</code>). Each address has a <strong>network part</strong> and a <strong>host part</strong>, separated by the <strong>subnet mask</strong> or prefix length.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Address space: 2³² ≈ <strong>4.3 billion</strong> addresses, effectively exhausted (IANA ran out in 2011).</li>
+<li>Notation: <code>192.168.1.10/24</code> → the first 24 bits are the network, the last 8 the host.</li>
+<li>Special addresses: <code>0.0.0.0</code> (this host / default route), <code>127.0.0.0/8</code> (loopback), <code>255.255.255.255</code> (limited broadcast), <code>169.254.0.0/16</code> (link-local / APIPA).</li>
+<li>Each subnet's first address is the <strong>network address</strong> and the last is the <strong>broadcast address</strong>; neither is assigned to a host.</li>
+<li>Exhaustion workarounds: <strong>CIDR</strong>, <strong>NAT</strong>, private addressing, and moving to <strong>IPv6</strong>.</li>
+</ul>
+<h2>Example</h2>
+<p><code>192.168.1.10</code> in binary:</p>
+<table>
+<thead>
+<tr>
+<th>Octet</th>
+<th>192</th>
+<th>168</th>
+<th>1</th>
+<th>10</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Binary</td>
+<td>11000000</td>
+<td>10101000</td>
+<td>00000001</td>
+<td>00001010</td>
+</tr>
+</tbody>
+</table>
+<p>With <code>/24</code> (mask <code>255.255.255.0</code>): network <code>192.168.1.0</code>, broadcast <code>192.168.1.255</code>, usable hosts <code>192.168.1.1</code>–<code>192.168.1.254</code> (254 hosts).</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How many bits is an IPv4 address and how many addresses exist?</summary><div class="callout-body"><p>32 bits, so 2³² = 4,294,967,296 addresses in total.</p></div></details>
+<details class="callout question"><summary>What is 127.0.0.1?</summary><div class="callout-body"><p>The loopback address. Packets sent to anything in 127.0.0.0/8 never leave the host; it's used to test the local network stack.</p></div></details>
+<details class="callout question"><summary>Why can't the first and last address of a subnet be assigned to hosts?</summary><div class="callout-body"><p>The first (all host bits 0) identifies the network itself, and the last (all host bits 1) is the subnet's broadcast address.</p></div></details>
+<hr />
+<p><a href="../cn/cn-033-introduction-to-network-layer.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-035-ipv4-datagram.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

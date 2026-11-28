@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 190" width="600" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<text x="60" y="35.0" font-size="14" fill="#94a3b8" text-anchor="end">link 1</text>
+<rect x="71.0" y="10" width="168.0" height="40" rx="6" fill="#8b5cf6"/>
+<text x="155.0" y="35.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">M</text>
+<text x="60" y="85.0" font-size="14" fill="#94a3b8" text-anchor="end">link 2</text>
+<rect x="241.0" y="60" width="168.0" height="40" rx="6" fill="#8b5cf6"/>
+<text x="325.0" y="85.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">M</text>
+<text x="60" y="135.0" font-size="14" fill="#94a3b8" text-anchor="end">link 3</text>
+<rect x="411.0" y="110" width="168.0" height="40" rx="6" fill="#8b5cf6"/>
+<text x="495.0" y="135.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">M</text>
+<line x1="70" y1="152" x2="580.0" y2="152" stroke="#94a3b8"/>
+<line x1="70.0" y1="150" x2="70.0" y2="157" stroke="#94a3b8"/>
+<text x="70.0" y="172" font-size="12" fill="#94a3b8" text-anchor="middle">0ms</text>
+<line x1="240.0" y1="150" x2="240.0" y2="157" stroke="#94a3b8"/>
+<text x="240.0" y="172" font-size="12" fill="#94a3b8" text-anchor="middle">12ms</text>
+<line x1="410.0" y1="150" x2="410.0" y2="157" stroke="#94a3b8"/>
+<text x="410.0" y="172" font-size="12" fill="#94a3b8" text-anchor="middle">24ms</text>
+<line x1="580.0" y1="150" x2="580.0" y2="157" stroke="#94a3b8"/>
+<text x="580.0" y="172" font-size="12" fill="#94a3b8" text-anchor="middle">36ms</text>
+</svg>

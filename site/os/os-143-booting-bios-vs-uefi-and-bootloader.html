@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Booting, BIOS vs UEFI, and Bootloader · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-143-booting-bios-vs-uefi-and-bootloader.html" data-default="0"> Mark as done</label><h1>Booting, BIOS vs UEFI, and Bootloader</h1>
+<p><span class="badge topic">Operating Systems</span> <span class="badge topic">Module 13: Storage Management, Disk Scheduling, and I/O Systems</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Booting</strong> is the sequence that takes a computer from power-on to a running OS. Firmware (<strong>BIOS</strong> on older PCs, <strong>UEFI</strong> on modern ones) initialises hardware and runs a <strong>bootloader</strong> (e.g. GRUB, Windows Boot Manager), which loads the <strong>kernel</strong> into memory. The kernel then initialises itself and starts the first user process (<strong>init / systemd</strong>).</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Power on → CPU starts executing firmware from ROM/flash at a fixed address.</li>
+<li><strong>POST</strong> (Power-On Self-Test) checks and initialises hardware.</li>
+<li><strong>BIOS:</strong> 16-bit, reads the <strong>MBR</strong> (first 512-byte sector) for a tiny stage-1 bootloader; MBR disks max 2 TB and 4 primary partitions.</li>
+<li><strong>UEFI:</strong> 32/64-bit, reads boot applications (<code>.efi</code>) from the <strong>EFI System Partition</strong>; uses <strong>GPT</strong> (huge disks, 128 partitions), <strong>Secure Boot</strong>, faster boot.</li>
+<li>Bootloader loads the kernel and <strong>initramfs</strong>, passes boot parameters, and jumps to the kernel.</li>
+<li>Kernel sets up memory management, drivers and mounts the root file system, then starts <strong>PID 1</strong> (systemd), which starts services.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart TD
+    A[Power on] --&gt; B[&quot;Firmware: BIOS or UEFI&quot;]
+    B --&gt; C[POST: hardware checks]
+    C --&gt; D{Firmware type}
+    D --&gt;|BIOS| E[&quot;MBR (first sector) → stage-1 bootloader&quot;]
+    D --&gt;|UEFI| F[&quot;EFI System Partition → bootloader .efi&quot;]
+    E --&gt; G[&quot;Bootloader (GRUB)&quot;]
+    F --&gt; G
+    G --&gt; H[Load kernel + initramfs]
+    H --&gt; I[Kernel initialises memory, drivers, mounts root FS]
+    I --&gt; J[&quot;PID 1: init / systemd&quot;]
+    J --&gt; K[Services, login]
+</pre>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>BIOS (legacy)</th>
+<th>UEFI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mode</td>
+<td>16-bit real mode</td>
+<td>32/64-bit</td>
+</tr>
+<tr>
+<td>Partition scheme</td>
+<td>MBR (≤ 2 TB, 4 primary)</td>
+<td>GPT (huge disks, 128 partitions)</td>
+</tr>
+<tr>
+<td>Boot code location</td>
+<td>First disk sector</td>
+<td>EFI System Partition (FAT files)</td>
+</tr>
+<tr>
+<td>Secure Boot</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Describe the boot process of a computer.</summary><div class="callout-body"><p>On power-on the CPU runs firmware (BIOS/UEFI), which performs POST and locates a bootloader (via the MBR or the EFI System Partition). The bootloader loads the kernel and initramfs into memory and jumps to it; the kernel initialises hardware and memory, mounts the root file system, and starts the first user process (init/systemd), which brings up services.</p></div></details>
+<details class="callout question"><summary>BIOS vs UEFI?</summary><div class="callout-body"><p>BIOS is legacy 16-bit firmware that boots from code in the disk's MBR and is limited to MBR partitioning. UEFI is modern firmware that boots .efi programs from a dedicated partition, supports GPT for large disks, Secure Boot, and faster, more flexible booting.</p></div></details>
+<details class="callout question"><summary>What is a bootloader?</summary><div class="callout-body"><p>A small program started by the firmware whose job is to load the OS kernel (and initial RAM disk) into memory, pass it parameters, and transfer control to it. It may also offer a menu to choose between OSes, as GRUB does.</p></div></details>
+<hr />
+<p><a href="../os/os-142-event-based-i-o-and-network-i-o-path.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-144-users-groups-authentication-and-authorization.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

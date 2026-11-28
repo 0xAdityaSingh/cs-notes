@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Program Loading, Linking, and Dynamic Libraries · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-071-program-loading-linking-and-dynamic-libraries.html" data-default="0"> Mark as done</label><h1>Program Loading, Linking, and Dynamic Libraries</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 8: System Calls and Inter-Process Communication</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Source code goes through <strong>compiling</strong>, <strong>linking</strong> and <strong>loading</strong> before it runs. The <strong>linker</strong> combines object files and libraries and resolves symbol references. The <strong>loader</strong> puts the executable into memory. Libraries can be linked <strong>statically</strong> (copied into the executable) or <strong>dynamically</strong> (shared <code>.so</code> / <code>.dll</code> files loaded at run time).</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Pipeline: <code>.c</code> → compiler → <code>.o</code> (object file) → linker → executable → loader → process.</li>
+<li><strong>Static linking:</strong> library code is copied in. Bigger binaries, no runtime dependencies, faster startup.</li>
+<li><strong>Dynamic linking:</strong> the executable references shared libraries; the <strong>dynamic linker</strong> (<code>ld.so</code>) maps them at startup or lazily (via the PLT/GOT).</li>
+<li>Shared libraries save memory (one copy shared by all processes) and can be updated without relinking.</li>
+<li><strong>Dynamic loading:</strong> load libraries on demand while running (<code>dlopen</code> / <code>LoadLibrary</code>), e.g. plugins.</li>
+<li><strong>Relocation:</strong> adjusting addresses for where code ends up in memory; <strong>position-independent code (PIC)</strong> avoids most of it.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart LR
+    A[main.c] --&gt;|compile| B[main.o]
+    L[libm.so] -.-&gt;|referenced| C
+    B --&gt;|link| C[a.out]
+    C --&gt;|loader + ld.so| D[Process in memory]
+    L --&gt;|mapped at run time| D
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Static vs dynamic linking?</summary><div class="callout-body"><p>Static linking copies library code into the executable at build time (self-contained, larger). Dynamic linking resolves library references at load or run time against shared libraries (smaller binaries, shared memory, easier updates, but runtime dependencies).</p></div></details>
+<details class="callout question"><summary>What does the loader do?</summary><div class="callout-body"><p>It reads the executable's headers, creates the address space, maps code and data segments, loads required shared libraries (via the dynamic linker), sets up the stack and jumps to the entry point.</p></div></details>
+<details class="callout question"><summary>What is dynamic loading?</summary><div class="callout-body"><p>Loading a library only when the program explicitly asks for it at run time (dlopen/LoadLibrary), which is useful for plugins or optional features.</p></div></details>
+<hr />
+<p><a href="../os/os-070-fork-exec-wait-and-exit.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-072-zombie-and-orphan-processes.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

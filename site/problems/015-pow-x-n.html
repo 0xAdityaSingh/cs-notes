@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pow(x, n) · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="problems/015-pow-x-n.html" data-default="0"> Mark as done</label><h1>Pow(x, n)</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Recursion &amp; Backtracking</span> <span class="badge topic">Math</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Implement <code>pow(x, n)</code>, which returns <code>x</code> raised to the power <code>n</code>. <code>n</code> can be negative.</p></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>x = 2.0</code>, <code>n = 10</code><br />
+<strong>Output:</strong> <code>1024.0</code></p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>x = 2.1</code>, <code>n = 3</code><br />
+<strong>Output:</strong> <code>9.261</code></p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>x = 2.0</code>, <code>n = -2</code><br />
+<strong>Output:</strong> <code>0.25</code><br />
+<strong>Explanation:</strong> <code>2^-2 = 1 / 2^2 = 1/4</code>.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>-100.0 &lt; x &lt; 100.0</code></li>
+<li><code>-2^31 &lt;= n &lt;= 2^31 - 1</code></li>
+<li><code>x != 0</code> when <code>n &lt; 0</code></li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Multiplying <code>x</code> by itself <code>n</code> times is O(n), which is too slow for <code>n</code> near <code>2^31</code>.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p><code>x^n = (x^2)^(n/2)</code> when <code>n</code> is even, and <code>x · x^(n-1)</code> when odd. That halves <code>n</code> each step. Handle negative <code>n</code> with <code>1/x</code>, using a <code>long long</code> to avoid overflow on <code>-2^31</code>.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>N = |n|
+result = 1
+repeat N times: result *= x
+if n &lt; 0: result = 1 / result
+return result
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(|n|)</code> · <strong>Space:</strong> <code>O(1)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    double myPow(double x, int n) {
+        long long N = llabs((long long)n);
+        double result = 1.0;
+        for (long long i = 0; i &lt; N; i++) result *= x;  // too slow for huge n
+        return n &lt; 0 ? 1.0 / result : result;
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>N = |n| (as 64-bit)
+result = 1
+while N &gt; 0:
+    if N is odd: result *= x
+    x = x * x
+    N = N / 2
+if n &lt; 0: result = 1 / result
+return result
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(log |n|)</code> · <strong>Space:</strong> <code>O(1)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    double myPow(double x, int n) {
+        long long N = llabs((long long)n);  // -2^31 doesn't fit in int when negated
+        double result = 1.0;
+        while (N &gt; 0) {
+            if (N &amp; 1) result *= x;
+            x *= x;  // square the base, halve the exponent
+            N &gt;&gt;= 1;
+        }
+        return n &lt; 0 ? 1.0 / result : result;
+    }
+};
+</code></pre></div></details>
+<hr />
+<p><a href="../problems/014-count-the-number-of-set-bits.html">← Prev</a> · <a href="../problems/00-index.html">All Problems</a> · <a href="../problems/016-longest-substring-without-repeating-characters.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

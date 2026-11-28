@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All About API&#x27;s · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-043-all-about-apis.html" data-default="0"> Mark as done</label><h1>All About API's</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 10: Best practices in LLD</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>In LLD interviews you're often asked to sketch the <strong>API</strong> of the system you design. A good API is <strong>resource-oriented</strong>, <strong>predictable</strong>, <strong>versioned</strong>, <strong>safe to retry</strong>, and returns <strong>consistent errors</strong>. REST over HTTP with JSON is the default; gRPC is common for internal service-to-service calls.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Resources as nouns, HTTP verbs as actions:</strong> <code>GET /orders/42</code>, <code>POST /orders</code>, <code>PATCH /orders/42</code>, <code>DELETE /orders/42</code>.</li>
+<li><strong>Status codes:</strong> 200 OK, 201 Created, 204 No Content, 400 Bad Request, 401/403, 404, 409 Conflict, 422, 429 Too Many Requests, 5xx.</li>
+<li><strong>Versioning:</strong> in the path (<code>/v1/</code>) or a header; never break existing clients silently.</li>
+<li><strong>Pagination:</strong> cursor-based (<code>?cursor=abc&amp;limit=50</code>) scales better than offset for large or changing data.</li>
+<li><strong>Idempotency:</strong> GET/PUT/DELETE are idempotent by definition; for POST, accept an <code>Idempotency-Key</code> header and store the first result.</li>
+<li><strong>Errors:</strong> one consistent JSON shape with a machine-readable code, human message and request ID.</li>
+<li>Also: filtering/sorting via query params, rate limiting, authentication (OAuth2/JWT), and documenting with OpenAPI.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-http">POST /v1/payments HTTP/1.1
+Idempotency-Key: 7f3c1e9a-2b4d-4c11-9a0e-55e2d1b0c7aa
+Content-Type: application/json
+
+{ &quot;walletId&quot;: &quot;w_123&quot;, &quot;amount&quot;: 2500, &quot;currency&quot;: &quot;INR&quot; }
+</code></pre>
+<pre><code class="language-http">HTTP/1.1 201 Created
+Location: /v1/payments/p_789
+
+{ &quot;id&quot;: &quot;p_789&quot;, &quot;status&quot;: &quot;SUCCEEDED&quot;, &quot;amount&quot;: 2500 }
+</code></pre>
+<p>Consistent error body:</p>
+<pre><code class="language-json">{
+  &quot;error&quot;: {
+    &quot;code&quot;: &quot;INSUFFICIENT_FUNDS&quot;,
+    &quot;message&quot;: &quot;Wallet w_123 has 1200, needs 2500&quot;,
+    &quot;requestId&quot;: &quot;req_5d2a&quot;
+  }
+}
+</code></pre>
+<p>Cursor pagination:</p>
+<pre><code class="language-http">GET /v1/orders?limit=2&amp;cursor=eyJpZCI6MTAwfQ HTTP/1.1
+</code></pre>
+<pre><code class="language-json">{ &quot;items&quot;: [ { &quot;id&quot;: 101 }, { &quot;id&quot;: 102 } ], &quot;nextCursor&quot;: &quot;eyJpZCI6MTAyfQ&quot; }
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How do you make a POST endpoint safe to retry?</summary><div class="callout-body"><p>Require an Idempotency-Key header. The server stores the key with the first request's result; a retry with the same key returns the stored result instead of executing the operation again.</p></div></details>
+<details class="callout question"><summary>Offset vs cursor pagination?</summary><div class="callout-body"><p>Offset (?page=5) is simple but slow for deep pages and returns duplicates or gaps when rows are inserted. Cursor pagination encodes the position (e.g. last seen ID), so each page is an index seek and stable under concurrent writes.</p></div></details>
+<details class="callout question"><summary>Which status code for a duplicate resource or a version conflict?</summary><div class="callout-body"><p>409 Conflict. Use 422 for semantically invalid input, 400 for malformed requests and 429 when the client is rate limited.</p></div></details>
+<hr />
+<p><a href="../lld/lld-042-building-resilient-systems.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-044-database-design-and-integration.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

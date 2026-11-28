@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice (Inheritance) · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="oops/oops-014-practice-inheritance.html" data-default="0"> Mark as done</label><h1>Practice (Inheritance)</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Practice</span> <span class="badge topic">Module 2: Core Principles of OOPS</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Create an <code>Employee</code> base class with a <code>name</code> and a <code>baseSalary</code>, and a method <code>pay()</code> that returns the base salary.</p>
+<ul>
+<li><code>Manager</code> extends <code>Employee</code> and adds a <code>bonus</code>; its <code>pay()</code> returns <code>baseSalary + bonus</code>, reusing the base implementation.</li>
+<li><code>Intern</code> extends <code>Employee</code>; its <code>pay()</code> returns <strong>half</strong> the base salary.</li>
+</ul>
+<p>In <code>main</code>, create a manager (Riya, 80000, bonus 15000) and an intern (Kabir, 30000). Print each person's name and pay.</p></div></div>
+<h2>Expected Output</h2>
+<pre><code class="language-text">Riya earns 95000
+Kabir earns 15000
+</code></pre>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Call the parent's implementation from the override: <code>super.pay()</code> in Java, <code>Employee::pay()</code> in C++.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Use integer types (<code>long</code> / <code>long long</code>) so the output has no decimals.</p></div></details>
+<h2>Approach</h2>
+<details class="callout note"><summary>Approach</summary><div class="callout-body"><p>The base class holds the shared state and the default behaviour. Each subclass overrides <code>pay()</code>, reusing the parent's result instead of duplicating the formula. Constructors pass the shared fields up to the base constructor.</p></div></details>
+<h2>Solution</h2>
+<details class="callout success"><summary>Java</summary><div class="callout-body"><pre><code class="language-java">public class Main {
+    static class Employee {
+        protected final String name;
+        protected final long baseSalary;
+
+        Employee(String name, long baseSalary) { this.name = name; this.baseSalary = baseSalary; }
+
+        long pay() { return baseSalary; }
+    }
+
+    static class Manager extends Employee {
+        private final long bonus;
+
+        Manager(String name, long baseSalary, long bonus) { super(name, baseSalary); this.bonus = bonus; }
+
+        @Override long pay() { return super.pay() + bonus; }
+    }
+
+    static class Intern extends Employee {
+        Intern(String name, long baseSalary) { super(name, baseSalary); }
+
+        @Override long pay() { return super.pay() / 2; }
+    }
+
+    public static void main(String[] args) {
+        Employee[] staff = { new Manager(&quot;Riya&quot;, 80000, 15000), new Intern(&quot;Kabir&quot;, 30000) };
+        for (Employee e : staff) System.out.println(e.name + &quot; earns &quot; + e.pay());
+    }
+}
+</code></pre></div></details>
+<details class="callout success"><summary>C++</summary><div class="callout-body"><pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+class Employee {
+protected:
+    std::string name;
+    long long baseSalary;
+public:
+    Employee(std::string n, long long base) : name(std::move(n)), baseSalary(base) {}
+    virtual ~Employee() = default;
+    virtual long long pay() const { return baseSalary; }
+    const std::string&amp; getName() const { return name; }
+};
+
+class Manager : public Employee {
+    long long bonus;
+public:
+    Manager(std::string n, long long base, long long b) : Employee(std::move(n), base), bonus(b) {}
+    long long pay() const override { return Employee::pay() + bonus; }
+};
+
+class Intern : public Employee {
+public:
+    Intern(std::string n, long long base) : Employee(std::move(n), base) {}
+    long long pay() const override { return Employee::pay() / 2; }
+};
+
+int main() {
+    std::vector&lt;std::unique_ptr&lt;Employee&gt;&gt; staff;
+    staff.push_back(std::make_unique&lt;Manager&gt;(&quot;Riya&quot;, 80000, 15000));
+    staff.push_back(std::make_unique&lt;Intern&gt;(&quot;Kabir&quot;, 30000));
+    for (const auto&amp; e : staff) std::cout &lt;&lt; e-&gt;getName() &lt;&lt; &quot; earns &quot; &lt;&lt; e-&gt;pay() &lt;&lt; &quot;\n&quot;;
+}
+</code></pre></div></details>
+<hr />
+<p><a href="../oops/oops-013-inheritance.html">← Prev</a> · <a href="../oops/00-oops-index.html">OOPs</a> · <a href="../oops/oops-015-polymorphism.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

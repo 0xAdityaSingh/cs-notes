@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apples vs Oranges · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-147-apples-vs-oranges.html" data-default="0"> Mark as done</label><h1>Apples vs Oranges</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">SQL Practice</span> <span class="badge topic">Module 11: Functions (Math and Conditional)</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>A shop sells <strong>apples</strong> and <strong>oranges</strong> every day. For each day, report the <strong>difference</strong> between the number of apples and oranges sold (<code>apples - oranges</code>).</p>
+<ul>
+<li>Return <code>sale_date</code> and <code>diff</code>, ordered by <code>sale_date</code>.</li>
+</ul></div></div>
+<h2>Tables</h2>
+<p><strong>sales</strong></p>
+<table>
+<thead>
+<tr>
+<th>column</th>
+<th>type</th>
+<th>notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sale_date</td>
+<td>DATE</td>
+<td></td>
+</tr>
+<tr>
+<td>fruit</td>
+<td>VARCHAR</td>
+<td><code>'apples'</code> or <code>'oranges'</code></td>
+</tr>
+<tr>
+<td>sold_num</td>
+<td>INT</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><code>(sale_date, fruit)</code> is the primary key; every day has both fruits.</p>
+<h2>Example</h2>
+<p><strong>sales</strong></p>
+<table>
+<thead>
+<tr>
+<th>sale_date</th>
+<th>fruit</th>
+<th>sold_num</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2020-05-01</td>
+<td>apples</td>
+<td>10</td>
+</tr>
+<tr>
+<td>2020-05-01</td>
+<td>oranges</td>
+<td>8</td>
+</tr>
+<tr>
+<td>2020-05-02</td>
+<td>apples</td>
+<td>15</td>
+</tr>
+<tr>
+<td>2020-05-02</td>
+<td>oranges</td>
+<td>15</td>
+</tr>
+<tr>
+<td>2020-05-03</td>
+<td>apples</td>
+<td>20</td>
+</tr>
+<tr>
+<td>2020-05-03</td>
+<td>oranges</td>
+<td>0</td>
+</tr>
+<tr>
+<td>2020-05-04</td>
+<td>apples</td>
+<td>15</td>
+</tr>
+<tr>
+<td>2020-05-04</td>
+<td>oranges</td>
+<td>16</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Output</strong></p>
+<table>
+<thead>
+<tr>
+<th>sale_date</th>
+<th>diff</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2020-05-01</td>
+<td>2</td>
+</tr>
+<tr>
+<td>2020-05-02</td>
+<td>0</td>
+</tr>
+<tr>
+<td>2020-05-03</td>
+<td>20</td>
+</tr>
+<tr>
+<td>2020-05-04</td>
+<td>-1</td>
+</tr>
+</tbody>
+</table>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Group by <code>sale_date</code>. You need apples counted positive and oranges counted negative.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p><code>SUM(CASE WHEN fruit = 'apples' THEN sold_num ELSE -sold_num END)</code> gives the difference in one aggregate.</p></div></details>
+<h2>Approach</h2>
+<details class="callout note"><summary>Approach</summary><div class="callout-body"><p>Conditional aggregation: inside <code>SUM</code>, a CASE adds apples and subtracts oranges, so the group total is exactly <code>apples - oranges</code>. No self-join is needed.</p>
+<p><strong>Time:</strong> O(n log n) for grouping and sorting.</p></div></details>
+<h2>Solution</h2>
+<details class="callout success"><summary>SQL (MySQL)</summary><div class="callout-body"><pre><code class="language-sql">SELECT sale_date,
+       SUM(CASE WHEN fruit = 'apples' THEN sold_num ELSE -sold_num END) AS diff
+FROM sales
+GROUP BY sale_date
+ORDER BY sale_date;
+</code></pre></div></details>
+<hr />
+<p><a href="../dbms/dbms-146-node-classification.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-148-query-quality-analysis.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

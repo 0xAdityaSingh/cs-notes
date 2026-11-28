@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TCP/IP Model · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-009-tcp-ip-model.html" data-default="0"> Mark as done</label><h1>TCP/IP Model</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 2: Network Models</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The <strong>TCP/IP model</strong> (Internet protocol suite) is the model the <strong>Internet actually uses</strong>. It has 4 layers (often taught as 5): <strong>Link</strong> (Network Access), <strong>Internet</strong>, <strong>Transport</strong> and <strong>Application</strong>. It was built from working protocols first, unlike OSI, which was designed as a model first.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Application:</strong> combines OSI's application, presentation and session layers: HTTP, DNS, SMTP, TLS-based apps.</li>
+<li><strong>Transport:</strong> TCP (reliable, connection-oriented) and UDP (best-effort, connectionless).</li>
+<li><strong>Internet:</strong> IP addressing and routing, ICMP, best-effort packet delivery.</li>
+<li><strong>Link / Network Access:</strong> framing and transmission on the local network: Ethernet, Wi-Fi, ARP.</li>
+<li>The <strong>5-layer</strong> teaching version splits Link into Data Link + Physical.</li>
+<li>Defined in RFCs by the IETF; the model follows the protocols, not the other way round.</li>
+</ul>
+<h2>Example</h2>
+<p><img src="../assets/layers-c3ec36e5.svg" alt="layers-c3ec36e5.svg" loading="lazy"></p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What are the layers of the TCP/IP model?</summary><div class="callout-body"><p>Application, Transport, Internet and Link (Network Access). In the 5-layer version, Link is split into Data Link and Physical.</p></div></details>
+<details class="callout question"><summary>Which OSI layers map to the TCP/IP application layer?</summary><div class="callout-body"><p>OSI's Application, Presentation and Session layers.</p></div></details>
+<details class="callout question"><summary>Which layer does IP belong to in TCP/IP?</summary><div class="callout-body"><p>The Internet layer, which handles logical addressing and routing of packets between networks.</p></div></details>
+<hr />
+<p><a href="../cn/cn-008-how-data-travels-up-the-osi-model.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-010-osi-vs-tcp-ip.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

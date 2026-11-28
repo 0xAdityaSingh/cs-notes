@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WAL, undo and redo through a crash · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-238-wal-undo-and-redo-through-a-crash.html" data-default="0"> Mark as done</label><h1>WAL, undo and redo through a crash</h1>
+<p><span class="badge topic">DBMS</span> <span class="badge topic">Module 23: Crash Recovery and Durability</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Write-Ahead Logging (WAL)</strong> is the rule that makes crash recovery possible: <strong>a change must be written to the log on stable storage before the changed data page is written</strong>, and a transaction is committed once its <strong>commit log record</strong> is durable. After a crash, the log is used to <strong>redo</strong> changes of committed transactions that hadn't reached the data files, and <strong>undo</strong> changes of uncommitted transactions that had.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Log records: <code>&lt;T start&gt;</code>, <code>&lt;T, item, old value, new value&gt;</code>, <code>&lt;T commit&gt;</code>, <code>&lt;T abort&gt;</code>.</li>
+<li><strong>WAL rule 1:</strong> log record for an update is flushed <strong>before</strong> the data page (enables undo).</li>
+<li><strong>WAL rule 2:</strong> all log records of T, including commit, are flushed <strong>before</strong> COMMIT returns (enables redo).</li>
+<li><strong>Steal</strong> (dirty pages of uncommitted txns may be written) → needs <strong>undo</strong>. <strong>No-force</strong> (pages needn't be written at commit) → needs <strong>redo</strong>. Real systems use steal/no-force.</li>
+<li>Recovery: <strong>redo</strong> committed transactions, <strong>undo</strong> transactions with no commit/abort record.</li>
+<li>InnoDB: <strong>redo log</strong> (<code>ib_logfile*</code> / <code>#innodb_redo</code>) for redo, <strong>undo tablespaces</strong> for undo; <code>innodb_flush_log_at_trx_commit = 1</code> flushes the redo log at every commit.</li>
+</ul>
+<h2>Example</h2>
+<p>Log at crash time (values are before → after):</p>
+<table>
+<thead>
+<tr>
+<th>LSN</th>
+<th>Record</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>&lt;T1 start&gt;</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>&lt;T1, A, 100 → 50&gt;</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>&lt;T2 start&gt;</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>&lt;T2, B, 200 → 250&gt;</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>&lt;T1 commit&gt;</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>&lt;T2, C, 300 → 350&gt;</code></td>
+</tr>
+<tr>
+<td></td>
+<td><strong>crash</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>T1</strong> has a commit record → <strong>redo</strong>: A = 50.</li>
+<li><strong>T2</strong> has no commit → <strong>undo</strong> in reverse order: C = 300, B = 200.</li>
+</ul>
+<pre class="mermaid">sequenceDiagram
+    participant App
+    participant Log as Redo log (disk)
+    participant Pool as Buffer pool
+    participant Data as Data files
+    App-&gt;&gt;Pool: UPDATE A (page changed in memory)
+    Pool-&gt;&gt;Log: write log record first (WAL)
+    App-&gt;&gt;Log: COMMIT → flush log, then return OK
+    Pool--&gt;&gt;Data: page written later (no-force)
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is write-ahead logging?</summary><div class="callout-body"><p>A rule that log records describing a change are written to stable storage before the modified data page is, and a transaction's commit record is durable before the commit is acknowledged. This makes both undo and redo possible after a crash.</p></div></details>
+<details class="callout question"><summary>Why does a database need both undo and redo?</summary><div class="callout-body"><p>With steal, uncommitted changes may reach disk, so they must be undone. With no-force, committed changes may not yet be on disk, so they must be redone. Steal/no-force gives the best performance, so both are needed.</p></div></details>
+<details class="callout question"><summary>Why is writing the log at commit cheaper than writing the data pages?</summary><div class="callout-body"><p>The log is appended sequentially, which is fast. The data pages touched by a transaction are scattered across the disk and would require many random writes.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-237-optimistic-versus-pessimistic-concurrency.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-239-checkpoints-and-recovery-boundaries.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

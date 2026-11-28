@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introduction to Network Performance · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-128-introduction-to-network-performance.html" data-default="0"> Mark as done</label><h1>Introduction to Network Performance</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 14: Network Performance</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Network performance</strong> describes how fast, how reliably and how consistently data moves between two endpoints. A network can have huge bandwidth and still feel slow because of high latency, packet loss or queueing. Performance work means <strong>measuring</strong> the right metrics, finding the <strong>bottleneck</strong>, and fixing that rather than guessing.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Core metrics: <strong>bandwidth</strong>, <strong>throughput</strong>, <strong>latency (RTT)</strong>, <strong>jitter</strong>, <strong>packet loss</strong>.</li>
+<li>User-facing symptoms: slow page loads, buffering video, laggy calls and games, timeouts.</li>
+<li>End-to-end throughput is limited by the <strong>slowest link</strong> (bottleneck) and by protocol limits such as the TCP window.</li>
+<li>Latency matters more than bandwidth for small transfers (web pages, API calls); bandwidth matters for bulk transfers.</li>
+<li>Main levers: caching and CDNs, compression, fewer round trips (HTTP/2, TLS 1.3, QUIC), right-sized buffers, QoS, load balancing, rate limiting.</li>
+<li>Measure first: <code>ping</code>, <code>traceroute</code> / <code>mtr</code>, <code>iperf3</code>, browser dev tools, server-side metrics.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart LR
+    U[Users notice slowness] --&gt; M[&quot;Measure: RTT, throughput, loss, jitter&quot;]
+    M --&gt; B{Where is the bottleneck?}
+    B --&gt;|Distance / round trips| L[Cut round trips, CDN, connection reuse]
+    B --&gt;|Link capacity| C[More bandwidth, compression]
+    B --&gt;|Queues / congestion| Q[AQM, QoS, rate limiting]
+    B --&gt;|Server overload| S[Load balancing, scaling, caching]
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What are the main metrics for network performance?</summary><div class="callout-body"><p>Bandwidth (capacity), throughput (actual delivered rate), latency or RTT (delay), jitter (variation in delay) and packet loss rate.</p></div></details>
+<details class="callout question"><summary>Why can a high-bandwidth connection still feel slow?</summary><div class="callout-body"><p>If latency is high or there are many round trips, small transfers like page loads are dominated by waiting time, not data volume. Loss and queueing delay also cut effective throughput.</p></div></details>
+<details class="callout question"><summary>How would you start debugging a slow network path?</summary><div class="callout-body"><p>Measure before changing anything: ping for RTT and loss, traceroute or mtr to find where delay or loss appears, iperf3 for throughput, and application timings (DNS, connect, TLS, TTFB) to see which phase is slow.</p></div></details>
+<hr />
+<p><a href="../cn/cn-127-packet-flow-opening-a-website-over-wi-fi.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-129-metrics-deep-dive.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iterator Pattern · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-023-iterator-pattern.html" data-default="0"> Mark as done</label><h1>Iterator Pattern</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 6: Behavioural Design Patterns</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The <strong>Iterator</strong> pattern gives a uniform way to <strong>walk through the elements of a collection</strong> without exposing how the collection stores them (array, linked list, tree, generated on the fly). The collection hands out an <strong>iterator</strong> object that knows the current position and how to move to the next element.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Participants: <strong>Iterator</strong> (<code>hasNext()</code>, <code>next()</code>), <strong>ConcreteIterator</strong> (tracks position), <strong>Aggregate</strong> (<code>createIterator()</code>), <strong>ConcreteAggregate</strong>.</li>
+<li>Separates <strong>traversal</strong> from <strong>storage</strong>: the collection can change its internals without breaking callers.</li>
+<li>Several iterators can walk the same collection independently, each with its own position.</li>
+<li>Different traversal orders (in-order, reverse, filtered) are just different iterator classes.</li>
+<li>C++ STL iterators, Java <code>Iterator</code>, Python generators and range-based <code>for</code> are all this pattern.</li>
+<li>Pitfall: modifying the collection while iterating can <strong>invalidate</strong> the iterator.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Problem:</strong> a playlist stores songs internally, but callers should be able to loop over it without knowing (or depending on) that storage.</p>
+<pre class="mermaid">classDiagram
+    class Iterator {
+        &lt;&lt;interface&gt;&gt;
+        +hasNext() bool
+        +next() string
+    }
+    class Aggregate {
+        &lt;&lt;interface&gt;&gt;
+        +createIterator() Iterator
+    }
+    class Playlist {
+        -songs vector~string~
+        +add(song)
+        +createIterator() Iterator
+    }
+    class PlaylistIterator {
+        -playlist Playlist
+        -index int
+        +hasNext() bool
+        +next() string
+    }
+    Aggregate &lt;|.. Playlist
+    Iterator &lt;|.. PlaylistIterator
+    Playlist ..&gt; PlaylistIterator : creates
+    PlaylistIterator --&gt; Playlist : reads
+</pre>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+class Iterator {
+public:
+    virtual bool hasNext() const = 0;
+    virtual string next() = 0;
+    virtual ~Iterator() = default;
+};
+
+class Playlist {
+    vector&lt;string&gt; songs;
+public:
+    void add(const string&amp; s) { songs.push_back(s); }
+    size_t size() const { return songs.size(); }
+    const string&amp; at(size_t i) const { return songs[i]; }
+    unique_ptr&lt;Iterator&gt; createIterator() const;
+    unique_ptr&lt;Iterator&gt; createReverseIterator() const;
+};
+
+class ForwardIterator : public Iterator {
+    const Playlist&amp; p; size_t i = 0;
+public:
+    explicit ForwardIterator(const Playlist&amp; pl) : p(pl) {}
+    bool hasNext() const override { return i &lt; p.size(); }
+    string next() override { return p.at(i++); }
+};
+
+class ReverseIterator : public Iterator {
+    const Playlist&amp; p; size_t i;
+public:
+    explicit ReverseIterator(const Playlist&amp; pl) : p(pl), i(pl.size()) {}
+    bool hasNext() const override { return i &gt; 0; }
+    string next() override { return p.at(--i); }
+};
+
+unique_ptr&lt;Iterator&gt; Playlist::createIterator() const { return make_unique&lt;ForwardIterator&gt;(*this); }
+unique_ptr&lt;Iterator&gt; Playlist::createReverseIterator() const { return make_unique&lt;ReverseIterator&gt;(*this); }
+
+int main() {
+    Playlist p;
+    p.add(&quot;Song A&quot;); p.add(&quot;Song B&quot;); p.add(&quot;Song C&quot;);
+    for (auto it = p.createIterator(); it-&gt;hasNext();) cout &lt;&lt; it-&gt;next() &lt;&lt; &quot; | &quot;;
+    cout &lt;&lt; endl;
+    for (auto it = p.createReverseIterator(); it-&gt;hasNext();) cout &lt;&lt; it-&gt;next() &lt;&lt; &quot; | &quot;;
+    cout &lt;&lt; endl;
+}
+</code></pre>
+<p><strong>When to use:</strong> a collection with non-trivial internals, or several traversal orders. <strong>Pitfalls:</strong> don't build custom iterators for a plain <code>vector</code> (use its own); watch for invalidation when the collection is modified mid-loop.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What problem does the Iterator pattern solve?</summary><div class="callout-body"><p>It lets clients traverse a collection's elements sequentially without knowing its internal representation, and allows multiple independent traversals and different traversal orders.</p></div></details>
+<details class="callout question"><summary>Internal vs external iterator?</summary><div class="callout-body"><p>With an external iterator the client controls the loop (<code>hasNext</code>/<code>next</code>). With an internal iterator the collection drives the loop and calls a client callback for each element (e.g. <code>forEach(lambda)</code>). External is more flexible; internal is simpler to use.</p></div></details>
+<details class="callout question"><summary>What is iterator invalidation?</summary><div class="callout-body"><p>When the underlying collection is modified (e.g. a <code>vector</code> reallocates on <code>push_back</code>), existing iterators may point to freed or shifted memory. Using them is undefined behaviour in C++; Java throws <code>ConcurrentModificationException</code>.</p></div></details>
+<hr />
+<p><a href="../lld/lld-022-flyweight-pattern.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-024-observer-pattern.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isolation levels and MVCC · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-236-isolation-levels-and-mvcc.html" data-default="0"> Mark as done</label><h1>Isolation levels and MVCC</h1>
+<p><span class="badge topic">DBMS</span> <span class="badge topic">Module 22: Transaction Correctness and Concurrency</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Isolation levels</strong> trade correctness for concurrency by choosing which anomalies are allowed. SQL defines four: <strong>READ UNCOMMITTED</strong>, <strong>READ COMMITTED</strong>, <strong>REPEATABLE READ</strong>, <strong>SERIALIZABLE</strong>. InnoDB implements them with <strong>MVCC</strong> (multi-version concurrency control): readers see a <strong>snapshot</strong> built from undo-log versions, so plain reads never block writers. InnoDB's default is <strong>REPEATABLE READ</strong>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>MVCC:</strong> each row keeps version info (trx id + undo pointer); a consistent read uses a <strong>read view</strong> to pick the version visible to it.</li>
+<li>READ COMMITTED: a new snapshot for <strong>each statement</strong>. REPEATABLE READ: one snapshot for the <strong>whole transaction</strong> (taken at the first read).</li>
+<li>Plain <code>SELECT</code> = non-locking consistent read; <code>SELECT ... FOR UPDATE</code> / <code>FOR SHARE</code> = locking read of the latest version.</li>
+<li>InnoDB REPEATABLE READ uses <strong>next-key locks</strong> (row + gap) for locking reads and writes, which prevents most phantoms.</li>
+<li>SERIALIZABLE in InnoDB turns plain SELECTs into <code>FOR SHARE</code> locking reads (when autocommit is off).</li>
+<li>Set with <code>SET TRANSACTION ISOLATION LEVEL READ COMMITTED;</code> (next transaction) or <code>SET SESSION ...</code>.</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th>Isolation level</th>
+<th>Dirty read</th>
+<th>Non-repeatable read</th>
+<th>Phantom read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>READ UNCOMMITTED</td>
+<td>Possible</td>
+<td>Possible</td>
+<td>Possible</td>
+</tr>
+<tr>
+<td>READ COMMITTED</td>
+<td>Prevented</td>
+<td>Possible</td>
+<td>Possible</td>
+</tr>
+<tr>
+<td>REPEATABLE READ</td>
+<td>Prevented</td>
+<td>Prevented</td>
+<td>Possible in the SQL standard; InnoDB prevents most with MVCC + next-key locks</td>
+</tr>
+<tr>
+<td>SERIALIZABLE</td>
+<td>Prevented</td>
+<td>Prevented</td>
+<td>Prevented</td>
+</tr>
+</tbody>
+</table>
+<p>REPEATABLE READ snapshot in InnoDB:</p>
+<pre class="mermaid">sequenceDiagram
+    participant T1 as T1 (REPEATABLE READ)
+    participant DB as InnoDB
+    participant T2
+    T1-&gt;&gt;DB: SELECT balance WHERE id = 1 → 100 (snapshot taken)
+    T2-&gt;&gt;DB: UPDATE balance = 200 WHERE id = 1, then COMMIT
+    T1-&gt;&gt;DB: SELECT balance WHERE id = 1 → still 100 (same snapshot)
+    T1-&gt;&gt;DB: SELECT ... FOR UPDATE → 200 (locking read sees latest)
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What are the four SQL isolation levels and what does each prevent?</summary><div class="callout-body"><p>READ UNCOMMITTED prevents nothing; READ COMMITTED prevents dirty reads; REPEATABLE READ also prevents non-repeatable reads; SERIALIZABLE also prevents phantoms and gives full serializability.</p></div></details>
+<details class="callout question"><summary>What is MVCC?</summary><div class="callout-body"><p>Multi-version concurrency control: the database keeps older versions of rows so each transaction reads from a consistent snapshot. Readers don't block writers and writers don't block readers.</p></div></details>
+<details class="callout question"><summary>Does InnoDB's REPEATABLE READ allow phantoms?</summary><div class="callout-body"><p>Consistent (non-locking) reads use one snapshot, so they don't see new rows. Locking reads and writes use next-key locks that block inserts into the scanned gaps, preventing phantoms there. Mixing plain and locking reads in one transaction can still show surprising results.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-235-locks-two-phase-locking-and-deadlock-reasoning.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-237-optimistic-versus-pessimistic-concurrency.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

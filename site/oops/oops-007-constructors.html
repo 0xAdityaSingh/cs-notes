@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Constructors · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="oops/oops-007-constructors.html" data-default="0"> Mark as done</label><h1>Constructors</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">OOPs</span> <span class="badge topic">Module 1: Introduction to OOPS</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A <strong>constructor</strong> is a special method that runs when an object is created, putting it into a valid initial state. It has the class's name and no return type. If you write none, the compiler supplies a <strong>default (no-arg) constructor</strong>; as soon as you write any constructor, that free one disappears.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Default constructor:</strong> no parameters. <strong>Parameterised constructor:</strong> takes initial values.</li>
+<li><strong>Constructor overloading:</strong> several constructors with different parameter lists.</li>
+<li><strong>Constructor chaining:</strong> Java calls another constructor of the same class with <code>this(...)</code> (must be the first statement); C++11 uses delegating constructors <code>Point() : Point(0, 0) {}</code>.</li>
+<li><strong>Copy constructor:</strong> C++ generates one automatically (<code>Point b = a;</code> copies). Java has none built in; you write <code>Point(Point other)</code> yourself or use <code>clone()</code>.</li>
+<li>C++ prefers the <strong>member initialiser list</strong> (<code>: x(x), y(y)</code>), which initialises instead of assigning; it's required for <code>const</code> and reference members.</li>
+<li>Java has <strong>no destructor</strong>; cleanup uses <code>try-with-resources</code> / <code>close()</code>. C++ has destructors (<code>~Point()</code>) that run deterministically when the object dies.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Java</strong></p>
+<pre><code class="language-java">public class Main {
+    static class Point {
+        int x, y;
+
+        Point() { this(0, 0); }                 // chains to the 2-arg constructor
+        Point(int x, int y) { this.x = x; this.y = y; }
+        Point(Point other) { this(other.x, other.y); }   // hand-written copy constructor
+
+        public String toString() { return &quot;(&quot; + x + &quot;, &quot; + y + &quot;)&quot;; }
+    }
+
+    public static void main(String[] args) {
+        Point origin = new Point();
+        Point p = new Point(3, 4);
+        Point copy = new Point(p);
+        copy.x = 10;
+        System.out.println(origin + &quot; &quot; + p + &quot; &quot; + copy);   // (0, 0) (3, 4) (10, 4)
+    }
+}
+</code></pre>
+<p><strong>C++</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+class Point {
+public:
+    int x, y;
+    Point() : Point(0, 0) {}                    // delegating constructor
+    Point(int x, int y) : x(x), y(y) {}         // member initialiser list
+    // copy constructor is generated automatically
+    ~Point() {}                                 // destructor (Java has none)
+};
+
+int main() {
+    Point origin;
+    Point p(3, 4);
+    Point copy = p;                             // implicit copy constructor
+    copy.x = 10;
+    std::cout &lt;&lt; &quot;(&quot; &lt;&lt; origin.x &lt;&lt; &quot;, &quot; &lt;&lt; origin.y &lt;&lt; &quot;) &quot;
+              &lt;&lt; &quot;(&quot; &lt;&lt; p.x &lt;&lt; &quot;, &quot; &lt;&lt; p.y &lt;&lt; &quot;) &quot;
+              &lt;&lt; &quot;(&quot; &lt;&lt; copy.x &lt;&lt; &quot;, &quot; &lt;&lt; copy.y &lt;&lt; &quot;)&quot; &lt;&lt; std::endl;   // (0, 0) (3, 4) (10, 4)
+}
+</code></pre>
+<pre class="mermaid">classDiagram
+    class Point {
+        +int x
+        +int y
+        +Point()
+        +Point(int x, int y)
+        +Point(Point other)
+    }
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What happens to the default constructor when you define a parameterised one?</summary><div class="callout-body"><p>The compiler stops generating the default no-arg constructor. Code like <code>new Point()</code> then fails to compile unless you write a no-arg constructor yourself (in C++ you can also write <code>Point() = default;</code>).</p></div></details>
+<details class="callout question"><summary>Does Java have copy constructors?</summary><div class="callout-body"><p>Not built in. Assignment copies only the reference. You can write a constructor that takes another object of the same class and copies its fields, or implement clone(). C++ generates a copy constructor automatically.</p></div></details>
+<details class="callout question"><summary>What is constructor chaining?</summary><div class="callout-body"><p>One constructor calling another of the same class to reuse initialisation logic: <code>this(...)</code> as the first statement in Java, or a delegating constructor in the initialiser list in C++11. In inheritance, <code>super(...)</code> / base-class initialisers chain to the parent.</p></div></details>
+<hr />
+<p><a href="../oops/oops-006-practice-attributes-and-methods.html">← Prev</a> · <a href="../oops/00-oops-index.html">OOPs</a> · <a href="../oops/oops-008-practice-constructors.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

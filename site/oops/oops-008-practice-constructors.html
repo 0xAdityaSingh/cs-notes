@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice (Constructors) · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="oops/oops-008-practice-constructors.html" data-default="0"> Mark as done</label><h1>Practice (Constructors)</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Practice</span> <span class="badge topic">Module 1: Introduction to OOPS</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Create a class <code>Rectangle</code> with <code>width</code> and <code>height</code> (ints) and an <code>area()</code> method.</p>
+<p>Give it three constructors:</p>
+<ul>
+<li>a default constructor making a 1 x 1 rectangle,</li>
+<li>a parameterised constructor <code>(width, height)</code>,</li>
+<li>a square constructor <code>(side)</code> that chains to the parameterised one,</li>
+</ul>
+<p>plus a <strong>copy</strong> constructor.</p>
+<p>In <code>main</code>, create a default rectangle, a 4 x 5 rectangle, a square of side 3, and a copy of the 4 x 5 rectangle whose width you then change to 6. Print each rectangle's size and area.</p></div></div>
+<h2>Expected Output</h2>
+<pre><code class="language-text">1x1 area=1
+4x5 area=20
+3x3 area=9
+6x5 area=30
+original still 4x5
+</code></pre>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Write the 2-argument constructor once and make the others call it (<code>this(...)</code> in Java, a delegating constructor in C++).</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Changing the copy's width must not change the original, so the copy needs its own fields.</p></div></details>
+<h2>Approach</h2>
+<details class="callout note"><summary>Approach</summary><div class="callout-body"><p>The parameterised constructor holds the real initialisation; the default and square constructors delegate to it. The copy constructor copies both fields into a new object, so modifying the copy leaves the original untouched. Java needs the copy constructor written by hand; C++ generates one, but we write it explicitly to mirror the Java version.</p></div></details>
+<h2>Solution</h2>
+<details class="callout success"><summary>Java</summary><div class="callout-body"><pre><code class="language-java">public class Main {
+    static class Rectangle {
+        int width, height;
+
+        Rectangle() { this(1, 1); }
+        Rectangle(int width, int height) { this.width = width; this.height = height; }
+        Rectangle(int side) { this(side, side); }
+        Rectangle(Rectangle other) { this(other.width, other.height); }
+
+        int area() { return width * height; }
+
+        void print() { System.out.println(width + &quot;x&quot; + height + &quot; area=&quot; + area()); }
+    }
+
+    public static void main(String[] args) {
+        Rectangle a = new Rectangle();
+        Rectangle b = new Rectangle(4, 5);
+        Rectangle c = new Rectangle(3);
+        Rectangle d = new Rectangle(b);
+        d.width = 6;
+
+        a.print();
+        b.print();
+        c.print();
+        d.print();
+        System.out.println(&quot;original still &quot; + b.width + &quot;x&quot; + b.height);
+    }
+}
+</code></pre></div></details>
+<details class="callout success"><summary>C++</summary><div class="callout-body"><pre><code class="language-cpp">#include &lt;iostream&gt;
+
+class Rectangle {
+public:
+    int width, height;
+
+    Rectangle() : Rectangle(1, 1) {}
+    Rectangle(int width, int height) : width(width), height(height) {}
+    explicit Rectangle(int side) : Rectangle(side, side) {}
+    Rectangle(const Rectangle&amp; other) : Rectangle(other.width, other.height) {}
+
+    int area() const { return width * height; }
+
+    void print() const { std::cout &lt;&lt; width &lt;&lt; &quot;x&quot; &lt;&lt; height &lt;&lt; &quot; area=&quot; &lt;&lt; area() &lt;&lt; std::endl; }
+};
+
+int main() {
+    Rectangle a;
+    Rectangle b(4, 5);
+    Rectangle c(3);
+    Rectangle d(b);
+    d.width = 6;
+
+    a.print();
+    b.print();
+    c.print();
+    d.print();
+    std::cout &lt;&lt; &quot;original still &quot; &lt;&lt; b.width &lt;&lt; &quot;x&quot; &lt;&lt; b.height &lt;&lt; std::endl;
+}
+</code></pre></div></details>
+<hr />
+<p><a href="../oops/oops-007-constructors.html">← Prev</a> · <a href="../oops/00-oops-index.html">OOPs</a> · <a href="../oops/oops-009-encapsulation.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

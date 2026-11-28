@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Restaurant Payment Trends · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-174-restaurant-payment-trends.html" data-default="0"> Mark as done</label><h1>Restaurant Payment Trends</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">SQL Practice</span> <span class="badge topic">Module 13: Dates and Time</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>A restaurant records every customer payment. Build a <strong>monthly trend report</strong>: for each month, the <strong>total revenue</strong>, the <strong>number of payments</strong>, and the <strong>percentage change in revenue</strong> compared with the previous month (rounded to 2 decimals; <code>NULL</code> for the first month).</p>
+<p>Return <code>month</code> (as <code>'YYYY-MM'</code>), <code>total</code>, <code>payments</code> and <code>pct_change</code>, ordered by <code>month</code>.</p></div></div>
+<h2>Tables</h2>
+<p><strong>Payments</strong></p>
+<table>
+<thead>
+<tr>
+<th>column</th>
+<th>type</th>
+<th>notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>payment_id</td>
+<td>INT</td>
+<td>primary key</td>
+</tr>
+<tr>
+<td>paid_at</td>
+<td>DATETIME</td>
+<td></td>
+</tr>
+<tr>
+<td>amount</td>
+<td>INT</td>
+<td>in rupees</td>
+</tr>
+</tbody>
+</table>
+<h2>Example</h2>
+<p><strong>Payments</strong></p>
+<table>
+<thead>
+<tr>
+<th>payment_id</th>
+<th>paid_at</th>
+<th>amount</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>2024-01-05 19:30:00</td>
+<td>100</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2024-01-20 13:10:00</td>
+<td>200</td>
+</tr>
+<tr>
+<td>3</td>
+<td>2024-02-02 20:45:00</td>
+<td>150</td>
+</tr>
+<tr>
+<td>4</td>
+<td>2024-02-14 21:00:00</td>
+<td>250</td>
+</tr>
+<tr>
+<td>5</td>
+<td>2024-02-29 12:30:00</td>
+<td>200</td>
+</tr>
+<tr>
+<td>6</td>
+<td>2024-03-08 19:15:00</td>
+<td>450</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Output</strong></p>
+<table>
+<thead>
+<tr>
+<th>month</th>
+<th>total</th>
+<th>payments</th>
+<th>pct_change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2024-01</td>
+<td>300</td>
+<td>2</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>2024-02</td>
+<td>600</td>
+<td>3</td>
+<td>100.00</td>
+</tr>
+<tr>
+<td>2024-03</td>
+<td>450</td>
+<td>1</td>
+<td>-25.00</td>
+</tr>
+</tbody>
+</table>
+<p>February doubled January's revenue (+100%); March fell from 600 to 450 (−25%).</p>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Group payments by month using <code>DATE_FORMAT(paid_at, '%Y-%m')</code>.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p><code>LAG(total) OVER (ORDER BY month)</code> gives the previous month's total on the same row.</p></div></details>
+<h2>Approach</h2>
+<details class="callout note"><summary>Approach</summary><div class="callout-body"><ol>
+<li>CTE <code>monthly</code>: <code>GROUP BY DATE_FORMAT(paid_at, '%Y-%m')</code> with <code>SUM(amount)</code> and <code>COUNT(*)</code>.</li>
+<li>Outer query: <code>pct_change = 100 * (total − LAG(total)) / LAG(total)</code>, rounded to 2 places. LAG is NULL for the first month, so the whole expression is NULL there.</li>
+<li><code>ORDER BY month</code>. The <code>'YYYY-MM'</code> text sorts chronologically.</li>
+</ol></div></details>
+<h2>Solution</h2>
+<details class="callout success"><summary>SQL (MySQL)</summary><div class="callout-body"><pre><code class="language-sql">WITH monthly AS (
+    SELECT DATE_FORMAT(paid_at, '%Y-%m') AS month,
+           SUM(amount)                   AS total,
+           COUNT(*)                      AS payments
+    FROM Payments
+    GROUP BY DATE_FORMAT(paid_at, '%Y-%m')
+)
+SELECT month, total, payments,
+       ROUND(100.0 * (total - LAG(total) OVER (ORDER BY month))
+             / LAG(total) OVER (ORDER BY month), 2) AS pct_change
+FROM monthly
+ORDER BY month;
+</code></pre></div></details>
+<hr />
+<p><a href="../dbms/dbms-173-warmer-days.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-175-inactive-sellers.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

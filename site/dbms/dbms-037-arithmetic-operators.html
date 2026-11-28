@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arithmetic Operators · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-037-arithmetic-operators.html" data-default="0"> Mark as done</label><h1>Arithmetic Operators</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 6: Querying Essentials</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Arithmetic operators</strong> (<code>+ - * / %</code>, plus MySQL's <code>DIV</code>) compute new values from columns, either in <code>SELECT</code> (derived columns) or inside conditions. Any arithmetic involving NULL returns NULL.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><code>/</code> always returns a decimal in MySQL (<code>7 / 2 = 3.5000</code>); <code>DIV</code> does integer division (<code>7 DIV 2 = 3</code>).</li>
+<li><code>%</code> or <code>MOD()</code> gives the remainder; useful for odd/even checks (<code>id % 2 = 1</code>).</li>
+<li>Division by zero returns NULL in MySQL (with a warning), not an error, unless strict mode forbids it in writes.</li>
+<li><code>NULL + 5</code> is NULL: wrap nullable columns with <code>COALESCE(col, 0)</code> when you mean zero.</li>
+<li>Apply arithmetic to the constant, not the column, in WHERE (<code>salary &gt; 60000 / 12</code>, not <code>salary * 12 &gt; 60000</code>) so indexes stay usable.</li>
+</ul>
+<h2>Example</h2>
+<p>Examples on this page use this <code>employees</code> table:</p>
+<table>
+<thead>
+<tr>
+<th>id</th>
+<th>name</th>
+<th>dept</th>
+<th>salary</th>
+<th>manager_id</th>
+<th>email</th>
+<th>hired</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Asha</td>
+<td>Eng</td>
+<td>90000</td>
+<td>NULL</td>
+<td>asha@corp.com</td>
+<td>2019-03-01</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Ben</td>
+<td>Eng</td>
+<td>75000</td>
+<td>1</td>
+<td>ben@corp.com</td>
+<td>2020-07-15</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Chen</td>
+<td>Sales</td>
+<td>60000</td>
+<td>NULL</td>
+<td>chen@corp.com</td>
+<td>2018-01-10</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Dia</td>
+<td>Sales</td>
+<td>52000</td>
+<td>3</td>
+<td>NULL</td>
+<td>2021-05-20</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Eli</td>
+<td>HR</td>
+<td>48000</td>
+<td>NULL</td>
+<td>eli@mail.org</td>
+<td>2022-09-01</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Fay</td>
+<td>Eng</td>
+<td>NULL</td>
+<td>1</td>
+<td>fay@corp.com</td>
+<td>2023-02-11</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sql">SELECT name,
+       salary + 5000         AS with_bonus,
+       salary * 1.10         AS raised,
+       COALESCE(salary, 0) * 12 AS yearly_or_zero
+FROM employees;
+</code></pre>
+<p>Result:</p>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>with_bonus</th>
+<th>raised</th>
+<th>yearly_or_zero</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Asha</td>
+<td>95000</td>
+<td>99000</td>
+<td>1080000</td>
+</tr>
+<tr>
+<td>Ben</td>
+<td>80000</td>
+<td>82500</td>
+<td>900000</td>
+</tr>
+<tr>
+<td>Chen</td>
+<td>65000</td>
+<td>66000</td>
+<td>720000</td>
+</tr>
+<tr>
+<td>Dia</td>
+<td>57000</td>
+<td>57200</td>
+<td>624000</td>
+</tr>
+<tr>
+<td>Eli</td>
+<td>53000</td>
+<td>52800</td>
+<td>576000</td>
+</tr>
+<tr>
+<td>Fay</td>
+<td>NULL</td>
+<td>NULL</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>Fay's NULL salary makes <code>with_bonus</code> and <code>raised</code> NULL; <code>COALESCE</code> turns it into 0 first.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is <code>7 / 2</code> vs <code>7 DIV 2</code> in MySQL?</summary><div class="callout-body"><p><code>7 / 2</code> is 3.5000 (decimal division); <code>7 DIV 2</code> is 3 (integer division).</p></div></details>
+<details class="callout question"><summary>What is <code>salary + 1000</code> when salary is NULL?</summary><div class="callout-body"><p>NULL. Any arithmetic with NULL yields NULL; use COALESCE(salary, 0) if NULL should count as zero.</p></div></details>
+<details class="callout question"><summary>Why is <code>WHERE price * 1.18 &gt; 1000</code> worse than <code>WHERE price &gt; 1000 / 1.18</code>?</summary><div class="callout-body"><p>Applying a function or expression to the column prevents the optimizer from using an index on price; moving the math to the constant side keeps the predicate sargable.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-036-logical-operators.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-038-order-by-and-limit.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

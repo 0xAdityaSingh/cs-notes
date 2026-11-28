@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distance Vector Routing and RIP · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-049-distance-vector-routing-and-rip.html" data-default="0"> Mark as done</label><h1>Distance Vector Routing and RIP</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 6: Network Layer: Routing</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>In <strong>distance vector routing</strong>, each router knows only the <strong>cost to its direct neighbours</strong>. Periodically it sends its whole <strong>distance vector</strong> (its best known cost to every destination) to its neighbours. Each router updates its table with the <strong>Bellman-Ford</strong> rule: the best route to X is the minimum, over neighbours N, of <code>cost(me, N) + N's distance to X</code>. <strong>RIP</strong> (Routing Information Protocol) is the classic distance vector protocol.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Bellman-Ford: <code>D(x, y) = min over neighbours v of { c(x, v) + D(v, y) }</code>.</li>
+<li>Routers know only next hop and distance, never the full topology ("routing by rumour").</li>
+<li><strong>RIP:</strong> metric = <strong>hop count</strong>, maximum <strong>15</strong> (16 = unreachable), updates every <strong>30 s</strong> via UDP port <strong>520</strong>.</li>
+<li>RIPv1 is classful (no subnet masks); RIPv2 carries masks (classless), supports authentication and uses multicast 224.0.0.9.</li>
+<li>Simple and light, but <strong>slow to converge</strong> and prone to <strong>count-to-infinity</strong> loops (see the next topic).</li>
+<li>Good news (a cheaper path) spreads fast; bad news (a failed link) spreads slowly.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart LR
+    A((A)) ---|1| B((B))
+    A ---|4| C((C))
+    B ---|2| C
+    C ---|1| D((D))
+</pre>
+<p>A's distance vector after each round of exchanges (every router updates at the same time):</p>
+<table>
+<thead>
+<tr>
+<th>Round</th>
+<th>to A</th>
+<th>to B</th>
+<th>to C</th>
+<th>to D</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>4</td>
+<td>∞</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>3</td>
+<td>5</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0</td>
+<td>1</td>
+<td>3</td>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Round 0:</strong> A only knows its direct links.</li>
+<li><strong>Round 1:</strong> A learns D through C (4 + 1 = 5), and a cheaper C through B (1 + 2 = 3).</li>
+<li><strong>Round 2:</strong> B now advertises D at 3, so A's route to D drops to 1 + 3 = 4 (A → B → C → D). After this nothing changes, so the network has converged.</li>
+</ul>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How does distance vector routing work?</summary><div class="callout-body"><p>Each router keeps a table of the best known distance to every destination and periodically sends it to its neighbours. On receiving a neighbour's vector, it recomputes each distance as the minimum of (link cost to that neighbour + neighbour's distance), using the Bellman-Ford equation.</p></div></details>
+<details class="callout question"><summary>What metric and limits does RIP use?</summary><div class="callout-body"><p>Hop count, with a maximum of 15 hops; 16 means unreachable. It sends full updates every 30 seconds over UDP port 520.</p></div></details>
+<details class="callout question"><summary>Why is RIP not used in large networks?</summary><div class="callout-body"><p>The 15-hop limit restricts network size, convergence is slow, periodic full-table updates waste bandwidth, and hop count ignores link bandwidth and delay, so it may pick slow paths.</p></div></details>
+<hr />
+<p><a href="../cn/cn-048-dynamic-routing.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-050-routing-loop-and-prevention.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

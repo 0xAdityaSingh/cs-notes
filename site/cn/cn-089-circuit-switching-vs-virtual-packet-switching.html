@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Circuit Switching vs. Virtual Packet Switching · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-089-circuit-switching-vs-virtual-packet-switching.html" data-default="0"> Mark as done</label><h1>Circuit Switching vs. Virtual Packet Switching</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 10: Switching Techniques</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Circuit switching</strong> and <strong>virtual circuit packet switching</strong> both set up a path before sending, and both keep data in order. The difference is in <strong>resource use</strong>: a circuit <strong>reserves bandwidth exclusively</strong> for the whole call, while a virtual circuit only fixes the <strong>route</strong>; its packets still <strong>share</strong> links with other traffic and are stored and forwarded.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Both: setup phase, fixed path, in-order delivery, teardown.</li>
+<li>Circuit: dedicated bandwidth, no queuing, constant delay; idle capacity is wasted.</li>
+<li>Virtual circuit: shared links (statistical multiplexing), per-packet store-and-forward, variable delay.</li>
+<li>Circuit carries a continuous bit stream; VC carries packets with a small VC identifier header.</li>
+<li>VC can <strong>optionally reserve</strong> some resources for QoS, but doesn't have to.</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Circuit switching</th>
+<th>Virtual circuit packet switching</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Setup needed</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Path</td>
+<td>Fixed</td>
+<td>Fixed</td>
+</tr>
+<tr>
+<td>Bandwidth</td>
+<td>Reserved exclusively</td>
+<td>Shared on demand</td>
+</tr>
+<tr>
+<td>Unit of data</td>
+<td>Continuous bit stream</td>
+<td>Packets with a VCI</td>
+</tr>
+<tr>
+<td>Store-and-forward</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Delay</td>
+<td>Constant</td>
+<td>Variable (queuing)</td>
+</tr>
+<tr>
+<td>Idle capacity</td>
+<td>Wasted</td>
+<td>Used by others</td>
+</tr>
+<tr>
+<td>Examples</td>
+<td>Telephone network (PSTN)</td>
+<td>ATM, Frame Relay, MPLS</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How is a virtual circuit different from a real circuit?</summary><div class="callout-body"><p>A virtual circuit fixes the path but doesn't reserve the link bandwidth exclusively; its packets share links with other traffic and are stored and forwarded at each hop. A real circuit dedicates the bandwidth for the whole connection.</p></div></details>
+<details class="callout question"><summary>Which gives more predictable delay, and why?</summary><div class="callout-body"><p>Circuit switching, because there's no queuing: the reserved capacity is always available. Virtual circuit packets can wait in router queues.</p></div></details>
+<details class="callout question"><summary>What do circuit switching and virtual circuits have in common?</summary><div class="callout-body"><p>Both need a connection setup and teardown, use a single path for the whole session, and deliver data in order.</p></div></details>
+<hr />
+<p><a href="../cn/cn-088-mpls.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-090-message-switching.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

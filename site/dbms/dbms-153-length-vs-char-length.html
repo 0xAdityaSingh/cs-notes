@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LENGTH() vs CHAR_LENGTH() · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-153-length-vs-char-length.html" data-default="0"> Mark as done</label><h1>LENGTH() vs CHAR_LENGTH()</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 11: Functions (Math and Conditional)</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><code>LENGTH(s)</code> returns the size of a string in <strong>bytes</strong>; <code>CHAR_LENGTH(s)</code> (alias <code>CHARACTER_LENGTH</code>) returns the number of <strong>characters</strong>. For plain ASCII text they're equal, but with multi-byte characters (accents, non-Latin scripts) in <code>utf8mb4</code> they differ, and character limits must use <code>CHAR_LENGTH</code>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><code>utf8mb4</code> uses 1 byte for ASCII, 2 bytes for characters like <code>é</code>, 3 bytes for most CJK and Indic characters, 4 bytes for supplementary characters.</li>
+<li><code>LENGTH('hello')</code> = 5 and <code>CHAR_LENGTH('hello')</code> = 5.</li>
+<li><code>LENGTH('héllo')</code> = 6 but <code>CHAR_LENGTH('héllo')</code> = 5.</li>
+<li><code>LENGTH('日本')</code> = 6 but <code>CHAR_LENGTH('日本')</code> = 2.</li>
+<li><code>OCTET_LENGTH</code> is a synonym for <code>LENGTH</code>. <code>VARCHAR(n)</code> limits <strong>characters</strong>, not bytes.</li>
+<li>Use <code>CHAR_LENGTH</code> for user-facing limits (tweet length, name length); <code>LENGTH</code> for storage and byte limits.</li>
+<li>Trailing spaces count in both: <code>CHAR_LENGTH('ab  ')</code> = 4.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-sql">SELECT word, LENGTH(word) AS bytes, CHAR_LENGTH(word) AS chars
+FROM words;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>word</th>
+<th>bytes</th>
+<th>chars</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>hello</td>
+<td>5</td>
+<td>5</td>
+</tr>
+<tr>
+<td>héllo</td>
+<td>6</td>
+<td>5</td>
+</tr>
+<tr>
+<td>日本</td>
+<td>6</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>LENGTH vs CHAR_LENGTH in MySQL?</summary><div class="callout-body"><p>LENGTH returns the number of bytes; CHAR_LENGTH returns the number of characters. They differ for multi-byte characters in encodings like utf8mb4.</p></div></details>
+<details class="callout question"><summary>Which should you use to enforce a 280-character tweet limit?</summary><div class="callout-body"><p>CHAR_LENGTH, because the limit is about characters the user sees, and a multi-byte character must count as one.</p></div></details>
+<details class="callout question"><summary>What does LENGTH('日本') return in utf8mb4?</summary><div class="callout-body"><p>6, since each of those characters takes 3 bytes. CHAR_LENGTH returns 2.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-152-trim-ltrim-rtrim.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-154-left-right-substring.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

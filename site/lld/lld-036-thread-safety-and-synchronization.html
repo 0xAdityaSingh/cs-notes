@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thread Safety and Synchronization · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-036-thread-safety-and-synchronization.html" data-default="0"> Mark as done</label><h1>Thread Safety and Synchronization</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 7: Multithreading and Concurrency</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A class is <strong>thread-safe</strong> if its methods can be called from multiple threads at once without extra synchronisation by the caller and without breaking its invariants. In C++ an unsynchronised read/write or write/write on the same memory is a <strong>data race</strong>, which is <strong>undefined behaviour</strong>, not just a wrong answer. See <a href="../os/os-037-thread-safety-reentrancy-and-race-condition.html">Thread Safety and Race Conditions (OS)</a> for the OS view.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Protect <strong>invariants</strong>, not just fields: if two fields must change together, guard them with the same lock.</li>
+<li><strong>Check-then-act</strong> (<code>if (!map.count(k)) map[k] = v;</code>) is a race unless check and act happen under one lock.</li>
+<li>Use <code>std::atomic&lt;T&gt;</code> for single counters and flags; use a <code>std::mutex</code> for anything compound.</li>
+<li><strong>Immutability</strong> and <strong>thread confinement</strong> avoid locking entirely.</li>
+<li>Keep critical sections short; never call unknown code (callbacks) while holding a lock.</li>
+<li><code>const</code> methods aren't automatically safe: mark internal caches <code>mutable</code> and protect them.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-cpp">#include &lt;atomic&gt;
+#include &lt;iostream&gt;
+#include &lt;mutex&gt;
+#include &lt;thread&gt;
+#include &lt;unordered_map&gt;
+#include &lt;vector&gt;
+
+// Thread-safe inventory: the check and the update happen under one lock.
+class Inventory {
+public:
+    void add(const std::string&amp; item, int qty) {
+        std::lock_guard&lt;std::mutex&gt; lock(m);
+        stock[item] += qty;
+    }
+    bool reserve(const std::string&amp; item, int qty) {
+        std::lock_guard&lt;std::mutex&gt; lock(m);      // check-then-act is atomic
+        auto it = stock.find(item);
+        if (it == stock.end() || it-&gt;second &lt; qty) return false;
+        it-&gt;second -= qty;
+        return true;
+    }
+private:
+    std::mutex m;
+    std::unordered_map&lt;std::string, int&gt; stock;
+};
+
+int main() {
+    Inventory inv;
+    inv.add(&quot;book&quot;, 100);
+    std::atomic&lt;int&gt; granted{0};
+
+    std::vector&lt;std::thread&gt; buyers;
+    for (int t = 0; t &lt; 8; ++t)
+        buyers.emplace_back([&amp;] {
+            for (int i = 0; i &lt; 50; ++i)
+                if (inv.reserve(&quot;book&quot;, 1)) granted++;
+        });
+    for (auto&amp; b : buyers) b.join();
+
+    std::cout &lt;&lt; &quot;granted = &quot; &lt;&lt; granted &lt;&lt; &quot;\n&quot;;   // exactly 100, never more
+    return granted == 100 ? 0 : 1;
+}
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is a data race in C++?</summary><div class="callout-body"><p>Two threads access the same memory location concurrently, at least one access is a write, and there's no synchronisation between them. The C++ standard makes this undefined behaviour.</p></div></details>
+<details class="callout question"><summary>What is a check-then-act bug?</summary><div class="callout-body"><p>Code checks a condition and then acts on it in separate steps, e.g. 'if seat is free, book it'. Another thread can change the state between the check and the act, so both threads book the same seat. The fix is to make both steps atomic under one lock.</p></div></details>
+<details class="callout question"><summary>When is std::atomic enough and when do you need a mutex?</summary><div class="callout-body"><p>std::atomic is enough for a single independent value such as a counter or flag. If an operation reads or updates several values that must stay consistent, or a container, you need a mutex.</p></div></details>
+<hr />
+<p><a href="../lld/lld-035-thread-pools-and-executors.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-037-locks-and-synchronization-mechanism.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

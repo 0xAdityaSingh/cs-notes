@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disk Access Time · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-129-disk-access-time.html" data-default="0"> Mark as done</label><h1>Disk Access Time</h1>
+<p><span class="badge topic">Operating Systems</span> <span class="badge topic">Module 13: Storage Management, Disk Scheduling, and I/O Systems</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The time to read or write a block on an HDD is the <strong>disk access time</strong>: <strong>seek time</strong> (move the arm to the right track) + <strong>rotational latency</strong> (wait for the sector to come under the head) + <strong>transfer time</strong> (read the data), plus any controller overhead. Seek and rotation dominate, which is why disk scheduling tries to minimise head movement.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Seek time:</strong> arm movement; average 3–10 ms.</li>
+<li><strong>Rotational latency:</strong> on average <strong>half a rotation</strong>: <code>(1/2) × (60 / RPM)</code> seconds.</li>
+<li><strong>Transfer time:</strong> <code>bytes to transfer / transfer rate</code>, or (sectors read / sectors per track) × rotation time.</li>
+<li><strong>Access time = seek + rotational latency + transfer (+ controller overhead + queueing).</strong></li>
+<li>At 7200 RPM one rotation = 60/7200 s = <strong>8.33 ms</strong>, so average latency = <strong>4.17 ms</strong>.</li>
+<li>Sequential reads skip the seek and most of the rotation for every block after the first.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Given:</strong> 7200 RPM, average seek 5 ms, transfer rate 100 MB/s, controller overhead 0.1 ms. Read one 4 KB block.</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Calculation</th>
+<th>Time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rotation time</td>
+<td>60 / 7200 s</td>
+<td>8.33 ms</td>
+</tr>
+<tr>
+<td>Avg rotational latency</td>
+<td>8.33 / 2</td>
+<td><strong>4.17 ms</strong></td>
+</tr>
+<tr>
+<td>Seek</td>
+<td>given</td>
+<td><strong>5 ms</strong></td>
+</tr>
+<tr>
+<td>Transfer</td>
+<td>4096 B / 100,000,000 B/s</td>
+<td><strong>0.041 ms</strong></td>
+</tr>
+<tr>
+<td>Controller</td>
+<td>given</td>
+<td><strong>0.1 ms</strong></td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td>5 + 4.17 + 0.041 + 0.1</td>
+<td><strong>≈ 9.31 ms</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The 4 KB transfer itself is under 1% of the total: almost all the time goes to mechanical delays.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What are the components of disk access time?</summary><div class="callout-body"><p>Seek time, rotational latency and transfer time, plus controller overhead and any queueing delay.</p></div></details>
+<details class="callout question"><summary>What is the average rotational latency of a 15,000 RPM disk?</summary><div class="callout-body"><p>One rotation is 60/15000 s = 4 ms, so the average latency (half a rotation) is 2 ms.</p></div></details>
+<details class="callout question"><summary>Why is transferring a large sequential file much faster per byte than random small reads?</summary><div class="callout-body"><p>The seek and rotational delay are paid once at the start; after that the head reads consecutive sectors at full transfer rate. Random reads pay the mechanical delays for every block.</p></div></details>
+<hr />
+<p><a href="../os/os-128-disk-structure-tracks-sectors-cylinders-blocks-and-pages.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-130-disk-scheduling-algorithms.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

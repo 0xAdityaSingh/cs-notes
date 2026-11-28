@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hotel Management System Design · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-060-hotel-management-system-design.html" data-default="0"> Mark as done</label><h1>Hotel Management System Design</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 12: Interview Problems (Part-2)</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Design a <strong>hotel management system</strong> where guests can search for available rooms by type and dates, book a room, cancel a booking, check in, check out and pay. Staff manage rooms and see occupancy. The core challenge is <strong>never double-booking a room</strong> for overlapping dates.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Functional:</strong> add rooms (single, double, suite), search availability by type and date range, book, cancel, check in, check out, generate an invoice and take payment (card, cash, UPI).</li>
+<li><strong>Non-functional:</strong> no double booking under concurrent requests, consistent pricing, fast availability search, audit trail of booking changes.</li>
+<li><strong>Core entities:</strong> <code>Hotel</code>, <code>Room</code> (number, type, price per night), <code>Guest</code>, <code>Booking</code> (room, guest, check-in day, check-out day, status), <code>Payment</code>, <code>BookingService</code>.</li>
+<li><strong>Overlap rule:</strong> two stays <code>[a1, b1)</code> and <code>[a2, b2)</code> clash exactly when <code>a1 &lt; b2 &amp;&amp; a2 &lt; b1</code> (check-out day is free for the next guest).</li>
+<li><strong>Strategy:</strong> payment methods and pricing (weekend, seasonal) are swappable strategies.</li>
+<li><strong>Observer:</strong> guests or staff get notified on booking confirmation and cancellation.</li>
+<li><strong>Booking status:</strong> Reserved → CheckedIn → CheckedOut, or Reserved → Cancelled.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">classDiagram
+    class Hotel {
+        -string name
+        -List~Room~ rooms
+        +addRoom(room)
+    }
+    class Room {
+        -int number
+        -RoomType type
+        -int pricePerNight
+    }
+    class RoomType {
+        &lt;&lt;enumeration&gt;&gt;
+        SINGLE
+        DOUBLE
+        SUITE
+    }
+    class Guest {
+        -string id
+        -string name
+    }
+    class Booking {
+        -int id
+        -Room* room
+        -Guest* guest
+        -int checkIn
+        -int checkOut
+        -BookingStatus status
+        +overlaps(in, out) bool
+        +nights() int
+    }
+    class BookingStatus {
+        &lt;&lt;enumeration&gt;&gt;
+        RESERVED
+        CHECKED_IN
+        CHECKED_OUT
+        CANCELLED
+    }
+    class BookingService {
+        +search(type, in, out) List~Room~
+        +book(guest, room, in, out) Booking
+        +cancel(bookingId)
+        +checkIn(bookingId)
+        +checkOut(bookingId, PaymentStrategy) int
+    }
+    class PaymentStrategy {
+        &lt;&lt;interface&gt;&gt;
+        +pay(amount) bool
+    }
+    class CardPayment
+    class CashPayment
+    PaymentStrategy &lt;|.. CardPayment
+    PaymentStrategy &lt;|.. CashPayment
+    Hotel &quot;1&quot; *-- &quot;many&quot; Room
+    Room --&gt; RoomType
+    Booking --&gt; Room
+    Booking --&gt; Guest
+    Booking --&gt; BookingStatus
+    BookingService --&gt; Hotel
+    BookingService --&gt; Booking
+    BookingService ..&gt; PaymentStrategy
+</pre>
+<p><strong>Booking lifecycle:</strong></p>
+<pre class="mermaid">stateDiagram-v2
+    [*] --&gt; Reserved: book
+    Reserved --&gt; Cancelled: cancel
+    Reserved --&gt; CheckedIn: check in
+    CheckedIn --&gt; CheckedOut: check out + pay
+    Cancelled --&gt; [*]
+    CheckedOut --&gt; [*]
+</pre>
+<p><strong>Booking flow:</strong></p>
+<pre class="mermaid">sequenceDiagram
+    participant G as Guest
+    participant S as BookingService
+    participant R as Room bookings
+    G-&gt;&gt;S: search(DOUBLE, day 5, day 8)
+    S-&gt;&gt;R: any active booking overlapping [5, 8)?
+    R--&gt;&gt;S: room 201 free
+    S--&gt;&gt;G: [room 201]
+    G-&gt;&gt;S: book(room 201, 5, 8)
+    S-&gt;&gt;R: re-check overlap and insert (under lock)
+    S--&gt;&gt;G: booking #1 RESERVED
+</pre>
+<p><strong>Patterns used:</strong> <a href="../lld/lld-025-strategy-pattern.html">Strategy</a> for payment and pricing, <a href="../lld/lld-024-observer-pattern.html">Observer</a> for notifications, and <a href="../lld/lld-012-factory-method.html">Factory Method</a> for creating room types. The code is on <a href="../lld/lld-061-hotel-management-system-code.html">Hotel Management System Code</a>.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How do you prevent double booking when two guests book the same room at the same time?</summary><div class="callout-body"><p>Check for overlap and insert the booking atomically: a lock per room (or a database transaction with a unique/exclusion constraint or <code>SELECT ... FOR UPDATE</code> on the room). Searching can be optimistic, but booking must re-check under the lock.</p></div></details>
+<details class="callout question"><summary>How do you check whether two date ranges overlap?</summary><div class="callout-body"><p>With half-open ranges [in, out), two bookings overlap exactly when <code>in1 &lt; out2 &amp;&amp; in2 &lt; out1</code>. This lets one guest check out on the same day another checks in.</p></div></details>
+<details class="callout question"><summary>How would you make availability search fast for a large hotel chain?</summary><div class="callout-body"><p>Index bookings by room and date (or keep a per-room interval tree / sorted list), cache per-day availability counts per room type, and only do the exact overlap check on candidate rooms.</p></div></details>
+<hr />
+<p><a href="../lld/lld-059-atm-machine-code.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-061-hotel-management-system-code.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

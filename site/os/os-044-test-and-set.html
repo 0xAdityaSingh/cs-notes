@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test-and-Set · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-044-test-and-set.html" data-default="0"> Mark as done</label><h1>Test-and-Set</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 6: Process Synchronization and Concurrency Control</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Test-and-Set (TAS)</strong> atomically <strong>sets a memory word to true and returns its old value</strong>. If the old value was false, the caller got the lock; if true, someone else holds it, so keep trying. It's the simplest way to build a <strong>spinlock</strong>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Atomic semantics: <code>old = *target; *target = true; return old;</code>.</li>
+<li>Lock: <code>while (test_and_set(&amp;lock)) ;</code>. Unlock: <code>lock = false;</code>.</li>
+<li>Gives <strong>mutual exclusion</strong>, but <strong>not bounded waiting</strong>: an unlucky thread can keep losing.</li>
+<li>Bounded waiting can be added with a <code>waiting[]</code> array that passes the lock round-robin.</li>
+<li>Spinning hammers the cache line; <strong>test-and-test-and-set</strong> (spin on a plain read first) reduces traffic.</li>
+<li>C/C++: <code>std::atomic_flag::test_and_set()</code>.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-cpp">#include &lt;atomic&gt;
+std::atomic_flag lock = ATOMIC_FLAG_INIT;
+
+void enter() { while (lock.test_and_set(std::memory_order_acquire)) ; }  // spin
+void leave() { lock.clear(std::memory_order_release); }
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What does test-and-set do?</summary><div class="callout-body"><p>Atomically reads a boolean, sets it to true, and returns the old value. If it returns false, the caller has acquired the lock.</p></div></details>
+<details class="callout question"><summary>Does a basic TAS spinlock satisfy bounded waiting?</summary><div class="callout-body"><p>No. Whichever thread happens to execute TAS right after the release wins, so a thread could starve. An extra waiting array that hands the lock to the next waiting thread fixes it.</p></div></details>
+<details class="callout question"><summary>What is test-and-test-and-set?</summary><div class="callout-body"><p>Spin on a plain read of the lock until it looks free, then try TAS. This reduces expensive cache-line invalidations while waiting.</p></div></details>
+<hr />
+<p><a href="../os/os-043-hardware-synchronization-principles.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-045-compare-and-swap.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

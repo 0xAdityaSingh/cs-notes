@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hybrid Routing and EIGRP · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-052-hybrid-routing-and-eigrp.html" data-default="0"> Mark as done</label><h1>Hybrid Routing and EIGRP</h1>
+<p><span class="badge pro">Pro</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 6: Network Layer: Routing</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Hybrid (advanced distance vector) routing</strong> combines ideas from both families: routers still learn routes from neighbours like distance vector, but they keep extra topology information, send <strong>only incremental updates</strong>, and use a smarter algorithm to avoid loops and converge fast. <strong>EIGRP</strong> (Enhanced Interior Gateway Routing Protocol, originally Cisco-proprietary) is the standard example.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>EIGRP uses the <strong>DUAL</strong> (Diffusing Update Algorithm) to guarantee loop-free paths and fast convergence.</li>
+<li>Keeps three tables: <strong>neighbour table</strong>, <strong>topology table</strong> (all routes learned from neighbours) and <strong>routing table</strong> (best routes).</li>
+<li><strong>Successor:</strong> the best next hop. <strong>Feasible successor:</strong> a pre-computed loop-free backup, used instantly if the successor fails.</li>
+<li><strong>Feasibility condition:</strong> a neighbour's reported distance must be less than our current best distance, which guarantees the backup isn't a loop through us.</li>
+<li>Composite metric: by default <strong>bandwidth + delay</strong> (load and reliability can be added).</li>
+<li>Partial, bounded updates sent only on change; Hellos for neighbour liveness; runs over IP protocol <strong>88</strong>.</li>
+<li>Administrative distance 90 (internal), lower than OSPF's 110.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart LR
+    R1((R1)) --&gt;|&quot;successor: best path&quot;| R2((R2)) --&gt; DEST[Destination network]
+    R1 -.-&gt;|&quot;feasible successor: backup, already loop-free&quot;| R3((R3)) --&gt; DEST
+</pre>
+<p>If the R1 → R2 link fails, R1 switches to R3 immediately, without recomputing or querying neighbours, because R3 already passed the feasibility condition.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Why is EIGRP called a hybrid routing protocol?</summary><div class="callout-body"><p>It learns routes from neighbours like a distance vector protocol, but keeps a topology table, sends only partial triggered updates and uses DUAL to stay loop-free and converge quickly, which are traits closer to link state protocols.</p></div></details>
+<details class="callout question"><summary>What are a successor and a feasible successor?</summary><div class="callout-body"><p>The successor is the neighbour on the current best path to a destination. A feasible successor is a backup neighbour whose reported distance is lower than the current best distance, guaranteeing it's loop-free, so it can take over instantly if the successor fails.</p></div></details>
+<details class="callout question"><summary>What metric does EIGRP use?</summary><div class="callout-body"><p>A composite metric based by default on the minimum bandwidth along the path and the cumulative delay; load and reliability can optionally be included.</p></div></details>
+<hr />
+<p><a href="../cn/cn-051-link-state-routing-and-ospf.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-053-border-gateway-protocol.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 610 328" width="610" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<rect x="90" y="12" width="300" height="40" rx="6" fill="#8b5cf6"/>
+<text x="240.0" y="37.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">Kernel space</text>
+<text x="404" y="37.0" font-size="13" fill="#94a3b8">protected, shared by all</text>
+<text x="80" y="37.0" font-size="12" fill="#94a3b8" text-anchor="end">High addr</text>
+<rect x="90" y="56" width="300" height="40" rx="6" fill="#0ea5e9"/>
+<text x="240.0" y="81.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">Stack</text>
+<text x="404" y="81.0" font-size="13" fill="#94a3b8">grows down ↓</text>
+<rect x="90" y="100" width="300" height="40" rx="6" fill="#22c55e"/>
+<text x="240.0" y="125.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">Memory-mapped region</text>
+<text x="404" y="125.0" font-size="13" fill="#94a3b8">shared libs, mmap</text>
+<rect x="90" y="144" width="300" height="40" rx="6" fill="none" stroke="#94a3b8" stroke-dasharray="6 4"/>
+<text x="240.0" y="169.0" font-size="14" font-weight="600" fill="#94a3b8" text-anchor="middle">(unused)</text>
+<rect x="90" y="188" width="300" height="40" rx="6" fill="#ef4444"/>
+<text x="240.0" y="213.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">Heap</text>
+<text x="404" y="213.0" font-size="13" fill="#94a3b8">grows up ↑</text>
+<rect x="90" y="232" width="300" height="40" rx="6" fill="#ec4899"/>
+<text x="240.0" y="257.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">Data / BSS</text>
+<text x="404" y="257.0" font-size="13" fill="#94a3b8">globals</text>
+<rect x="90" y="276" width="300" height="40" rx="6" fill="#14b8a6"/>
+<text x="240.0" y="301.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">Text</text>
+<text x="404" y="301.0" font-size="13" fill="#94a3b8">code</text>
+<text x="80" y="301.0" font-size="12" fill="#94a3b8" text-anchor="end">Low addr</text>
+</svg>

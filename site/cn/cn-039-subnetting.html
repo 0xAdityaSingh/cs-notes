@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subnetting · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-039-subnetting.html" data-default="0"> Mark as done</label><h1>Subnetting</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 5: Network Layer: IP Addressing</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Subnetting</strong> divides one network into smaller <strong>subnets</strong> by <strong>borrowing bits from the host part</strong> for a subnet ID. It reduces broadcast domains, improves security and uses addresses efficiently. Each borrowed bit <strong>doubles the number of subnets</strong> and <strong>halves the hosts per subnet</strong>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Subnets created = 2^(borrowed bits). Usable hosts per subnet = 2^(host bits) − 2.</li>
+<li><strong>Block size</strong> = 256 − (mask's interesting octet); subnets start at multiples of it.</li>
+<li>Network address = IP AND mask; broadcast = network address with all host bits set to 1.</li>
+<li><code>/30</code> gives 2 usable hosts (point-to-point links); <code>/31</code> is allowed for point-to-point (RFC 3021) with no network or broadcast address.</li>
+<li><strong>VLSM</strong> (variable-length subnet masks): give each subnet a different prefix length to fit its host count; allocate the largest first.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Split 192.168.10.0/24 into 4 subnets</strong> (borrow 2 bits → /26, mask 255.255.255.192, block size 64):</p>
+<table>
+<thead>
+<tr>
+<th>Subnet</th>
+<th>Network</th>
+<th>First host</th>
+<th>Last host</th>
+<th>Broadcast</th>
+<th>Hosts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>192.168.10.0/26</td>
+<td>.1</td>
+<td>.62</td>
+<td>.63</td>
+<td>62</td>
+</tr>
+<tr>
+<td>2</td>
+<td>192.168.10.64/26</td>
+<td>.65</td>
+<td>.126</td>
+<td>.127</td>
+<td>62</td>
+</tr>
+<tr>
+<td>3</td>
+<td>192.168.10.128/26</td>
+<td>.129</td>
+<td>.190</td>
+<td>.191</td>
+<td>62</td>
+</tr>
+<tr>
+<td>4</td>
+<td>192.168.10.192/26</td>
+<td>.193</td>
+<td>.254</td>
+<td>.255</td>
+<td>62</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Which subnet is 172.16.45.130/20 in?</strong> Mask 255.255.240.0, block size 16 in the third octet → 45 falls in 32–47. Network <strong>172.16.32.0/20</strong>, broadcast <strong>172.16.47.255</strong>, <strong>4,094</strong> usable hosts.</p>
+<p><strong>VLSM for 192.168.1.0/24</strong> with needs of 100, 50, 25 and 2 hosts (largest first):</p>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Subnet</th>
+<th>Mask</th>
+<th>Usable range</th>
+<th>Broadcast</th>
+<th>Usable hosts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100</td>
+<td>192.168.1.0/25</td>
+<td>255.255.255.128</td>
+<td>.1 – .126</td>
+<td>.127</td>
+<td>126</td>
+</tr>
+<tr>
+<td>50</td>
+<td>192.168.1.128/26</td>
+<td>255.255.255.192</td>
+<td>.129 – .190</td>
+<td>.191</td>
+<td>62</td>
+</tr>
+<tr>
+<td>25</td>
+<td>192.168.1.192/27</td>
+<td>255.255.255.224</td>
+<td>.193 – .222</td>
+<td>.223</td>
+<td>30</td>
+</tr>
+<tr>
+<td>2</td>
+<td>192.168.1.224/30</td>
+<td>255.255.255.252</td>
+<td>.225 – .226</td>
+<td>.227</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How many subnets and hosts do you get by subnetting a /24 into /27s?</summary><div class="callout-body"><p>3 borrowed bits → 2³ = 8 subnets, each with 2⁵ − 2 = 30 usable hosts.</p></div></details>
+<details class="callout question"><summary>Find the network and broadcast address of 10.1.2.200/27.</summary><div class="callout-body"><p>Mask 255.255.255.224, block size 32: 200 falls in 192–223, so network 10.1.2.192 and broadcast 10.1.2.223 (30 usable hosts).</p></div></details>
+<details class="callout question"><summary>Why allocate the largest subnet first in VLSM?</summary><div class="callout-body"><p>Larger blocks must start on boundaries that are multiples of their size; allocating big blocks first keeps them aligned and avoids leaving unusable gaps.</p></div></details>
+<hr />
+<p><a href="../cn/cn-038-classful-addressing.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-040-common-interview-questions.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

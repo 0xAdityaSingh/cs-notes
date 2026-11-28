@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebSockets · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-069-websockets.html" data-default="0"> Mark as done</label><h1>WebSockets</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 8: Application Layer</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A <strong>WebSocket</strong> is a <strong>persistent, full-duplex</strong> connection between a browser and a server over a single TCP connection. After an HTTP <strong>upgrade handshake</strong>, either side can send messages at any time, which suits real-time apps like chat, live dashboards, multiplayer games and collaborative editing.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Starts as HTTP/1.1 <code>GET</code> with <code>Upgrade: websocket</code> → server replies <strong>101 Switching Protocols</strong>.</li>
+<li>Then both sides exchange lightweight <strong>frames</strong> (text, binary, ping/pong, close).</li>
+<li><code>ws://</code> (port 80) and <code>wss://</code> (WebSocket over TLS, port 443).</li>
+<li>Avoids polling overhead: no repeated HTTP headers and no waiting for the client to ask.</li>
+<li>Stateful long-lived connections → load balancers need sticky sessions or a pub/sub backbone (e.g. Redis) to fan out messages.</li>
+<li>Alternatives: <strong>long polling</strong>, <strong>Server-Sent Events</strong> (one-way server → client), WebTransport.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-http">GET /chat HTTP/1.1
+Host: example.com
+Upgrade: websocket
+Connection: Upgrade
+Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==
+Sec-WebSocket-Version: 13
+</code></pre>
+<pre class="mermaid">sequenceDiagram
+    participant C as Browser
+    participant S as Server
+    C-&gt;&gt;S: HTTP GET with Upgrade: websocket
+    S--&gt;&gt;C: 101 Switching Protocols
+    C-&gt;&gt;S: message &quot;hello&quot;
+    S--&gt;&gt;C: message &quot;new chat from Ravi&quot;
+    S--&gt;&gt;C: message &quot;typing...&quot;
+    C-&gt;&gt;S: close frame
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How is a WebSocket connection established?</summary><div class="callout-body"><p>The client sends an HTTP/1.1 GET with Upgrade: websocket and a Sec-WebSocket-Key; the server answers 101 Switching Protocols with a matching Sec-WebSocket-Accept, and the same TCP connection then carries WebSocket frames.</p></div></details>
+<details class="callout question"><summary>WebSockets vs HTTP polling?</summary><div class="callout-body"><p>Polling repeatedly sends full HTTP requests to check for updates, wasting bandwidth and adding delay. WebSockets keep one connection open so the server can push data instantly with tiny frame overhead.</p></div></details>
+<details class="callout question"><summary>WebSockets vs Server-Sent Events?</summary><div class="callout-body"><p>WebSockets are bidirectional and support binary data. SSE is one-way (server to client) over plain HTTP, with automatic reconnection, and is simpler when the client doesn't need to send messages.</p></div></details>
+<hr />
+<p><a href="../cn/cn-068-rest-apis.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-070-file-transfer-protocol.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

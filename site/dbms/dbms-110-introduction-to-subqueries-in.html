@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introduction to Subqueries (IN) · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-110-introduction-to-subqueries-in.html" data-default="0"> Mark as done</label><h1>Introduction to Subqueries (IN)</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 10: Subqueries</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><code>IN (subquery)</code> keeps outer rows whose value appears in the list the subquery returns. It reads naturally ("employees in departments named Sales or Engineering") and avoids duplicate rows a join might create. The trap is <strong><code>NOT IN</code> with NULLs</strong>: if the subquery list contains a single <code>NULL</code>, <code>NOT IN</code> returns no rows at all.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><code>x IN (SELECT col ...)</code> is true if x equals any value in the list.</li>
+<li>The subquery must return exactly <strong>one column</strong> (or a matching row tuple, e.g. <code>(a, b) IN (SELECT a, b ...)</code>).</li>
+<li><code>IN</code> never produces duplicates of the outer row, unlike an inner join to a one-to-many table.</li>
+<li><code>x NOT IN (list)</code> is <code>x &lt;&gt; v1 AND x &lt;&gt; v2 ...</code>; any <code>NULL</code> in the list makes the whole condition UNKNOWN → row dropped.</li>
+<li>Fix <code>NOT IN</code> with <code>WHERE col IS NOT NULL</code> in the subquery, or use <code>NOT EXISTS</code>.</li>
+<li>For very large lists, <code>EXISTS</code> or a join is usually as fast or faster (MySQL turns <code>IN</code> into a semi-join).</li>
+</ul>
+<h2>Example</h2>
+<p>Employees who work in <strong>Engineering</strong> or <strong>Sales</strong>:</p>
+<pre><code class="language-sql">SELECT name
+FROM employees
+WHERE dept_id IN (SELECT id FROM departments WHERE name IN ('Engineering', 'Sales'));
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Asha</td>
+</tr>
+<tr>
+<td>Ravi</td>
+</tr>
+<tr>
+<td>Meera</td>
+</tr>
+<tr>
+<td>Kabir</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The NOT IN trap.</strong> Departments with no employees: Legal should come back, but Dev's <code>dept_id</code> is <code>NULL</code>:</p>
+<pre><code class="language-sql">SELECT name FROM departments
+WHERE id NOT IN (SELECT dept_id FROM employees);   -- returns NOTHING
+</code></pre>
+<p>Result: <strong>0 rows</strong>. With the NULL filtered out:</p>
+<pre><code class="language-sql">SELECT name FROM departments
+WHERE id NOT IN (SELECT dept_id FROM employees WHERE dept_id IS NOT NULL);
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Legal</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Why can NOT IN return no rows?</summary><div class="callout-body"><p><code>x NOT IN (a, b, NULL)</code> expands to <code>x &lt;&gt; a AND x &lt;&gt; b AND x &lt;&gt; NULL</code>. The last comparison is UNKNOWN, so the whole condition can never be TRUE and every row is filtered out.</p></div></details>
+<details class="callout question"><summary>How do you safely write an anti-join?</summary><div class="callout-body"><p>Use <code>NOT EXISTS (SELECT 1 FROM t WHERE t.col = outer.col)</code>, which isn't affected by NULLs, or filter NULLs inside the NOT IN subquery, or use <code>LEFT JOIN ... WHERE t.col IS NULL</code>.</p></div></details>
+<details class="callout question"><summary>Can IN compare multiple columns?</summary><div class="callout-body"><p>Yes, with row constructors: <code>WHERE (player_id, event_date) IN (SELECT player_id, MIN(event_date) FROM activity GROUP BY player_id)</code>. MySQL 8 and SQLite both support it.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-109-everything-about-subqueries.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-111-exists-and-not-exists.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

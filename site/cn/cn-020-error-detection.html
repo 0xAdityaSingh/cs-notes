@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Error Detection · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-020-error-detection.html" data-default="0"> Mark as done</label><h1>Error Detection</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 3: Physical and Data Link Layer</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Noise can flip bits in transit. <strong>Error detection</strong> adds <strong>redundant bits</strong> so the receiver can tell whether data arrived damaged. Common schemes: <strong>parity</strong> (1 bit), <strong>checksum</strong> (sum of words, used by IP/TCP/UDP), and <strong>CRC</strong> (polynomial division, used by Ethernet and Wi-Fi frames). Detection only spots errors; recovery is done by retransmission or error-correcting codes.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Single parity bit:</strong> makes the count of 1s even (or odd); catches any <strong>odd</strong> number of flipped bits, misses even numbers.</li>
+<li><strong>2D parity:</strong> row and column parity; detects all 1-, 2- and 3-bit errors and can <strong>correct</strong> single-bit errors.</li>
+<li><strong>Internet checksum:</strong> one's complement sum of 16-bit words, then complemented; cheap in software; weaker than CRC.</li>
+<li><strong>CRC:</strong> treat data as a polynomial, divide by a generator (mod 2), append the remainder. CRC-32 detects all burst errors of length ≤ 32.</li>
+<li><strong>Hamming code:</strong> an error-<em>correcting</em> code; with r check bits it needs 2^r ≥ m + r + 1 for m data bits.</li>
+<li>Ethernet uses a CRC-32 <strong>FCS</strong>; IPv4 header, TCP and UDP use the 16-bit Internet checksum.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Parity:</strong> data <code>1011001</code> has four 1s → even parity bit = <strong>0</strong>, odd parity bit = <strong>1</strong>.</p>
+<p><strong>8-bit checksum:</strong> <code>10110011 + 01101100</code> = <code>1 00011111</code> → wrap the carry: <code>00011111 + 1</code> = <code>00100000</code> → complement → checksum <strong><code>11011111</code></strong>.</p>
+<p><strong>CRC:</strong> data <code>1101011011</code>, generator <code>10011</code> (x⁴ + x + 1). Append 4 zeros and divide mod 2 → remainder <strong><code>1110</code></strong>. Transmitted frame: <strong><code>11010110111110</code></strong>. The receiver divides the whole frame by <code>10011</code>; remainder <code>0000</code> means no error detected.</p>
+<pre><code class="language-python">def crc_remainder(data: str, gen: str) -&gt; str:
+    bits = list(map(int, data + '0' * (len(gen) - 1)))
+    for i in range(len(data)):
+        if bits[i]:
+            for j, g in enumerate(gen):
+                bits[i + j] ^= int(g)
+    return ''.join(map(str, bits[-(len(gen) - 1):]))
+
+print(crc_remainder('1101011011', '10011'))  # 1110
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What errors can a single parity bit detect?</summary><div class="callout-body"><p>Any odd number of bit errors. It can't detect an even number of flipped bits, because the parity stays the same.</p></div></details>
+<details class="callout question"><summary>How does CRC work?</summary><div class="callout-body"><p>The sender treats the data as a polynomial, appends r zero bits (r = degree of the generator), divides by the generator using modulo-2 arithmetic, and appends the remainder. The receiver divides the received bits by the same generator; a non-zero remainder signals an error.</p></div></details>
+<details class="callout question"><summary>Checksum vs CRC?</summary><div class="callout-body"><p>A checksum adds up data words, which is simple and fast in software but misses some error patterns (e.g. swapped words). CRC uses polynomial division and detects all single-bit, double-bit, odd-numbered and burst errors up to its length, so it's used for link-layer frames.</p></div></details>
+<hr />
+<p><a href="../cn/cn-019-mac-address.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-021-medium-access-and-csma.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

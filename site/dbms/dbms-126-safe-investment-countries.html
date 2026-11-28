@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Safe Investment Countries · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-126-safe-investment-countries.html" data-default="0"> Mark as done</label><h1>Safe Investment Countries</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">SQL Practice</span> <span class="badge topic">Module 10: Subqueries</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>A telecom company wants to invest in countries where the <strong>average call duration is strictly greater than the global average</strong> call duration.</p>
+<ul>
+<li>The country of a person is given by the first 3 characters of their <code>phone_number</code> (the country code).</li>
+<li>A call counts towards <strong>both</strong> the caller's and the callee's country.</li>
+<li>Return the qualifying country names in any order.</li>
+</ul></div></div>
+<h2>Tables</h2>
+<p><strong>person</strong></p>
+<table>
+<thead>
+<tr>
+<th>column</th>
+<th>type</th>
+<th>notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>INT</td>
+<td>primary key</td>
+</tr>
+<tr>
+<td>name</td>
+<td>VARCHAR(30)</td>
+<td></td>
+</tr>
+<tr>
+<td>phone_number</td>
+<td>VARCHAR(11)</td>
+<td>format 'xxx-yyyyyyy', xxx = country code</td>
+</tr>
+</tbody>
+</table>
+<p><strong>country</strong></p>
+<table>
+<thead>
+<tr>
+<th>column</th>
+<th>type</th>
+<th>notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>name</td>
+<td>VARCHAR(30)</td>
+<td></td>
+</tr>
+<tr>
+<td>country_code</td>
+<td>VARCHAR(3)</td>
+<td>primary key</td>
+</tr>
+</tbody>
+</table>
+<p><strong>calls</strong></p>
+<table>
+<thead>
+<tr>
+<th>column</th>
+<th>type</th>
+<th>notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>caller_id</td>
+<td>INT</td>
+<td>references person.id</td>
+</tr>
+<tr>
+<td>callee_id</td>
+<td>INT</td>
+<td>references person.id</td>
+</tr>
+<tr>
+<td>duration</td>
+<td>INT</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2>Example</h2>
+<p><strong>Input</strong></p>
+<p><strong>person</strong></p>
+<table>
+<thead>
+<tr>
+<th>id</th>
+<th>name</th>
+<th>phone_number</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3</td>
+<td>Jonathan</td>
+<td>051-1234567</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Elvis</td>
+<td>051-7654321</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Moncef</td>
+<td>212-1234567</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Maroua</td>
+<td>212-6523651</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Meir</td>
+<td>972-1234567</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Rachel</td>
+<td>972-0011100</td>
+</tr>
+</tbody>
+</table>
+<p><strong>country</strong></p>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>country_code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Peru</td>
+<td>051</td>
+</tr>
+<tr>
+<td>Israel</td>
+<td>972</td>
+</tr>
+<tr>
+<td>Morocco</td>
+<td>212</td>
+</tr>
+<tr>
+<td>Germany</td>
+<td>049</td>
+</tr>
+<tr>
+<td>Ethiopia</td>
+<td>251</td>
+</tr>
+</tbody>
+</table>
+<p><strong>calls</strong></p>
+<table>
+<thead>
+<tr>
+<th>caller_id</th>
+<th>callee_id</th>
+<th>duration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>9</td>
+<td>33</td>
+</tr>
+<tr>
+<td>2</td>
+<td>9</td>
+<td>4</td>
+</tr>
+<tr>
+<td>1</td>
+<td>2</td>
+<td>59</td>
+</tr>
+<tr>
+<td>3</td>
+<td>12</td>
+<td>102</td>
+</tr>
+<tr>
+<td>3</td>
+<td>12</td>
+<td>330</td>
+</tr>
+<tr>
+<td>12</td>
+<td>3</td>
+<td>5</td>
+</tr>
+<tr>
+<td>7</td>
+<td>9</td>
+<td>13</td>
+</tr>
+<tr>
+<td>7</td>
+<td>1</td>
+<td>3</td>
+</tr>
+<tr>
+<td>9</td>
+<td>7</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>7</td>
+<td>7</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Output</strong></p>
+<table>
+<thead>
+<tr>
+<th>country</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Peru</td>
+</tr>
+</tbody>
+</table>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Map each person to a country with <code>SUBSTRING(phone_number, 1, 3) = country_code</code>.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Join calls on <code>p.id IN (caller_id, callee_id)</code> so each call is attributed to both sides, then compare each country's <code>AVG(duration)</code> with <code>(SELECT AVG(duration) FROM calls)</code>.</p></div></details>
+<h2>Approach</h2>
+<details class="callout note"><summary>Approach</summary><div class="callout-body"><p>Joining <code>person</code> to <code>calls</code> with <code>p.id IN (caller_id, callee_id)</code> produces one row per (call, participant). A call between two people in the same country therefore counts twice for that country, which is intended. Grouping by country gives its average. <code>HAVING</code> compares it with the global average, a scalar subquery over <code>calls</code> that counts each call once.</p></div></details>
+<h2>Solution</h2>
+<details class="callout success"><summary>SQL (MySQL)</summary><div class="callout-body"><pre><code class="language-sql">SELECT c.name AS country
+FROM person p
+JOIN country c ON SUBSTRING(p.phone_number, 1, 3) = c.country_code
+JOIN calls ca ON p.id IN (ca.caller_id, ca.callee_id)
+GROUP BY c.name
+HAVING AVG(ca.duration) &gt; (SELECT AVG(duration) FROM calls);
+</code></pre></div></details>
+<hr />
+<p><a href="../dbms/dbms-125-swap-consecutive-seats.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-127-tennis-grand-slam-winners.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chain of Responsibility · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-029-chain-of-responsibility.html" data-default="0"> Mark as done</label><h1>Chain of Responsibility</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 6: Behavioural Design Patterns</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Chain of Responsibility</strong> passes a request along a <strong>chain of handlers</strong>. Each handler either <strong>handles</strong> the request or <strong>passes it to the next</strong> handler. The sender doesn't know which handler will process it, and handlers can be added, removed or reordered at run time.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Participants: <strong>Handler</strong> (with a <code>next</code> pointer and <code>handle()</code>), <strong>ConcreteHandlers</strong>, <strong>Client</strong> that sends to the first handler.</li>
+<li>Decouples sender and receivers; the chain is configured, not hard-coded.</li>
+<li>Variants: <strong>stop at first handler that handles it</strong> (support escalation, approvals) or <strong>every handler processes it</strong> (middleware pipelines, logging filters).</li>
+<li>Examples: HTTP middleware (auth, rate limit, logging), ATM cash dispensing (2000s, 500s, 100s), expense approvals, exception handling.</li>
+<li>Pitfall: a request may reach the end <strong>unhandled</strong>; always define a default.</li>
+<li>Long chains are harder to debug and cost a little per hop.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Problem:</strong> an expense must be approved by a Team Lead (up to 1,000), Manager (up to 10,000) or Director (anything larger), escalating as needed.</p>
+<pre class="mermaid">classDiagram
+    class Approver {
+        &lt;&lt;abstract&gt;&gt;
+        -next Approver
+        +setNext(Approver) Approver
+        +approve(amount)
+        #canApprove(amount)* bool
+    }
+    class TeamLead
+    class Manager
+    class Director
+    Approver &lt;|-- TeamLead
+    Approver &lt;|-- Manager
+    Approver &lt;|-- Director
+    Approver --&gt; Approver : next
+</pre>
+<pre class="mermaid">sequenceDiagram
+    participant C as Client
+    participant T as TeamLead
+    participant M as Manager
+    participant D as Director
+    C-&gt;&gt;T: approve(5000)
+    T-&gt;&gt;M: over my limit, pass on
+    M--&gt;&gt;C: approved by Manager
+</pre>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+using namespace std;
+
+class Approver {
+    shared_ptr&lt;Approver&gt; next;
+protected:
+    virtual bool canApprove(double amount) const = 0;
+    virtual string title() const = 0;
+public:
+    shared_ptr&lt;Approver&gt; setNext(shared_ptr&lt;Approver&gt; n) { next = n; return n; }
+    void approve(double amount) {
+        if (canApprove(amount)) cout &lt;&lt; amount &lt;&lt; &quot; approved by &quot; &lt;&lt; title() &lt;&lt; endl;
+        else if (next) next-&gt;approve(amount);
+        else cout &lt;&lt; amount &lt;&lt; &quot; rejected: nobody can approve it&quot; &lt;&lt; endl;
+    }
+    virtual ~Approver() = default;
+};
+
+class TeamLead : public Approver {
+    bool canApprove(double a) const override { return a &lt;= 1000; }
+    string title() const override { return &quot;Team Lead&quot;; }
+};
+class Manager : public Approver {
+    bool canApprove(double a) const override { return a &lt;= 10000; }
+    string title() const override { return &quot;Manager&quot;; }
+};
+class Director : public Approver {
+    bool canApprove(double a) const override { return a &lt;= 100000; }
+    string title() const override { return &quot;Director&quot;; }
+};
+
+int main() {
+    auto lead = make_shared&lt;TeamLead&gt;();
+    lead-&gt;setNext(make_shared&lt;Manager&gt;())-&gt;setNext(make_shared&lt;Director&gt;());
+    lead-&gt;approve(500);
+    lead-&gt;approve(5000);
+    lead-&gt;approve(50000);
+    lead-&gt;approve(500000);
+}
+</code></pre>
+<p><strong>When to use:</strong> several objects may handle a request and the handler isn't known in advance, or you want a configurable processing pipeline. <strong>Pitfalls:</strong> unhandled requests, hard-to-trace flow.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Give real-world examples of Chain of Responsibility.</summary><div class="callout-body"><p>Web framework middleware (authentication, logging, rate limiting), approval workflows, customer support escalation, ATM note dispensing, GUI event bubbling, and logging frameworks passing records through filters.</p></div></details>
+<details class="callout question"><summary>What happens if no handler in the chain handles the request?</summary><div class="callout-body"><p>It falls off the end unhandled. A good design adds a default/terminal handler or reports the failure explicitly so requests aren't silently dropped.</p></div></details>
+<details class="callout question"><summary>Chain of Responsibility vs Decorator?</summary><div class="callout-body"><p>Both link objects in a chain. A decorator always delegates and adds behaviour around the call. A chain handler may handle the request and stop the chain, so usually only one handler (or a subset) does the work.</p></div></details>
+<hr />
+<p><a href="../lld/lld-028-state-pattern.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-030-visitor-pattern.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

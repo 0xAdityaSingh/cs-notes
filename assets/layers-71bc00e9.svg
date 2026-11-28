@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 610 284" width="610" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<rect x="90" y="12" width="300" height="40" rx="6" fill="#8b5cf6"/>
+<text x="240.0" y="37.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">OS</text>
+<text x="80" y="37.0" font-size="12" fill="#94a3b8" text-anchor="end">Low addr</text>
+<rect x="90" y="56" width="300" height="40" rx="6" fill="#0ea5e9"/>
+<text x="240.0" y="81.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">P1  (200 KB)</text>
+<rect x="90" y="100" width="300" height="40" rx="6" fill="none" stroke="#94a3b8" stroke-dasharray="6 4"/>
+<text x="240.0" y="125.0" font-size="14" font-weight="600" fill="#94a3b8" text-anchor="middle">(free 100 KB)</text>
+<text x="404" y="125.0" font-size="13" fill="#94a3b8">hole</text>
+<rect x="90" y="144" width="300" height="40" rx="6" fill="#eab308"/>
+<text x="240.0" y="169.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">P2  (300 KB)</text>
+<rect x="90" y="188" width="300" height="40" rx="6" fill="none" stroke="#94a3b8" stroke-dasharray="6 4"/>
+<text x="240.0" y="213.0" font-size="14" font-weight="600" fill="#94a3b8" text-anchor="middle">(free 150 KB)</text>
+<text x="404" y="213.0" font-size="13" fill="#94a3b8">hole</text>
+<rect x="90" y="232" width="300" height="40" rx="6" fill="#ec4899"/>
+<text x="240.0" y="257.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">P3  (250 KB)</text>
+<text x="80" y="257.0" font-size="12" fill="#94a3b8" text-anchor="end">High addr</text>
+</svg>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Symmetric Encryption · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-106-symmetric-encryption.html" data-default="0"> Mark as done</label><h1>Symmetric Encryption</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 12: Cryptography and Secure Protocols</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Symmetric encryption</strong> uses the <strong>same secret key</strong> to encrypt and decrypt. It's <strong>fast</strong> and handles bulk data, which is why it carries almost all real traffic (HTTPS, VPNs, disk encryption). Its big problem is <strong>key distribution</strong>: both sides need the same key without an eavesdropper getting it.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Algorithms: <strong>AES</strong> (128/256-bit keys, the standard), <strong>ChaCha20</strong> (fast in software, common on mobile). DES and 3DES are obsolete.</li>
+<li>Block cipher <strong>modes</strong>: ECB (insecure, leaks patterns), CBC (older), <strong>GCM</strong> (authenticated, used in TLS 1.3), CTR.</li>
+<li><strong>AEAD</strong> (AES-GCM, ChaCha20-Poly1305) gives confidentiality and integrity together.</li>
+<li>Number of keys for n users to talk pairwise: <strong>n(n − 1)/2</strong>. 100 users need 4,950 keys.</li>
+<li>Hundreds to thousands of times faster than RSA.</li>
+<li>Key exchange is solved with asymmetric crypto or Diffie-Hellman → <strong>hybrid encryption</strong>.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-python">from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+import os
+
+key = AESGCM.generate_key(bit_length=256)
+nonce = os.urandom(12)                      # never reuse with the same key
+ct = AESGCM(key).encrypt(nonce, b&quot;transfer 100&quot;, b&quot;header&quot;)
+pt = AESGCM(key).decrypt(nonce, ct, b&quot;header&quot;)   # raises if tampered
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is symmetric encryption? Give examples.</summary><div class="callout-body"><p>Encryption where the same key is used to encrypt and decrypt. Examples: AES, ChaCha20 (and the obsolete DES/3DES).</p></div></details>
+<details class="callout question"><summary>What's the main problem with symmetric encryption?</summary><div class="callout-body"><p>Key distribution: both parties must share the key securely in advance, and the number of keys grows as n(n − 1)/2 for pairwise communication.</p></div></details>
+<details class="callout question"><summary>Why is ECB mode insecure?</summary><div class="callout-body"><p>It encrypts identical plaintext blocks to identical ciphertext blocks, so patterns in the data remain visible (the famous 'ECB penguin' image).</p></div></details>
+<hr />
+<p><a href="../cn/cn-105-basic-cryptography-terms.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-107-asymmetric-cryptography.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

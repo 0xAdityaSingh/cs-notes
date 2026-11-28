@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Odd Non-Boring Movies · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-042-odd-non-boring-movies.html" data-default="0"> Mark as done</label><h1>Odd Non-Boring Movies</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">SQL Practice</span> <span class="badge topic">Module 6: Querying Essentials</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Return the movies with an <strong>odd <code>id</code></strong> whose description is <strong>not <code>'boring'</code></strong>, ordered by <code>rating</code> from highest to lowest.</p></div></div>
+<h2>Tables</h2>
+<p><strong>Cinema</strong></p>
+<table>
+<thead>
+<tr>
+<th>column</th>
+<th>type</th>
+<th>notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>INT</td>
+<td>primary key</td>
+</tr>
+<tr>
+<td>movie</td>
+<td>VARCHAR</td>
+<td></td>
+</tr>
+<tr>
+<td>description</td>
+<td>VARCHAR</td>
+<td>never NULL</td>
+</tr>
+<tr>
+<td>rating</td>
+<td>DECIMAL(2,1)</td>
+<td>0.0 to 10.0</td>
+</tr>
+</tbody>
+</table>
+<h2>Example</h2>
+<p><strong>Input</strong></p>
+<p><strong>Cinema</strong></p>
+<table>
+<thead>
+<tr>
+<th>id</th>
+<th>movie</th>
+<th>description</th>
+<th>rating</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>War</td>
+<td>great 3D</td>
+<td>8.9</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Science</td>
+<td>fiction</td>
+<td>8.5</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Irish</td>
+<td>boring</td>
+<td>6.2</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Ice song</td>
+<td>Fantasy</td>
+<td>8.6</td>
+</tr>
+<tr>
+<td>5</td>
+<td>House card</td>
+<td>Interesting</td>
+<td>9.1</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Quiet Place</td>
+<td>boring</td>
+<td>7</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Output</strong></p>
+<table>
+<thead>
+<tr>
+<th>id</th>
+<th>movie</th>
+<th>description</th>
+<th>rating</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5</td>
+<td>House card</td>
+<td>Interesting</td>
+<td>9.1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>War</td>
+<td>great 3D</td>
+<td>8.9</td>
+</tr>
+</tbody>
+</table>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>An odd number leaves remainder 1 when divided by 2.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Filter first, then sort the survivors with <code>ORDER BY ... DESC</code>.</p></div></details>
+<h2>Approach</h2>
+<details class="callout note"><summary>Approach</summary><div class="callout-body"><p>Use <code>id % 2 = 1</code> (or <code>MOD(id, 2) = 1</code>) for odd ids, <code>description &lt;&gt; 'boring'</code> for the second condition, then <code>ORDER BY rating DESC</code>.</p></div></details>
+<h2>Solution</h2>
+<details class="callout success"><summary>SQL (MySQL)</summary><div class="callout-body"><pre><code class="language-sql">SELECT id, movie, description, rating
+FROM Cinema
+WHERE id % 2 = 1
+  AND description &lt;&gt; 'boring'
+ORDER BY rating DESC;
+</code></pre></div></details>
+<hr />
+<p><a href="../dbms/dbms-041-profitable-customers-in-2021.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-043-filtering-essentials.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

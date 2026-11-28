@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QoS, Traffic Shaping, and Policing · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-133-qos-traffic-shaping-and-policing.html" data-default="0"> Mark as done</label><h1>QoS, Traffic Shaping, and Policing</h1>
+<p><span class="badge pro">Pro</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 14: Network Performance</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Quality of Service (QoS)</strong> gives some traffic <strong>better treatment</strong> than other traffic, for example prioritising voice over backups. Traffic is <strong>classified</strong> and <strong>marked</strong> (e.g. DSCP values in the IP header), then devices queue and schedule it differently. <strong>Shaping</strong> smooths excess traffic by <strong>delaying</strong> it in a buffer; <strong>policing</strong> enforces a limit by <strong>dropping or re-marking</strong> excess packets immediately.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Steps: <strong>classify → mark → queue / schedule → shape or police</strong>.</li>
+<li><strong>DSCP</strong> (6 bits in the IP header) carries the class, e.g. EF (Expedited Forwarding) for voice.</li>
+<li>Scheduling: priority queueing, weighted fair queueing (WFQ), class-based queueing.</li>
+<li><strong>Shaping:</strong> buffers excess, output is smooth, adds delay; typically on egress (e.g. to match an ISP rate).</li>
+<li><strong>Policing:</strong> drops or re-marks excess, no added delay, bursty for TCP; typically on ingress at the provider edge.</li>
+<li>Both are built on <strong>token bucket</strong> logic.</li>
+<li>QoS only matters when links are congested; it can't create bandwidth.</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Traffic shaping</th>
+<th>Traffic policing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Excess traffic</td>
+<td>Queued (delayed)</td>
+<td>Dropped or re-marked</td>
+</tr>
+<tr>
+<td>Output</td>
+<td>Smooth</td>
+<td>Bursty, saw-tooth for TCP</td>
+</tr>
+<tr>
+<td>Added latency</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Needs buffer</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Typical place</td>
+<td>Customer egress</td>
+<td>Provider ingress</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is QoS?</summary><div class="callout-body"><p>A set of techniques that classify traffic and give different classes different treatment (priority, bandwidth share, drop preference) so important or latency-sensitive traffic performs well during congestion.</p></div></details>
+<details class="callout question"><summary>Difference between traffic shaping and policing?</summary><div class="callout-body"><p>Shaping delays excess packets in a buffer to smooth the output rate; policing drops or re-marks packets that exceed the rate immediately, without buffering.</p></div></details>
+<details class="callout question"><summary>What is DSCP?</summary><div class="callout-body"><p>The Differentiated Services Code Point: 6 bits in the IP header that mark a packet's traffic class, so routers along the path can apply the matching QoS treatment.</p></div></details>
+<hr />
+<p><a href="../cn/cn-132-congestion-bufferbloat-and-congestion-collapse-loop.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-134-rate-limiting.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

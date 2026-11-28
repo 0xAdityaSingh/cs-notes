@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AAA Framework · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-096-aaa-framework.html" data-default="0"> Mark as done</label><h1>AAA Framework</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 11: Network Security</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The <strong>AAA framework</strong> controls access to network resources in three steps: <strong>Authentication</strong> (who are you?), <strong>Authorization</strong> (what are you allowed to do?) and <strong>Accounting</strong> (what did you do?). It's implemented centrally with protocols like <strong>RADIUS</strong>, <strong>TACACS+</strong> and <strong>Diameter</strong>, so routers, VPNs and Wi-Fi don't each keep their own user lists.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Authentication:</strong> verify identity with something you know (password), have (token, phone) or are (biometrics); <strong>MFA</strong> combines factors.</li>
+<li><strong>Authorization:</strong> grant permissions after authentication (roles, ACLs, policies, least privilege).</li>
+<li><strong>Accounting:</strong> log sessions, commands, data usage and time for auditing, billing and forensics.</li>
+<li><strong>RADIUS:</strong> UDP, combines authentication and authorization, encrypts only the password; common for Wi-Fi (802.1X) and VPNs.</li>
+<li><strong>TACACS+:</strong> TCP, separates the three As, encrypts the whole payload; common for device administration (Cisco).</li>
+<li>Order matters: you can't authorize someone you haven't authenticated.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">sequenceDiagram
+    participant U as User
+    participant N as Network device (VPN / Wi-Fi AP)
+    participant S as AAA server (RADIUS)
+    U-&gt;&gt;N: credentials
+    N-&gt;&gt;S: Access-Request
+    S--&gt;&gt;N: Access-Accept + permissions (authentication + authorization)
+    N--&gt;&gt;U: access granted
+    N-&gt;&gt;S: Accounting-Start / Stop (session logs)
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What does AAA stand for?</summary><div class="callout-body"><p>Authentication (verifying identity), Authorization (deciding what the authenticated user may do) and Accounting (recording what they did).</p></div></details>
+<details class="callout question"><summary>Difference between authentication and authorization?</summary><div class="callout-body"><p>Authentication proves who you are; authorization determines what you're allowed to access or do once your identity is known.</p></div></details>
+<details class="callout question"><summary>RADIUS vs TACACS+?</summary><div class="callout-body"><p>RADIUS uses UDP, combines authentication and authorization and encrypts only the password; it's typical for network access (Wi-Fi, VPN). TACACS+ uses TCP, separates the three functions and encrypts the entire packet; it's typical for administering network devices.</p></div></details>
+<hr />
+<p><a href="../cn/cn-095-cia-triad.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-097-common-network-security-threats.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

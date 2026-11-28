@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Polymorphism · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="oops/oops-015-polymorphism.html" data-default="0"> Mark as done</label><h1>Polymorphism</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">OOPs</span> <span class="badge topic">Module 2: Core Principles of OOPS</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Polymorphism</strong> ("many forms") lets one interface work with objects of different types. <strong>Compile-time</strong> polymorphism is <strong>overloading</strong> (same name, different parameters) and, in C++, templates and operator overloading. <strong>Runtime</strong> polymorphism is <strong>overriding</strong>: a base-class reference calls the subclass's version, chosen by the object's actual type (<strong>dynamic dispatch</strong>).</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Java:</strong> every non-static, non-private, non-final method is <strong>virtual by default</strong>; <code>@Override</code> is an optional but recommended check.</li>
+<li><strong>C++:</strong> a method is dynamically dispatched only if declared <code>virtual</code>; use <code>override</code> to catch signature mistakes. Base classes need a <code>virtual</code> destructor.</li>
+<li>C++ dispatch needs a <strong>pointer or reference</strong>; passing a derived object <strong>by value</strong> to a base parameter causes <strong>object slicing</strong> (the derived part is cut off).</li>
+<li>Overloading is resolved at compile time from the <strong>static</strong> argument types; overriding at runtime from the <strong>dynamic</strong> object type.</li>
+<li>Static methods are not overridden (Java hides them); neither are fields.</li>
+<li>Implemented with a <strong>vtable</strong> per class and a hidden vptr per object in C++ (the JVM uses similar method tables).</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">classDiagram
+    Shape &lt;|-- Circle
+    Shape &lt;|-- Square
+    class Shape {
+        +area() double
+        +name() String
+    }
+    class Circle {
+        -double r
+        +area() double
+    }
+    class Square {
+        -double side
+        +area() double
+    }
+</pre>
+<p><strong>Java</strong></p>
+<pre><code class="language-java">import java.util.List;
+
+public class Main {
+    static abstract class Shape {
+        abstract double area();
+        String name() { return getClass().getSimpleName(); }
+    }
+    static class Circle extends Shape {
+        private final double r;
+        Circle(double r) { this.r = r; }
+        @Override double area() { return Math.PI * r * r; }
+    }
+    static class Square extends Shape {
+        private final double side;
+        Square(double side) { this.side = side; }
+        @Override double area() { return side * side; }
+    }
+
+    // compile-time polymorphism: overloading
+    static String describe(int x) { return &quot;int &quot; + x; }
+    static String describe(double x) { return &quot;double &quot; + x; }
+
+    public static void main(String[] args) {
+        List&lt;Shape&gt; shapes = List.of(new Circle(1), new Square(2));
+        for (Shape s : shapes)                                   // runtime dispatch
+            System.out.printf(&quot;%s area = %.2f%n&quot;, s.name(), s.area());
+        System.out.println(describe(3) + &quot;, &quot; + describe(3.0));
+    }
+}
+</code></pre>
+<p><strong>C++</strong> (with <code>virtual</code>, <code>override</code> and object slicing)</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+struct Shape {
+    virtual ~Shape() = default;
+    virtual double area() const { return 0; }
+    virtual std::string name() const { return &quot;Shape&quot;; }
+};
+struct Circle : Shape {
+    double r;
+    explicit Circle(double r) : r(r) {}
+    double area() const override { return 3.141592653589793 * r * r; }
+    std::string name() const override { return &quot;Circle&quot;; }
+};
+struct Square : Shape {
+    double side;
+    explicit Square(double s) : side(s) {}
+    double area() const override { return side * side; }
+    std::string name() const override { return &quot;Square&quot;; }
+};
+
+std::string describe(int x) { return &quot;int &quot; + std::to_string(x); }       // overloading
+std::string describe(double) { return &quot;double&quot;; }
+
+void byValue(Shape s) { std::cout &lt;&lt; &quot;by value: &quot; &lt;&lt; s.name() &lt;&lt; &quot;\n&quot;; }  // slicing!
+void byRef(const Shape&amp; s) { std::cout &lt;&lt; &quot;by ref: &quot; &lt;&lt; s.name() &lt;&lt; &quot;\n&quot;; }
+
+int main() {
+    std::vector&lt;std::unique_ptr&lt;Shape&gt;&gt; shapes;
+    shapes.push_back(std::make_unique&lt;Circle&gt;(1));
+    shapes.push_back(std::make_unique&lt;Square&gt;(2));
+    for (const auto&amp; s : shapes) std::cout &lt;&lt; s-&gt;name() &lt;&lt; &quot; area = &quot; &lt;&lt; s-&gt;area() &lt;&lt; &quot;\n&quot;;
+
+    Circle c(1);
+    byValue(c);   // prints Shape: the Circle part was sliced off
+    byRef(c);     // prints Circle
+    std::cout &lt;&lt; describe(3) &lt;&lt; &quot;, &quot; &lt;&lt; describe(3.0) &lt;&lt; &quot;\n&quot;;
+}
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Overloading vs overriding?</summary><div class="callout-body"><p>Overloading: same method name with different parameter lists in the same scope, chosen at compile time. Overriding: a subclass provides its own implementation of an inherited method with the same signature, chosen at runtime based on the object's actual type.</p></div></details>
+<details class="callout question"><summary>Why does C++ need the virtual keyword when Java doesn't?</summary><div class="callout-body"><p>C++ defaults to static binding for performance and only uses dynamic dispatch (via the vtable) for methods declared virtual. In Java, instance methods are virtual by default unless they're static, private or final.</p></div></details>
+<details class="callout question"><summary>What is object slicing?</summary><div class="callout-body"><p>In C++, when a derived object is copied into a base-class object (e.g. passed by value), only the base part is copied; the derived data and overrides are lost. Pass by reference or pointer to keep polymorphic behaviour.</p></div></details>
+<hr />
+<p><a href="../oops/oops-014-practice-inheritance.html">← Prev</a> · <a href="../oops/00-oops-index.html">OOPs</a> · <a href="../oops/oops-016-practice-polymorphism.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

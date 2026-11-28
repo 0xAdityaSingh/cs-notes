@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DELETE vs. TRUNCATE vs. DROP · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-202-delete-vs-truncate-vs-drop.html" data-default="0"> Mark as done</label><h1>DELETE vs. TRUNCATE vs. DROP</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 16: Data Modification and Schema Evolution</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><code>DELETE</code>, <code>TRUNCATE</code> and <code>DROP</code> all remove data, at three different levels. <strong>DELETE</strong> removes chosen rows (DML, transactional). <strong>TRUNCATE</strong> removes all rows but keeps the table (DDL). <strong>DROP</strong> removes the table itself: rows, structure, indexes, triggers and privileges.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>DELETE: <code>WHERE</code> allowed, triggers fire, rollback possible, AUTO_INCREMENT not reset, slow for many rows.</li>
+<li>TRUNCATE: all rows, structure stays, fast, AUTO_INCREMENT reset, implicit commit, no triggers.</li>
+<li>DROP: table gone; dependent views become invalid; foreign keys referencing it block the drop.</li>
+<li>Only DELETE respects <code>ON DELETE CASCADE</code> row by row; TRUNCATE is refused on referenced tables.</li>
+<li>Recovery after TRUNCATE/DROP needs a backup or point-in-time recovery from binlogs.</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>DELETE</th>
+<th>TRUNCATE</th>
+<th>DROP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Type</td>
+<td>DML</td>
+<td>DDL</td>
+<td>DDL</td>
+</tr>
+<tr>
+<td>Removes</td>
+<td>Selected rows</td>
+<td>All rows</td>
+<td>Rows + table definition</td>
+</tr>
+<tr>
+<td><code>WHERE</code></td>
+<td>Yes</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Rollback</td>
+<td>Yes</td>
+<td>No (implicit commit)</td>
+<td>No (implicit commit)</td>
+</tr>
+<tr>
+<td>Triggers</td>
+<td>Fire</td>
+<td>Don't fire</td>
+<td>Removed with the table</td>
+</tr>
+<tr>
+<td>AUTO_INCREMENT</td>
+<td>Kept</td>
+<td>Reset</td>
+<td>Gone</td>
+</tr>
+<tr>
+<td>Speed on big tables</td>
+<td>Slow (row by row)</td>
+<td>Fast</td>
+<td>Fast</td>
+</tr>
+<tr>
+<td>Space</td>
+<td>Reusable inside the table</td>
+<td>Released</td>
+<td>Released</td>
+</tr>
+<tr>
+<td>Privilege</td>
+<td>DELETE</td>
+<td>DROP</td>
+<td>DROP</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Compare DELETE, TRUNCATE and DROP.</summary><div class="callout-body"><p>DELETE is DML that removes selected rows, logs each one, fires triggers and can be rolled back. TRUNCATE is DDL that quickly empties the whole table, resets AUTO_INCREMENT and can't be rolled back. DROP removes the table entirely, including its structure and indexes.</p></div></details>
+<details class="callout question"><summary>Which one would you use to clear a 100-million-row staging table?</summary><div class="callout-body"><p>TRUNCATE: it's nearly instant and frees space, whereas DELETE would generate huge undo/redo and take a long time. Use DELETE only if you need a WHERE, triggers or the ability to roll back.</p></div></details>
+<details class="callout question"><summary>After TRUNCATE, does the next AUTO_INCREMENT id restart?</summary><div class="callout-body"><p>Yes, it resets to the starting value. After DELETE (even of all rows), the counter continues from where it was.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-201-truncate.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-203-system-settings.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

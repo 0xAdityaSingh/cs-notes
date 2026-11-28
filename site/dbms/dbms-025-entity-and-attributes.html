@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entity and Attributes · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-025-entity-and-attributes.html" data-default="0"> Mark as done</label><h1>Entity and Attributes</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 4: Database Design</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>An <strong>entity</strong> is a thing you store data about; an <strong>entity set</strong> is all things of that type (all customers). An <strong>attribute</strong> is a property of an entity. Attributes come in several kinds (simple vs composite, single-valued vs multivalued, stored vs derived, key attributes), and each kind maps to tables differently.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Simple</strong> (atomic) attribute: <code>age</code>. <strong>Composite:</strong> <code>address</code> = street + city + pin, store as separate columns.</li>
+<li><strong>Single-valued:</strong> <code>date_of_birth</code>. <strong>Multivalued:</strong> <code>phone_numbers</code>, store in a separate table.</li>
+<li><strong>Stored vs derived:</strong> store <code>date_of_birth</code>, derive <code>age</code> when queried (or use a generated column).</li>
+<li><strong>Key attribute:</strong> uniquely identifies the entity (underlined in ER diagrams).</li>
+<li><strong>Weak entity:</strong> can't be identified on its own; depends on an owner entity (e.g. <code>order_item</code> depends on <code>order</code>).</li>
+<li><strong>Strong entity:</strong> has its own key.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">erDiagram
+    EMPLOYEE ||--o{ EMPLOYEE_PHONE : has
+    EMPLOYEE {
+        int id PK &quot;key attribute&quot;
+        string first_name &quot;composite name: part 1&quot;
+        string last_name &quot;composite name: part 2&quot;
+        date date_of_birth &quot;stored&quot;
+        string city &quot;part of composite address&quot;
+    }
+    EMPLOYEE_PHONE {
+        int employee_id PK &quot;multivalued attribute table&quot;
+        string phone PK
+    }
+</pre>
+<pre><code class="language-sql">-- derived attribute: compute age instead of storing it
+SELECT first_name, TIMESTAMPDIFF(YEAR, date_of_birth, CURDATE()) AS age
+FROM employee;
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How do you store a multivalued attribute like phone numbers?</summary><div class="callout-body"><p>In a separate table with a foreign key to the entity, one row per value, e.g. employee_phone(employee_id, phone).</p></div></details>
+<details class="callout question"><summary>What is a derived attribute?</summary><div class="callout-body"><p>An attribute computed from others, like age from date_of_birth. It's usually computed at query time rather than stored, to avoid going stale.</p></div></details>
+<details class="callout question"><summary>What is a weak entity?</summary><div class="callout-body"><p>An entity that can't be uniquely identified by its own attributes and depends on an owner entity; its key combines the owner's key with a partial key (e.g. order_id + line_number).</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-024-schema-design.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-026-relationships-cardinality-and-optionality.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

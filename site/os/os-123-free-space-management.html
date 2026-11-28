@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Space Management · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-123-free-space-management.html" data-default="0"> Mark as done</label><h1>Free Space Management</h1>
+<p><span class="badge topic">Operating Systems</span> <span class="badge topic">Module 12: File System in Operating System</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Free space management</strong> tracks which disk blocks are unused so they can be allocated to new or growing files. The main techniques are a <strong>bit vector (bitmap)</strong>, a <strong>linked list</strong> of free blocks, <strong>grouping</strong>, and <strong>counting</strong> (runs of free blocks).</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Bit vector:</strong> one bit per block (1 = free in some textbooks, 0 = free in others; state your convention). Easy to find contiguous runs; must fit in memory for speed.</li>
+<li><strong>Linked list:</strong> each free block points to the next free block. No wasted space, but traversal is slow.</li>
+<li><strong>Grouping:</strong> the first free block stores the addresses of n free blocks; the last of them stores the next n, and so on.</li>
+<li><strong>Counting:</strong> store (first free block, count of contiguous free blocks): compact when free space comes in runs.</li>
+<li>Modern systems: ext4 uses bitmaps per block group; XFS and ZFS use B+ trees or space maps of extents.</li>
+<li>SSDs: freed blocks are reported to the drive with <strong>TRIM</strong> so it can erase them in advance.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Bit vector size:</strong> a 1 TB disk with 4 KB blocks has 2⁴⁰ / 2¹² = 2²⁸ blocks, so the bitmap needs 2²⁸ bits = 2²⁵ bytes = <strong>32 MB</strong>.</p>
+<p>Blocks 2, 3, 4, 5, 8, 9, 10, 11, 12, 13, 17, 18 free (1 = free):</p>
+<pre><code class="language-c">001111001111110001100000...
+</code></pre>
+<p><strong>Counting</strong> representation of the same free space: <code>(2, 4) (8, 6) (17, 2)</code>.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is a bit vector in free space management?</summary><div class="callout-body"><p>A bitmap with one bit per disk block indicating whether it's free or allocated. It's simple, and finding the first free block or a contiguous run is fast with bit operations.</p></div></details>
+<details class="callout question"><summary>How large is the free-space bitmap for a 1 TB disk with 4 KB blocks?</summary><div class="callout-body"><p>2⁴⁰ / 2¹² = 2²⁸ blocks, so 2²⁸ bits = 32 MB.</p></div></details>
+<details class="callout question"><summary>What is the counting method?</summary><div class="callout-body"><p>Free space is stored as pairs of (first free block, number of contiguous free blocks), which is very compact when free space comes in long runs.</p></div></details>
+<hr />
+<p><a href="../os/os-122-contiguous-linked-and-indexed-file-allocation.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-124-caching-and-buffering-in-file-systems.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

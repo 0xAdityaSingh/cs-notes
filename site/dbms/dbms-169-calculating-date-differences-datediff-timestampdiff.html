@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculating Date Differences (DATEDIFF, TIMESTAMPDIFF) · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-169-calculating-date-differences-datediff-timestampdiff.html" data-default="0"> Mark as done</label><h1>Calculating Date Differences (DATEDIFF, TIMESTAMPDIFF)</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 13: Dates and Time</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong><code>DATEDIFF(end, start)</code></strong> returns the number of <strong>days</strong> between two dates, <strong>ignoring the time part</strong>. <strong><code>TIMESTAMPDIFF(unit, start, end)</code></strong> returns the difference in any unit (<code>SECOND</code>, <code>MINUTE</code>, <code>HOUR</code>, <code>DAY</code>, <code>WEEK</code>, <code>MONTH</code>, <code>YEAR</code>), counting only <strong>complete</strong> units. Note the opposite argument orders: DATEDIFF puts the later date <strong>first</strong>; TIMESTAMPDIFF puts the earlier one first.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><code>DATEDIFF(a, b)</code> = a − b in days: positive when <code>a</code> is later.</li>
+<li>DATEDIFF uses only the date part: <code>DATEDIFF('2024-03-16 01:00', '2024-03-15 23:00')</code> = 1, though only 2 hours passed.</li>
+<li><code>TIMESTAMPDIFF(unit, start, end)</code> = end − start, truncated to whole units.</li>
+<li>Age in years: <code>TIMESTAMPDIFF(YEAR, birth_date, CURDATE())</code>. It handles birthdays correctly; <code>DATEDIFF / 365</code> doesn't.</li>
+<li>Results are negative when the "end" argument is earlier.</li>
+<li>For durations under a day (sessions, SLAs) use <code>TIMESTAMPDIFF(MINUTE/SECOND, ...)</code>.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-sql">SELECT DATEDIFF('2024-03-15', '2024-02-28');                        -- 16  (2024 is a leap year)
+SELECT DATEDIFF('2024-03-16 01:00:00', '2024-03-15 23:00:00');      -- 1   (time ignored)
+SELECT TIMESTAMPDIFF(HOUR, '2024-03-15 23:00:00', '2024-03-16 01:00:00');  -- 2
+SELECT TIMESTAMPDIFF(HOUR, '2024-03-15 08:00:00', '2024-03-16 10:30:00');  -- 26  (26.5 truncated)
+SELECT TIMESTAMPDIFF(YEAR, '2000-06-15', '2024-06-14');             -- 23  (birthday not reached)
+</code></pre>
+<p><strong>Days since each customer's last order</strong>:</p>
+<pre><code class="language-sql">SELECT customer_id, DATEDIFF(CURDATE(), MAX(order_date)) AS days_inactive
+FROM orders
+GROUP BY customer_id
+HAVING days_inactive &gt; 90;
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What's the difference in argument order between DATEDIFF and TIMESTAMPDIFF?</summary><div class="callout-body"><p>DATEDIFF(end, start) takes the later date first; TIMESTAMPDIFF(unit, start, end) takes the earlier one first. Both return a positive number when end is after start.</p></div></details>
+<details class="callout question"><summary>What does <code>DATEDIFF('2024-03-16 01:00:00', '2024-03-15 23:00:00')</code> return, and why?</summary><div class="callout-body"><ol>
+<li>DATEDIFF discards the time part and compares only the calendar dates, even though just 2 hours separate the values.</li>
+</ol></div></details>
+<details class="callout question"><summary>How do you compute someone's age correctly?</summary><div class="callout-body"><p><code>TIMESTAMPDIFF(YEAR, birth_date, CURDATE())</code>, which counts only complete years. Dividing DATEDIFF by 365 drifts with leap years and is off around birthdays.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-168-finding-first-and-latest-events.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-170-current-date-and-time.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

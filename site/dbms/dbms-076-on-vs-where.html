@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ON vs. WHERE · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-076-on-vs-where.html" data-default="0"> Mark as done</label><h1>ON vs. WHERE</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 9: SQL Joins</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>For <strong>INNER</strong> joins, a condition in <code>ON</code> and the same condition in <code>WHERE</code> give the same result. For <strong>OUTER</strong> joins they don't. <code>ON</code> decides <strong>which rows match</strong> (unmatched rows are still kept, with NULLs); <code>WHERE</code> <strong>filters the final result</strong>, and can throw away the very rows the outer join was meant to keep.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><code>ON</code>: evaluated while matching; part of the join itself.</li>
+<li><code>WHERE</code>: evaluated after the join; filters result rows.</li>
+<li>INNER JOIN: <code>ON</code> vs <code>WHERE</code> placement doesn't change the result.</li>
+<li>LEFT JOIN + filter on the <strong>right</strong> table in <code>WHERE</code> → NULL rows fail the test → behaves like an INNER JOIN.</li>
+<li>Put conditions about the right table in <code>ON</code> to keep all left rows; put conditions about the left table in <code>WHERE</code>.</li>
+<li>Exception: <code>WHERE right.col IS NULL</code> is intentional: it finds left rows with no match (anti-join).</li>
+</ul>
+<h2>Example</h2>
+<p><code>employees</code></p>
+<table>
+<thead>
+<tr>
+<th>emp_id</th>
+<th>name</th>
+<th>dept_id</th>
+<th>manager_id</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Asha</td>
+<td>10</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Ravi</td>
+<td>20</td>
+<td>1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Meera</td>
+<td>NULL</td>
+<td>1</td>
+</tr>
+<tr>
+<td>4</td>
+<td>John</td>
+<td>30</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<p><code>departments</code></p>
+<table>
+<thead>
+<tr>
+<th>dept_id</th>
+<th>dept_name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10</td>
+<td>Engineering</td>
+</tr>
+<tr>
+<td>20</td>
+<td>Sales</td>
+</tr>
+<tr>
+<td>40</td>
+<td>HR</td>
+</tr>
+</tbody>
+</table>
+<p>Meera has no department, John's department (30) doesn't exist, and nobody works in HR (40).</p>
+<p><strong>Condition in <code>ON</code>:</strong> match only Sales, but keep every employee.</p>
+<pre><code class="language-sql">SELECT e.name, d.dept_name
+FROM employees e
+LEFT JOIN departments d
+  ON e.dept_id = d.dept_id AND d.dept_name = 'Sales';
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>dept_name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Asha</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>Ravi</td>
+<td>Sales</td>
+</tr>
+<tr>
+<td>Meera</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>John</td>
+<td>NULL</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Condition in <code>WHERE</code>:</strong> join first, then keep only Sales rows.</p>
+<pre><code class="language-sql">SELECT e.name, d.dept_name
+FROM employees e
+LEFT JOIN departments d ON e.dept_id = d.dept_id
+WHERE d.dept_name = 'Sales';
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>dept_name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ravi</td>
+<td>Sales</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Does it matter whether a condition goes in ON or WHERE?</summary><div class="callout-body"><p>Not for INNER JOINs. For OUTER JOINs it does: ON controls matching (unmatched rows are kept with NULLs), while WHERE filters the joined result and can remove those NULL-extended rows.</p></div></details>
+<details class="callout question"><summary>Why does <code>LEFT JOIN d ... WHERE d.col = 'x'</code> behave like an INNER JOIN?</summary><div class="callout-body"><p>Unmatched left rows have NULL in d.col, and <code>NULL = 'x'</code> is not true, so WHERE removes them, leaving only matched rows.</p></div></details>
+<details class="callout question"><summary>When is a right-table condition in WHERE correct after a LEFT JOIN?</summary><div class="callout-body"><p>When it's <code>IS NULL</code> on the join key, to find left rows with no match (an anti-join).</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-075-right-join.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-077-left-join.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

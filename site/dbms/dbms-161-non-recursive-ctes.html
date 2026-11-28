@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Non-Recursive CTEs · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-161-non-recursive-ctes.html" data-default="0"> Mark as done</label><h1>Non-Recursive CTEs</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 12: CTEs and Temp Structures</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A <strong>non-recursive CTE</strong> is simply a named subquery: it runs once (logically) and its rows feed the main query. It's the go-to tool for breaking a complex query into <strong>readable steps</strong>: filter → aggregate → rank → pick, instead of nesting subqueries inside each other.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Replaces <strong>derived tables</strong> (<code>FROM (SELECT ...) AS t</code>) with a name defined up front.</li>
+<li>Can be referenced <strong>multiple times</strong> in the main query (e.g. joined to itself).</li>
+<li>Common pattern: aggregate in a CTE, then join back to the detail rows.</li>
+<li>Another common pattern: compute a window function in a CTE, then filter on it (you can't filter a window function in <code>WHERE</code> directly).</li>
+<li>Keep each CTE doing one job and give it a descriptive name.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Top earner per department</strong>: window function in a CTE, filter outside.</p>
+<pre><code class="language-sql">WITH ranked AS (
+    SELECT name, dept, salary,
+           RANK() OVER (PARTITION BY dept ORDER BY salary DESC) AS rnk
+    FROM employees
+)
+SELECT name, dept, salary
+FROM ranked
+WHERE rnk = 1;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>dept</th>
+<th>salary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Asha</td>
+<td>Eng</td>
+<td>120000</td>
+</tr>
+<tr>
+<td>Cara</td>
+<td>Sales</td>
+<td>70000</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Above department average</strong>: aggregate in a CTE, join back to detail rows.</p>
+<pre><code class="language-sql">WITH dept_avg AS (
+    SELECT dept, AVG(salary) AS avg_sal FROM employees GROUP BY dept
+)
+SELECT e.name, e.dept, e.salary, d.avg_sal
+FROM employees e JOIN dept_avg d ON d.dept = e.dept
+WHERE e.salary &gt; d.avg_sal;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>dept</th>
+<th>salary</th>
+<th>avg_sal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Asha</td>
+<td>Eng</td>
+<td>120000</td>
+<td>90000.0000</td>
+</tr>
+<tr>
+<td>Cara</td>
+<td>Sales</td>
+<td>70000</td>
+<td>65000.0000</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Why put a window function inside a CTE before filtering?</summary><div class="callout-body"><p>Window functions are evaluated after WHERE, so <code>WHERE RANK() ... = 1</code> is invalid. Computing the rank in a CTE (or derived table) turns it into an ordinary column that the outer query can filter.</p></div></details>
+<details class="callout question"><summary>CTE vs derived table?</summary><div class="callout-body"><p>They're logically equivalent for a single use. A CTE is named up front, reads top to bottom, and can be referenced several times in the query; a derived table is written inline and must be repeated to be reused.</p></div></details>
+<details class="callout question"><summary>Can a non-recursive CTE be joined to itself?</summary><div class="callout-body"><p>Yes. For example, <code>WITH m AS (...) SELECT ... FROM m a JOIN m b ON ...</code> compares rows of the same intermediate result, which a MySQL temporary table can't do.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-160-with-and-as-ctes.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-162-recursive-ctes-for-hierarchies.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

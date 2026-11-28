@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How joins and aggregates execute · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-211-how-joins-and-aggregates-execute.html" data-default="0"> Mark as done</label><h1>How joins and aggregates execute</h1>
+<p><span class="badge topic">DBMS</span> <span class="badge topic">Module 18: Storage and Query Execution: Missing Foundations</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A join or <code>GROUP BY</code> in SQL says <strong>what</strong> result you want; the engine has several <strong>algorithms</strong> to compute it. Joins run as <strong>nested-loop</strong>, <strong>hash</strong> or <strong>sort-merge</strong> joins; aggregates run by <strong>sorting</strong> or <strong>hashing</strong> the groups. Which one is fastest depends on table sizes, available indexes, memory and whether the input is already sorted.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Nested-loop join:</strong> for each outer row, find matches in the inner table. With an <strong>index</strong> on the inner join column (index nested loop) it's the best choice when the outer side is small.</li>
+<li><strong>Block nested-loop:</strong> reads the outer table a block of pages at a time to cut inner scans.</li>
+<li><strong>Hash join:</strong> build a hash table on the smaller input, probe with the larger; equality joins only; MySQL 8.0.18+ uses it when no useful index exists.</li>
+<li><strong>Sort-merge join:</strong> sort both inputs on the join key, then merge; great when inputs are already sorted (e.g. clustered index order).</li>
+<li><strong>Hash aggregation:</strong> a hash table keyed by the group columns; <strong>sort aggregation:</strong> sort, then aggregate adjacent equal keys. Indexes in group order allow streaming without either.</li>
+<li>When hash tables or sorts exceed memory, they <strong>spill to disk</strong> in partitions/runs.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Cost comparison (page I/Os).</strong> R = 1,000 pages (100 rows/page), S = 500 pages, buffer = 52 pages, no indexes. Computed with a script:</p>
+<table>
+<thead>
+<tr>
+<th>Algorithm</th>
+<th>Formula</th>
+<th>I/Os</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tuple nested loop</td>
+<td>M + (M × rows per page × N)</td>
+<td>50,001,000</td>
+</tr>
+<tr>
+<td>Page nested loop</td>
+<td>M + M × N</td>
+<td>501,000</td>
+</tr>
+<tr>
+<td>Block nested loop</td>
+<td>M + ⌈M / (B − 2)⌉ × N</td>
+<td>11,000</td>
+</tr>
+<tr>
+<td>Sort-merge (2-pass sorts)</td>
+<td>4M + 4N + (M + N)</td>
+<td>7,500</td>
+</tr>
+<tr>
+<td>Grace hash join</td>
+<td>3 × (M + N)</td>
+<td>4,500</td>
+</tr>
+</tbody>
+</table>
+<pre class="mermaid">flowchart LR
+    subgraph HJ[Hash join]
+        B[&quot;Build: hash smaller input (S) on join key&quot;] --&gt; P[&quot;Probe: stream R, look up each key&quot;]
+    end
+    subgraph NL[Index nested loop]
+        O[&quot;For each outer row&quot;] --&gt; I[&quot;Seek the inner index on the join key&quot;]
+    end
+</pre>
+<pre><code class="language-sql">EXPLAIN FORMAT=TREE
+SELECT c.name, SUM(o.total)
+FROM customers c JOIN orders o ON o.customer_id = c.id
+GROUP BY c.name;
+-- look for: &quot;Nested loop inner join&quot;, &quot;Inner hash join&quot;, &quot;Aggregate using temporary table&quot;
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>When is a nested-loop join a good choice?</summary><div class="callout-body"><p>When the outer input is small and the inner table has an index on the join column: each outer row costs only a few index page reads. Without an index it degenerates to repeated full scans.</p></div></details>
+<details class="callout question"><summary>How does a hash join work and what are its limits?</summary><div class="callout-body"><p>It builds an in-memory hash table on the smaller input's join key, then scans the larger input and probes the table for matches. It only works for equality joins and needs memory; if the build side doesn't fit it partitions both inputs to disk (Grace hash join).</p></div></details>
+<details class="callout question"><summary>Hash vs sort aggregation?</summary><div class="callout-body"><p>Hash aggregation keeps one entry per group in a hash table, which is fast when the groups fit in memory. Sort aggregation sorts the input by the group key and aggregates adjacent rows; it's better when input is already sorted or there are too many groups for memory, and it produces sorted output.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-210-file-organization-and-index-comparisons.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-212-how-the-optimizer-chooses-a-plan.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

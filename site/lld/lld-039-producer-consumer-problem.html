@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Producer Consumer Problem · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-039-producer-consumer-problem.html" data-default="0"> Mark as done</label><h1>Producer Consumer Problem</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 7: Multithreading and Concurrency</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The <strong>producer-consumer</strong> pattern decouples code that <strong>creates</strong> work from code that <strong>processes</strong> it through a <strong>bounded blocking queue</strong>. Producers block when the queue is full (back-pressure) and consumers block when it's empty. It's the backbone of thread pools, logging pipelines and message brokers. The semaphore-based OS version is in <a href="../os/os-049-producer-consumer-problem.html">Producer-Consumer (OS)</a>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>A <strong>bounded</strong> queue gives <strong>back-pressure</strong>: fast producers slow down instead of exhausting memory.</li>
+<li>Implement with one <code>std::mutex</code> and two condition variables: <code>notFull</code> and <code>notEmpty</code>.</li>
+<li>Always wait with a predicate (<code>while</code> loop) to survive spurious wakeups.</li>
+<li><strong>Shutdown:</strong> a <code>close()</code> flag (or a poison-pill item) wakes consumers so they can exit once the queue drains.</li>
+<li>Notify after changing state; notifying outside the lock is fine and slightly faster.</li>
+<li>Many producers and many consumers work with the same queue.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-cpp">#include &lt;condition_variable&gt;
+#include &lt;iostream&gt;
+#include &lt;mutex&gt;
+#include &lt;optional&gt;
+#include &lt;queue&gt;
+#include &lt;thread&gt;
+#include &lt;vector&gt;
+
+template &lt;class T&gt;
+class BoundedQueue {
+public:
+    explicit BoundedQueue(size_t cap) : capacity(cap) {}
+
+    bool push(T item) {
+        std::unique_lock&lt;std::mutex&gt; lock(m);
+        notFull.wait(lock, [this] { return q.size() &lt; capacity || closed; });
+        if (closed) return false;
+        q.push(std::move(item));
+        notEmpty.notify_one();
+        return true;
+    }
+
+    std::optional&lt;T&gt; pop() {                      // empty optional = closed and drained
+        std::unique_lock&lt;std::mutex&gt; lock(m);
+        notEmpty.wait(lock, [this] { return !q.empty() || closed; });
+        if (q.empty()) return std::nullopt;
+        T item = std::move(q.front());
+        q.pop();
+        notFull.notify_one();
+        return item;
+    }
+
+    void close() {
+        { std::lock_guard&lt;std::mutex&gt; lock(m); closed = true; }
+        notEmpty.notify_all();
+        notFull.notify_all();
+    }
+
+private:
+    std::queue&lt;T&gt; q;
+    size_t capacity;
+    bool closed = false;
+    std::mutex m;
+    std::condition_variable notFull, notEmpty;
+};
+
+int main() {
+    BoundedQueue&lt;int&gt; queue(5);
+    long long consumed = 0;
+    std::mutex sumMutex;
+
+    std::vector&lt;std::thread&gt; producers, consumers;
+    for (int p = 0; p &lt; 2; ++p)
+        producers.emplace_back([&amp;, p] { for (int i = 1; i &lt;= 100; ++i) queue.push(p * 100 + i); });
+    for (int c = 0; c &lt; 3; ++c)
+        consumers.emplace_back([&amp;] {
+            while (auto item = queue.pop()) {
+                std::lock_guard&lt;std::mutex&gt; lock(sumMutex);
+                consumed += *item;
+            }
+        });
+
+    for (auto&amp; t : producers) t.join();
+    queue.close();                                // let consumers finish
+    for (auto&amp; t : consumers) t.join();
+    std::cout &lt;&lt; &quot;sum = &quot; &lt;&lt; consumed &lt;&lt; &quot;\n&quot;;   // 1..200 = 20100
+    return consumed == 20100 ? 0 : 1;
+}
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Why use a bounded queue rather than an unbounded one?</summary><div class="callout-body"><p>A bounded queue applies back-pressure: when consumers fall behind, producers block instead of filling memory until the process crashes.</p></div></details>
+<details class="callout question"><summary>Why two condition variables?</summary><div class="callout-body"><p>Producers wait for 'not full' and consumers wait for 'not empty'. Separate condition variables wake only the threads that can make progress, instead of waking everyone.</p></div></details>
+<details class="callout question"><summary>How do consumers know when to stop?</summary><div class="callout-body"><p>The queue is closed (or a poison-pill item is enqueued). pop() then returns 'empty' once the remaining items are drained, so consumer loops exit cleanly.</p></div></details>
+<hr />
+<p><a href="../lld/lld-038-deadlock-and-prevention-techniques.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-040-dependency-injection.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

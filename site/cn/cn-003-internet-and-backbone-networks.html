@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Internet and Backbone Networks · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-003-internet-and-backbone-networks.html" data-default="0"> Mark as done</label><h1>Internet and Backbone Networks</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 1: CN Foundations</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The <strong>Internet</strong> is a <strong>network of networks</strong>: tens of thousands of independently run networks (ISPs, companies, universities, clouds) that agree to exchange traffic using the <strong>TCP/IP</strong> protocols. The high-capacity core that carries traffic between regions and continents is the <strong>backbone</strong>, made of large ISPs' fibre links, including undersea cables.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>ISPs form a hierarchy: <strong>Tier 1</strong> (global backbone, reach everything through peering), <strong>Tier 2</strong> (regional, buy transit from Tier 1), <strong>Tier 3</strong> (access ISPs serving homes and businesses).</li>
+<li><strong>Peering:</strong> two networks exchange traffic for free; <strong>transit:</strong> one pays the other to carry its traffic.</li>
+<li><strong>IXPs (Internet Exchange Points):</strong> physical locations where many networks interconnect and peer.</li>
+<li>Each independently run network is an <strong>Autonomous System (AS)</strong> with a number (ASN); they exchange routes using <strong>BGP</strong>.</li>
+<li>Over 95% of intercontinental traffic travels through <strong>submarine fibre cables</strong>.</li>
+<li>Content providers (Google, Netflix, Cloudflare) run their own backbones and CDNs close to users.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart TD
+    H[Home user] --&gt; T3[Tier 3: access ISP]
+    T3 --&gt; T2[Tier 2: regional ISP]
+    T2 --&gt; T1A[Tier 1 ISP]
+    T1A &lt;--&gt;|peering| T1B[Tier 1 ISP]
+    T1B --&gt; T2B[Tier 2: regional ISP]
+    T2B --&gt; DC[Data centre / web server]
+    T2 &lt;--&gt;|IXP peering| T2B
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is meant by 'the Internet is a network of networks'?</summary><div class="callout-body"><p>It's made of many independently owned and operated networks (ISPs, enterprises, clouds) that interconnect and exchange traffic using common protocols (TCP/IP) and inter-domain routing (BGP).</p></div></details>
+<details class="callout question"><summary>What is an Internet backbone?</summary><div class="callout-body"><p>The high-capacity core links and routers, mostly owned by large Tier 1 ISPs and including undersea cables, that carry traffic between regions and continents.</p></div></details>
+<details class="callout question"><summary>What is the difference between peering and transit?</summary><div class="callout-body"><p>Peering is a settlement-free agreement where two networks exchange traffic destined for each other's customers. Transit is a paid service where one network carries another's traffic to the rest of the Internet.</p></div></details>
+<hr />
+<p><a href="../cn/cn-002-network-types.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-004-clients-servers-and-peers.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

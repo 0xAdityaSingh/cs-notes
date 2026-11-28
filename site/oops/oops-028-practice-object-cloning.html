@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice (Object Cloning) · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="oops/oops-028-practice-object-cloning.html" data-default="0"> Mark as done</label><h1>Practice (Object Cloning)</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Practice</span> <span class="badge topic">Module 4: Relationships and Object Behaviour</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>A <code>Playlist</code> holds a list of mutable <code>Song</code> objects (each has a <code>title</code>). Implement a <strong>deep copy</strong> of <code>Playlist</code> using a <strong>copy constructor</strong>, so that changing a song title in the copy, or adding a song to it, never affects the original.</p>
+<p>Build a playlist with <em>Intro</em> and <em>Outro</em>, copy it, rename the copy's first song to <em>Intro (remix)</em>, add <em>Bonus</em> to the copy, then print both playlists.</p></div></div>
+<h2>Expected Output</h2>
+<pre><code class="language-text">original: Intro, Outro
+copy: Intro (remix), Outro, Bonus
+</code></pre>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Copying the list alone isn't enough: the new list would still point at the same <code>Song</code> objects. Each <code>Song</code> must be copied too.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>In C++, store songs as <code>std::unique_ptr&lt;Song&gt;</code>: the compiler then refuses to copy the playlist for you, which forces you to write the deep copy constructor.</p></div></details>
+<h2>Approach</h2>
+<details class="callout note"><summary>Approach</summary><div class="callout-body"><p>Give <code>Song</code> its own copy constructor. The <code>Playlist</code> copy constructor walks the other playlist's songs and adds a <strong>new</strong> <code>Song</code> copied from each one. In C++ also provide copy assignment (copy-and-swap) so the class follows the rule of three. Printing both playlists after editing the copy shows they're independent.</p></div></details>
+<h2>Solution</h2>
+<details class="callout success"><summary>Java</summary><div class="callout-body"><pre><code class="language-java">import java.util.ArrayList;
+import java.util.List;
+
+class Song {
+    String title;
+    Song(String title) { this.title = title; }
+    Song(Song other) { this.title = other.title; }       // copy constructor
+}
+
+class Playlist {
+    final List&lt;Song&gt; songs = new ArrayList&lt;&gt;();
+
+    Playlist() {}
+
+    Playlist(Playlist other) {                           // deep copy: new list AND new songs
+        for (Song s : other.songs) songs.add(new Song(s));
+    }
+
+    String describe() {
+        List&lt;String&gt; titles = new ArrayList&lt;&gt;();
+        for (Song s : songs) titles.add(s.title);
+        return String.join(&quot;, &quot;, titles);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Playlist original = new Playlist();
+        original.songs.add(new Song(&quot;Intro&quot;));
+        original.songs.add(new Song(&quot;Outro&quot;));
+
+        Playlist copy = new Playlist(original);
+        copy.songs.get(0).title = &quot;Intro (remix)&quot;;
+        copy.songs.add(new Song(&quot;Bonus&quot;));
+
+        System.out.println(&quot;original: &quot; + original.describe());
+        System.out.println(&quot;copy: &quot; + copy.describe());
+    }
+}
+</code></pre></div></details>
+<details class="callout success"><summary>C++</summary><div class="callout-body"><pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+struct Song {
+    std::string title;
+    explicit Song(std::string t) : title(std::move(t)) {}
+};
+
+class Playlist {
+public:
+    std::vector&lt;std::unique_ptr&lt;Song&gt;&gt; songs;   // unique_ptr: no implicit copy, so we must write one
+
+    Playlist() = default;
+
+    Playlist(const Playlist&amp; other) {             // deep copy constructor
+        for (const auto&amp; s : other.songs) songs.push_back(std::make_unique&lt;Song&gt;(*s));
+    }
+
+    Playlist&amp; operator=(Playlist other) {         // copy-and-swap assignment
+        songs.swap(other.songs);
+        return *this;
+    }
+
+    std::string describe() const {
+        std::string out;
+        for (size_t i = 0; i &lt; songs.size(); i++) out += (i ? &quot;, &quot; : &quot;&quot;) + songs[i]-&gt;title;
+        return out;
+    }
+};
+
+int main() {
+    Playlist original;
+    original.songs.push_back(std::make_unique&lt;Song&gt;(&quot;Intro&quot;));
+    original.songs.push_back(std::make_unique&lt;Song&gt;(&quot;Outro&quot;));
+
+    Playlist copy(original);
+    copy.songs[0]-&gt;title = &quot;Intro (remix)&quot;;
+    copy.songs.push_back(std::make_unique&lt;Song&gt;(&quot;Bonus&quot;));
+
+    std::cout &lt;&lt; &quot;original: &quot; &lt;&lt; original.describe() &lt;&lt; &quot;\n&quot;;
+    std::cout &lt;&lt; &quot;copy: &quot; &lt;&lt; copy.describe() &lt;&lt; &quot;\n&quot;;
+}
+</code></pre></div></details>
+<hr />
+<p><a href="../oops/oops-027-object-cloning.html">← Prev</a> · <a href="../oops/00-oops-index.html">OOPs</a> · <a href="../oops/oops-029-exception-handling.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

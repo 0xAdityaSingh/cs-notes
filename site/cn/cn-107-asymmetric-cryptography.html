@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asymmetric Cryptography · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-107-asymmetric-cryptography.html" data-default="0"> Mark as done</label><h1>Asymmetric Cryptography</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 12: Cryptography and Secure Protocols</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Asymmetric (public-key) cryptography</strong> uses a <strong>key pair</strong>: a <strong>public key</strong> anyone can have and a <strong>private key</strong> kept secret. Data encrypted with the public key can only be decrypted with the private key, and anything <strong>signed</strong> with the private key can be verified with the public key. It solves key distribution, but it's slow, so it's used for key exchange and signatures, not bulk data.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Algorithms: <strong>RSA</strong> (factoring), <strong>ECC</strong> (elliptic curves: ECDSA, Ed25519, ECDH), Diffie-Hellman.</li>
+<li><strong>Encrypt to the receiver's public key</strong> → only the receiver can decrypt (confidentiality).</li>
+<li><strong>Sign with your own private key</strong> → anyone can verify with your public key (authentication, non-repudiation).</li>
+<li>ECC gives equal security with much smaller keys: 256-bit ECC ≈ 3072-bit RSA.</li>
+<li>Only <strong>2n keys</strong> for n users (one pair each).</li>
+<li>Problem: how do you know a public key really belongs to someone? → <strong>certificates and PKI</strong>.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">sequenceDiagram
+    participant A as Alice
+    participant B as Bob
+    B-&gt;&gt;A: Bob's public key
+    A-&gt;&gt;A: encrypt message with Bob's public key
+    A-&gt;&gt;B: ciphertext
+    B-&gt;&gt;B: decrypt with Bob's private key
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How does asymmetric encryption work?</summary><div class="callout-body"><p>Each party has a public key and a private key. Data encrypted with someone's public key can only be decrypted with their private key; a signature made with a private key can be verified by anyone with the public key.</p></div></details>
+<details class="callout question"><summary>Why not use RSA to encrypt all traffic?</summary><div class="callout-body"><p>Public-key operations are orders of magnitude slower than symmetric ciphers and RSA can only encrypt small payloads, so it's used to exchange or protect symmetric keys instead (hybrid encryption).</p></div></details>
+<details class="callout question"><summary>Why is ECC preferred over RSA today?</summary><div class="callout-body"><p>It provides the same security with much smaller keys, giving faster computation, smaller certificates and less bandwidth (e.g. 256-bit ECC vs 3072-bit RSA).</p></div></details>
+<hr />
+<p><a href="../cn/cn-106-symmetric-encryption.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-108-diffie-hellman-key-exchange-method.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

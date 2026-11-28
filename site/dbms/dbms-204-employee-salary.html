@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Employee Salary · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-204-employee-salary.html" data-default="0"> Mark as done</label><h1>Employee Salary</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">SQL Practice</span> <span class="badge topic">Module 16: Data Modification and Schema Evolution</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>HR wants to close pay gaps: every employee whose salary is <strong>below the average salary of their own department</strong> gets a <strong>10% raise</strong>, rounded to 2 decimal places. Everyone else keeps their salary.</p>
+<p>Apply the raise, then return all employees with their (possibly updated) salary, ordered by <code>id</code>.</p></div></div>
+<h2>Tables</h2>
+<p><strong>employee</strong></p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>INT</td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>name</td>
+<td>VARCHAR(50)</td>
+<td></td>
+</tr>
+<tr>
+<td>dept_id</td>
+<td>INT</td>
+<td></td>
+</tr>
+<tr>
+<td>salary</td>
+<td>DECIMAL(10,2)</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2>Example</h2>
+<p><strong>employee</strong> (before)</p>
+<table>
+<thead>
+<tr>
+<th>id</th>
+<th>name</th>
+<th>dept_id</th>
+<th>salary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Asha</td>
+<td>10</td>
+<td>50000.00</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Ravi</td>
+<td>10</td>
+<td>70000.00</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Meera</td>
+<td>20</td>
+<td>40000.00</td>
+</tr>
+<tr>
+<td>4</td>
+<td>John</td>
+<td>20</td>
+<td>42000.00</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Kiran</td>
+<td>20</td>
+<td>60000.00</td>
+</tr>
+</tbody>
+</table>
+<p>Department averages: 10 → 60000.00, 20 → 47333.33.</p>
+<p><strong>Output</strong></p>
+<table>
+<thead>
+<tr>
+<th>id</th>
+<th>name</th>
+<th>dept_id</th>
+<th>salary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Asha</td>
+<td>10</td>
+<td>55000.00</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Ravi</td>
+<td>10</td>
+<td>70000.00</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Meera</td>
+<td>20</td>
+<td>44000.00</td>
+</tr>
+<tr>
+<td>4</td>
+<td>John</td>
+<td>20</td>
+<td>46200.00</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Kiran</td>
+<td>20</td>
+<td>60000.00</td>
+</tr>
+</tbody>
+</table>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>The averages must be computed from the salaries <strong>before</strong> any raise is applied, not while rows are being updated.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>In MySQL you can't select from <code>employee</code> in a subquery of an <code>UPDATE employee</code>. Compute the per-department averages in a derived table and <code>JOIN</code> the update to it.</p></div></details>
+<h2>Approach</h2>
+<details class="callout note"><summary>Approach</summary><div class="callout-body"><ol>
+<li>Compute <code>AVG(salary)</code> per <code>dept_id</code> in a derived table. MySQL materialises it before the update starts, so later raises can't change the averages.</li>
+<li><code>UPDATE employee JOIN</code> that derived table on <code>dept_id</code>, and raise the rows where <code>salary &lt; avg_sal</code>.</li>
+<li>Select the final table.</li>
+</ol>
+<p>A correlated subquery (<code>WHERE salary &lt; (SELECT AVG(salary) FROM employee WHERE dept_id = e.dept_id)</code>) is the natural first try, but MySQL rejects it with error 1093.</p></div></details>
+<h2>Solution</h2>
+<details class="callout success"><summary>SQL (MySQL)</summary><div class="callout-body"><pre><code class="language-sql">UPDATE employee e
+JOIN (
+    SELECT dept_id, AVG(salary) AS avg_sal
+    FROM employee
+    GROUP BY dept_id
+) d ON d.dept_id = e.dept_id
+SET e.salary = ROUND(e.salary * 1.10, 2)
+WHERE e.salary &lt; d.avg_sal;
+
+SELECT id, name, dept_id, salary
+FROM employee
+ORDER BY id;
+</code></pre></div></details>
+<hr />
+<p><a href="../dbms/dbms-203-system-settings.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-205-storage-keys-and-query-performance.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

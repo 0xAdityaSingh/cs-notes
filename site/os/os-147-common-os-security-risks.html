@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Common OS Security Risks · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-147-common-os-security-risks.html" data-default="0"> Mark as done</label><h1>Common OS Security Risks</h1>
+<p><span class="badge topic">Operating Systems</span> <span class="badge topic">Module 14: OS Security, Virtualization, Containers, and Interview Revision</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Most OS-level attacks fall into a few families: <strong>memory-safety bugs</strong> that let attackers run code, <strong>privilege escalation</strong> from a normal user to root, <strong>malware</strong> that persists on the system, and <strong>side channels</strong> that leak data across isolation boundaries. Modern OSes stack several mitigations so a single bug isn't enough.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Buffer overflow:</strong> writing past a buffer overwrites return addresses or function pointers → code execution.</li>
+<li><strong>Privilege escalation:</strong> abusing a buggy setuid program, kernel bug or misconfiguration to gain root.</li>
+<li><strong>Malware:</strong> viruses, worms, trojans, rootkits (hide inside the kernel), ransomware.</li>
+<li><strong>Side channels:</strong> Spectre / Meltdown leak memory through CPU caches and speculative execution.</li>
+<li><strong>TOCTOU race:</strong> a file is checked, then swapped (e.g. via a symlink) before it's used.</li>
+<li>Mitigations: <strong>ASLR</strong>, <strong>DEP / NX</strong> (no-execute pages), <strong>stack canaries</strong>, <strong>KASLR</strong>, <strong>KPTI</strong>, prompt patching, least privilege.</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Example</th>
+<th>Main mitigations</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stack buffer overflow</td>
+<td><code>strcpy</code> into a fixed buffer</td>
+<td>Stack canaries, NX, ASLR, bounds-checked APIs</td>
+</tr>
+<tr>
+<td>Privilege escalation</td>
+<td>Exploit a setuid binary</td>
+<td>Least privilege, capabilities, patching</td>
+</tr>
+<tr>
+<td>Rootkit</td>
+<td>Malicious kernel module</td>
+<td>Secure boot, module signing</td>
+</tr>
+<tr>
+<td>Speculative side channel</td>
+<td>Meltdown reads kernel memory</td>
+<td>KPTI, microcode updates</td>
+</tr>
+<tr>
+<td>TOCTOU</td>
+<td><code>access()</code> then <code>open()</code> on a swapped symlink</td>
+<td>Open first, then check the descriptor (<code>fstat</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How does a stack buffer overflow lead to code execution?</summary><div class="callout-body"><p>Writing past a local buffer overwrites the saved return address on the stack. When the function returns, execution jumps to an address the attacker chose, such as injected shellcode or existing code (return-oriented programming).</p></div></details>
+<details class="callout question"><summary>What is ASLR?</summary><div class="callout-body"><p>Address Space Layout Randomization: the stack, heap, libraries and executable are placed at random addresses on each run, so attackers can't hard-code the addresses their exploit needs.</p></div></details>
+<details class="callout question"><summary>What is a TOCTOU vulnerability?</summary><div class="callout-body"><p>Time-of-check to time-of-use: a program checks a resource (e.g. file permissions) and later uses it, and an attacker changes the resource in between, for example by replacing the file with a symlink.</p></div></details>
+<hr />
+<p><a href="../os/os-146-privilege-separation-sandboxing-and-file-system-encryption.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-148-virtual-machines-and-hypervisors.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

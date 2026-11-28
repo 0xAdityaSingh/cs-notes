@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parking Lot (Design) · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-046-parking-lot-design.html" data-default="0"> Mark as done</label><h1>Parking Lot (Design)</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 11: Interview Problems (Part-1)</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Design a <strong>parking lot</strong> with several floors. Each floor has spots of different sizes (<strong>small, compact, large</strong>) for different vehicles (<strong>motorcycle, car, truck</strong>). Drivers enter through a gate, get a <strong>ticket</strong> for an assigned spot, and pay at exit based on <strong>how long they stayed</strong>. Display boards show how many spots are free, and several gates operate at the same time.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Functional:</strong> park a vehicle in the smallest spot that fits, issue a ticket, free the spot on exit, compute the fee, show free-spot counts per floor/type.</li>
+<li><strong>Non-functional:</strong> multiple entry/exit gates work <strong>concurrently</strong> without double-booking a spot; pricing and spot-selection rules are easy to change; O(spots) or better lookup.</li>
+<li><strong>Core entities:</strong> <code>ParkingLot</code>, <code>ParkingFloor</code>, <code>ParkingSpot</code>, <code>Vehicle</code> (+ subtypes), <code>Ticket</code>, <code>EntryGate</code> / <code>ExitGate</code>, <code>PricingStrategy</code>, <code>SpotAllocationStrategy</code>, <code>DisplayBoard</code>.</li>
+<li><strong>Fit rules:</strong> motorcycle → small/compact/large; car → compact/large; truck → large. Prefer the smallest fitting spot so big spots stay free for big vehicles.</li>
+<li><strong>Fee:</strong> every started hour is charged at a rate that depends on the vehicle type (e.g. 150 minutes = 3 hours).</li>
+<li>Ask clarifying questions first: number of floors, spot types, payment methods, reservations, EV charging, lost tickets.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Class diagram</strong></p>
+<pre class="mermaid">classDiagram
+    class ParkingLot {
+        &lt;&lt;singleton&gt;&gt;
+        -List~ParkingFloor~ floors
+        -Map~int, Ticket~ activeTickets
+        -SpotAllocationStrategy allocation
+        -PricingStrategy pricing
+        +getInstance() ParkingLot
+        +park(Vehicle v) Ticket
+        +unpark(int ticketId) double
+        +subscribe(ParkingObserver o)
+    }
+    class ParkingFloor {
+        -int number
+        -List~ParkingSpot~ spots
+        +freeSpots(SpotType t) int
+    }
+    class ParkingSpot {
+        -int id
+        -SpotType type
+        -Vehicle vehicle
+        +isFree() bool
+        +assign(Vehicle v)
+        +release()
+    }
+    class Vehicle {
+        &lt;&lt;abstract&gt;&gt;
+        -String plate
+        +getType() VehicleType
+    }
+    class Motorcycle
+    class Car
+    class Truck
+    class Ticket {
+        -int id
+        -Vehicle vehicle
+        -ParkingSpot spot
+        -DateTime entryTime
+    }
+    class SpotAllocationStrategy {
+        &lt;&lt;interface&gt;&gt;
+        +find(List~ParkingSpot~ spots, VehicleType t) ParkingSpot
+    }
+    class NearestFirstStrategy
+    class PricingStrategy {
+        &lt;&lt;interface&gt;&gt;
+        +fee(Ticket t, DateTime exit) double
+    }
+    class HourlyPricing
+    class ParkingObserver {
+        &lt;&lt;interface&gt;&gt;
+        +onAvailabilityChanged(int free)
+    }
+    class DisplayBoard
+    class EntryGate {
+        +admit(Vehicle v) Ticket
+    }
+    class ExitGate {
+        +release(Ticket t) double
+    }
+
+    ParkingLot &quot;1&quot; *-- &quot;many&quot; ParkingFloor
+    ParkingFloor &quot;1&quot; *-- &quot;many&quot; ParkingSpot
+    Vehicle &lt;|-- Motorcycle
+    Vehicle &lt;|-- Car
+    Vehicle &lt;|-- Truck
+    ParkingSpot --&gt; Vehicle : holds
+    Ticket --&gt; Vehicle
+    Ticket --&gt; ParkingSpot
+    SpotAllocationStrategy &lt;|.. NearestFirstStrategy
+    PricingStrategy &lt;|.. HourlyPricing
+    ParkingObserver &lt;|.. DisplayBoard
+    ParkingLot --&gt; SpotAllocationStrategy
+    ParkingLot --&gt; PricingStrategy
+    ParkingLot --&gt; ParkingObserver : notifies
+    EntryGate --&gt; ParkingLot
+    ExitGate --&gt; ParkingLot
+</pre>
+<p><strong>Main flow: park, then exit and pay</strong></p>
+<pre class="mermaid">sequenceDiagram
+    actor Driver
+    participant Entry as EntryGate
+    participant Lot as ParkingLot
+    participant Alloc as SpotAllocationStrategy
+    participant Spot as ParkingSpot
+    participant Exit as ExitGate
+    participant Price as PricingStrategy
+    Driver-&gt;&gt;Entry: arrive with vehicle
+    Entry-&gt;&gt;Lot: park(vehicle)
+    Lot-&gt;&gt;Alloc: find(spots, vehicle type)
+    Alloc--&gt;&gt;Lot: smallest free fitting spot
+    Lot-&gt;&gt;Spot: assign(vehicle)
+    Lot--&gt;&gt;Entry: Ticket
+    Entry--&gt;&gt;Driver: ticket
+    Driver-&gt;&gt;Exit: hand over ticket
+    Exit-&gt;&gt;Lot: unpark(ticketId)
+    Lot-&gt;&gt;Price: fee(ticket, exit time)
+    Price--&gt;&gt;Lot: amount
+    Lot-&gt;&gt;Spot: release()
+    Lot--&gt;&gt;Exit: amount
+    Exit--&gt;&gt;Driver: pay amount, gate opens
+</pre>
+<p><strong>Design patterns used</strong></p>
+<ul>
+<li><a href="../lld/lld-011-singleton-design-pattern.html">Singleton</a>: one <code>ParkingLot</code> instance shared by every gate.</li>
+<li><a href="../lld/lld-025-strategy-pattern.html">Strategy</a>: <code>PricingStrategy</code> (hourly, flat, weekend) and <code>SpotAllocationStrategy</code> (nearest first, per-floor balancing) can be swapped without touching <code>ParkingLot</code>.</li>
+<li><a href="../lld/lld-012-factory-method.html">Factory Method</a>: create the right <code>Vehicle</code> / <code>ParkingSpot</code> subtype from input.</li>
+<li><a href="../lld/lld-024-observer-pattern.html">Observer</a>: display boards subscribe to availability changes instead of polling.</li>
+</ul>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How do you stop two gates from assigning the same spot?</summary><div class="callout-body"><p>Make finding and assigning a spot one atomic step: hold a lock (per lot, or per floor / spot type for more throughput) around find + assign, or use compare-and-swap on the spot's state. Checking <code>isFree()</code> and assigning in separate steps is a race.</p></div></details>
+<details class="callout question"><summary>Why use a Strategy for pricing instead of an if-else in ParkingLot?</summary><div class="callout-body"><p>Pricing rules change often (weekends, events, monthly passes). A strategy interface keeps those rules in their own classes, so adding one doesn't modify ParkingLot (Open/Closed Principle) and each rule can be tested alone.</p></div></details>
+<details class="callout question"><summary>How would you support EV charging spots?</summary><div class="callout-body"><p>Add an <code>ElectricSpot</code> type (or a charging capability on spots), extend the fit rules so EVs prefer charging spots, and add a pricing strategy that charges for energy used on top of parking time.</p></div></details>
+<hr />
+<p><a href="../lld/lld-045-how-to-approach-a-lld-interview.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-047-parking-lot-code.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

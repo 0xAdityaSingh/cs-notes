@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CASE Practical Examples · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-141-case-practical-examples.html" data-default="0"> Mark as done</label><h1>CASE Practical Examples</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 11: Functions (Math and Conditional)</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>In real queries CASE does four jobs again and again: <strong>labelling / bucketing</strong> rows, <strong>conditional aggregation</strong> (counting or summing only rows that meet a condition, which turns rows into columns), <strong>custom sort orders</strong>, and <strong>conditional updates</strong> that change different rows in different ways in one statement.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Bucketing:</strong> <code>CASE WHEN age &lt; 18 THEN 'minor' ... END</code>, then <code>GROUP BY</code> the bucket.</li>
+<li><strong>Conditional count:</strong> <code>SUM(CASE WHEN status = 'done' THEN 1 ELSE 0 END)</code>; in MySQL, <code>SUM(status = 'done')</code> also works because a comparison is 1/0.</li>
+<li><strong>Pivot:</strong> one <code>SUM(CASE ...)</code> per output column turns category rows into columns.</li>
+<li><strong>Custom order:</strong> <code>ORDER BY CASE priority WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END</code>.</li>
+<li><strong>Conditional update:</strong> <code>UPDATE ... SET salary = CASE WHEN dept = 'IT' THEN salary * 1.10 ELSE salary * 1.05 END</code>.</li>
+<li>Ratios: <code>AVG(CASE WHEN cond THEN 1 ELSE 0 END)</code> gives the fraction of rows meeting <code>cond</code>.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Pivot sales per quarter into columns:</strong></p>
+<pre><code class="language-sql">SELECT product,
+       SUM(CASE WHEN quarter = 'Q1' THEN amount ELSE 0 END) AS q1,
+       SUM(CASE WHEN quarter = 'Q2' THEN amount ELSE 0 END) AS q2,
+       SUM(amount)                                          AS total
+FROM sales
+GROUP BY product;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>product</th>
+<th>q1</th>
+<th>q2</th>
+<th>total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Laptop</td>
+<td>500</td>
+<td>700</td>
+<td>1200</td>
+</tr>
+<tr>
+<td>Phone</td>
+<td>300</td>
+<td>0</td>
+<td>300</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Custom sort:</strong></p>
+<pre><code class="language-sql">SELECT ticket_id, priority FROM tickets
+ORDER BY CASE priority WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END, ticket_id;
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How do you count rows that meet a condition inside a GROUP BY?</summary><div class="callout-body"><p><code>SUM(CASE WHEN condition THEN 1 ELSE 0 END)</code> or <code>COUNT(CASE WHEN condition THEN 1 END)</code> (COUNT ignores the NULLs produced when the condition fails).</p></div></details>
+<details class="callout question"><summary>How do you pivot rows into columns without a PIVOT keyword?</summary><div class="callout-body"><p>Group by the row key and write one aggregate per output column, each wrapping a CASE that keeps only that column's category, e.g. <code>SUM(CASE WHEN quarter = 'Q1' THEN amount ELSE 0 END) AS q1</code>.</p></div></details>
+<details class="callout question"><summary>How do you sort by a custom order like high, medium, low?</summary><div class="callout-body"><p>Map each value to a number in ORDER BY: <code>ORDER BY CASE priority WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END</code>.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-140-case-basics.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-142-advanced-case-usage.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

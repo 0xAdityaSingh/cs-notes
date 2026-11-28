@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DNS · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-077-dns.html" data-default="0"> Mark as done</label><h1>DNS</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 9: NAT and Internet Edge Networking</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The <strong>Domain Name System (DNS)</strong> translates human-friendly names like <code>www.example.com</code> into IP addresses. It's a <strong>hierarchical, distributed database</strong>: <strong>root servers</strong> point to <strong>TLD servers</strong> (<code>.com</code>, <code>.org</code>), which point to each domain's <strong>authoritative servers</strong>. A <strong>recursive resolver</strong> does the lookups on behalf of clients and <strong>caches</strong> answers.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Hierarchy: root (<code>.</code>) → TLD (<code>com</code>) → second-level (<code>example</code>) → subdomain (<code>www</code>).</li>
+<li><strong>Recursive resolver</strong> (ISP, 8.8.8.8, 1.1.1.1) does the full walk; the client's stub resolver asks it one question.</li>
+<li><strong>Iterative</strong> queries: each server says "ask this server next"; the resolver follows referrals.</li>
+<li>Answers are <strong>cached</strong> for their <strong>TTL</strong>; caches exist in the browser, OS, resolver.</li>
+<li>Usually <strong>UDP port 53</strong>; TCP for large responses and zone transfers; encrypted options: <strong>DoH</strong> (HTTPS) and <strong>DoT</strong> (TLS).</li>
+<li>13 root server names (A–M), served by hundreds of anycast instances worldwide.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">sequenceDiagram
+    participant C as Client
+    participant R as Recursive resolver
+    participant Root as Root server
+    participant TLD as .com TLD server
+    participant A as example.com authoritative
+    C-&gt;&gt;R: A record for www.example.com?
+    R-&gt;&gt;Root: www.example.com?
+    Root--&gt;&gt;R: ask the .com servers
+    R-&gt;&gt;TLD: www.example.com?
+    TLD--&gt;&gt;R: ask ns1.example.com
+    R-&gt;&gt;A: www.example.com?
+    A--&gt;&gt;R: 93.184.216.34 (TTL 3600)
+    R--&gt;&gt;C: 93.184.216.34 (and caches it)
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What happens when you type a URL into the browser, as far as DNS goes?</summary><div class="callout-body"><p>The browser checks its cache, then the OS cache, then asks the recursive resolver. If the resolver doesn't have it cached, it queries a root server, then the TLD server, then the domain's authoritative server, returns the IP to the client and caches it for the TTL.</p></div></details>
+<details class="callout question"><summary>Recursive vs iterative DNS query?</summary><div class="callout-body"><p>In a recursive query the server must return the final answer (resolvers do this for clients). In an iterative query the server returns the best referral it has, and the asker follows it to the next server.</p></div></details>
+<details class="callout question"><summary>Why does DNS mostly use UDP?</summary><div class="callout-body"><p>Queries and answers are small and fit in one packet, so UDP avoids a TCP handshake and is faster. TCP is used for large responses and zone transfers.</p></div></details>
+<hr />
+<p><a href="../cn/cn-076-nat-limitations.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-078-dns-record-types.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

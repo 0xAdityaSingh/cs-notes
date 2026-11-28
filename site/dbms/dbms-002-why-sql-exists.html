@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why SQL Exists · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-002-why-sql-exists.html" data-default="0"> Mark as done</label><h1>Why SQL Exists</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 1: Getting Started</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Before databases, applications stored data in <strong>flat files</strong> and each program wrote its own code to read, search and update them. That led to duplicated data, inconsistent copies, painful queries and no safe way for many users to update data at once. <strong>SQL and relational databases</strong> exist to give one shared, consistent, queryable store with a single standard language.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Data redundancy and inconsistency:</strong> the same customer stored in many files, updated in some but not others.</li>
+<li><strong>Hard ad-hoc queries:</strong> every new question needed a new program.</li>
+<li><strong>No integrity rules:</strong> nothing stopped invalid data (negative age, orphan orders).</li>
+<li><strong>Concurrency problems:</strong> two users editing the same file could overwrite each other.</li>
+<li><strong>No crash safety:</strong> a failure mid-update left files half-written.</li>
+<li>Relational model (E. F. Codd, 1970) + SQL (IBM, 1970s) solved these with tables, constraints, transactions and a standard query language.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart LR
+    subgraph Before[&quot;File-based systems&quot;]
+        A1[Billing app] --&gt; F1[(customers_billing.csv)]
+        A2[Shipping app] --&gt; F2[(customers_shipping.csv)]
+    end
+    subgraph After[&quot;Database + SQL&quot;]
+        B1[Billing app] --&gt;|SQL| DB[(One shared database)]
+        B2[Shipping app] --&gt;|SQL| DB
+    end
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What problems of file-based systems do databases solve?</summary><div class="callout-body"><p>Redundancy and inconsistency, difficulty answering new questions, lack of integrity constraints, unsafe concurrent access, poor security, and no recovery after crashes.</p></div></details>
+<details class="callout question"><summary>Who proposed the relational model?</summary><div class="callout-body"><p>Edgar F. Codd at IBM, in 1970. SQL grew out of IBM's System R project in the 1970s.</p></div></details>
+<details class="callout question"><summary>Why did SQL become a standard?</summary><div class="callout-body"><p>One declarative language works across many products and applications, so skills, tools and queries transfer, and it was standardised by ANSI (1986) and ISO.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-001-introduction-to-sql.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-003-how-databases-work.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

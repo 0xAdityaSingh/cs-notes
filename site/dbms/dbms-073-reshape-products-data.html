@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reshape Products Data · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-073-reshape-products-data.html" data-default="0"> Mark as done</label><h1>Reshape Products Data</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">SQL Practice</span> <span class="badge topic">Module 8: Set Operations</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>The <code>products</code> table stores one row per product with a price column for each store (<code>store1</code>, <code>store2</code>, <code>store3</code>). A <code>NULL</code> price means the product isn't sold in that store.</p>
+<p>Reshape it into one row per <strong>(product_id, store, price)</strong>, leaving out stores where the product isn't sold. Any row order is fine.</p></div></div>
+<h2>Tables</h2>
+<p><code>products</code></p>
+<table>
+<thead>
+<tr>
+<th>column</th>
+<th>type</th>
+<th>notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>product_id</td>
+<td>INT</td>
+<td>primary key</td>
+</tr>
+<tr>
+<td>store1</td>
+<td>INT</td>
+<td>price, NULL if not sold</td>
+</tr>
+<tr>
+<td>store2</td>
+<td>INT</td>
+<td>price, NULL if not sold</td>
+</tr>
+<tr>
+<td>store3</td>
+<td>INT</td>
+<td>price, NULL if not sold</td>
+</tr>
+</tbody>
+</table>
+<h2>Example</h2>
+<p><code>products</code></p>
+<table>
+<thead>
+<tr>
+<th>product_id</th>
+<th>store1</th>
+<th>store2</th>
+<th>store3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>95</td>
+<td>100</td>
+<td>105</td>
+</tr>
+<tr>
+<td>1</td>
+<td>70</td>
+<td>NULL</td>
+<td>80</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Output</strong></p>
+<table>
+<thead>
+<tr>
+<th>product_id</th>
+<th>store</th>
+<th>price</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>store1</td>
+<td>95</td>
+</tr>
+<tr>
+<td>0</td>
+<td>store2</td>
+<td>100</td>
+</tr>
+<tr>
+<td>0</td>
+<td>store3</td>
+<td>105</td>
+</tr>
+<tr>
+<td>1</td>
+<td>store1</td>
+<td>70</td>
+</tr>
+<tr>
+<td>1</td>
+<td>store3</td>
+<td>80</td>
+</tr>
+</tbody>
+</table>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Each output row comes from one column of the input. Can you write one <code>SELECT</code> per store column?</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Label each <code>SELECT</code> with a constant store name, filter out NULL prices, and stack the results.</p></div></details>
+<h2>Approach</h2>
+<details class="callout note"><summary>Approach</summary><div class="callout-body"><p>This is an <strong>unpivot</strong>: columns become rows. Write one <code>SELECT product_id, 'storeN' AS store, storeN AS price ... WHERE storeN IS NOT NULL</code> per column and combine them with <code>UNION ALL</code>. The branches can't produce duplicate rows (each has a different store label), so <code>UNION ALL</code> is both correct and cheaper.</p></div></details>
+<h2>Solution</h2>
+<details class="callout success"><summary>SQL (MySQL)</summary><div class="callout-body"><pre><code class="language-sql">SELECT product_id, 'store1' AS store, store1 AS price FROM products WHERE store1 IS NOT NULL
+UNION ALL
+SELECT product_id, 'store2', store2 FROM products WHERE store2 IS NOT NULL
+UNION ALL
+SELECT product_id, 'store3', store3 FROM products WHERE store3 IS NOT NULL;
+</code></pre></div></details>
+<hr />
+<p><a href="../dbms/dbms-072-combine-sales-records-without-deduplication.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-074-joins-deep-dive.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Association, Aggregation, and Composition · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="oops/oops-025-association-aggregation-and-composition.html" data-default="0"> Mark as done</label><h1>Association, Aggregation, and Composition</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">OOPs</span> <span class="badge topic">Module 4: Relationships and Object Behaviour</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Objects rarely work alone; they're connected. <strong>Association</strong> is the general "uses / knows about" link between two independent objects. <strong>Aggregation</strong> is a weak <strong>has-a</strong>: the whole holds parts that can exist without it (a team and its players). <strong>Composition</strong> is a strong <strong>has-a</strong>: the whole <strong>creates and owns</strong> its parts, and they live and die with it (a car and its engine).</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Association:</strong> two objects linked, neither owns the other (driver ↔ car, teacher ↔ student). Can be one-way or two-way.</li>
+<li><strong>Aggregation:</strong> whole–part, but parts are created outside and passed in; they survive the whole being destroyed.</li>
+<li><strong>Composition:</strong> whole–part with <strong>ownership</strong>; the whole creates the parts, and destroying the whole destroys them.</li>
+<li>UML: association = plain line/arrow, aggregation = <strong>hollow diamond</strong> on the whole, composition = <strong>filled diamond</strong> on the whole.</li>
+<li>In Java, "destroyed" means the parts become unreachable and are garbage collected. In C++ composition is usually a <strong>member by value</strong> or a <code>unique_ptr</code>; aggregation is a raw/<code>shared_ptr</code> reference.</li>
+<li><strong>Prefer composition over inheritance</strong> for reuse: it's flexible (swap parts at runtime) and avoids fragile base classes.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">classDiagram
+    Car *-- Engine : composition
+    Team o-- Player : aggregation
+    Driver --&gt; Car : association
+    class Car {
+        -Engine engine
+        +horsepower() int
+    }
+    class Team {
+        -List~Player~ players
+        +add(Player p)
+    }
+    class Driver {
+        +drive(Car car)
+    }
+</pre>
+<p><strong>Java</strong></p>
+<pre><code class="language-java">import java.util.ArrayList;
+import java.util.List;
+
+class Engine {
+    private final int hp;
+    Engine(int hp) { this.hp = hp; }
+    int getHp() { return hp; }
+}
+
+class Car {                       // composition: Car creates and owns its Engine
+    private final Engine engine;
+    Car(int hp) { this.engine = new Engine(hp); }
+    int horsepower() { return engine.getHp(); }
+}
+
+class Player {
+    private final String name;
+    Player(String name) { this.name = name; }
+    String getName() { return name; }
+}
+
+class Team {                      // aggregation: Team holds Players it did not create
+    private final List&lt;Player&gt; players = new ArrayList&lt;&gt;();
+    void add(Player p) { players.add(p); }
+}
+
+class Driver {                    // association: Driver uses a Car, neither owns the other
+    void drive(Car car) { System.out.println(&quot;Driving a &quot; + car.horsepower() + &quot; hp car&quot;); }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Car car = new Car(150);
+        new Driver().drive(car);
+
+        Player a = new Player(&quot;Asha&quot;);
+        Team team = new Team();
+        team.add(a);
+        team = null;                                   // team gone, player still alive
+        System.out.println(a.getName() + &quot; still exists&quot;);
+    }
+}
+</code></pre>
+<p><strong>C++</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+class Engine {
+    int hp;
+public:
+    explicit Engine(int hp) : hp(hp) {}
+    int getHp() const { return hp; }
+};
+
+class Car {                        // composition: Engine is a member, destroyed with the Car
+    Engine engine;
+public:
+    explicit Car(int hp) : engine(hp) {}
+    int horsepower() const { return engine.getHp(); }
+};
+
+class Player {
+    std::string name;
+public:
+    explicit Player(std::string n) : name(std::move(n)) {}
+    const std::string&amp; getName() const { return name; }
+};
+
+class Team {                       // aggregation: shares Players created elsewhere
+    std::vector&lt;std::shared_ptr&lt;Player&gt;&gt; players;
+public:
+    void add(std::shared_ptr&lt;Player&gt; p) { players.push_back(std::move(p)); }
+};
+
+class Driver {                     // association: uses a Car it doesn't own
+public:
+    void drive(const Car&amp; car) const { std::cout &lt;&lt; &quot;Driving a &quot; &lt;&lt; car.horsepower() &lt;&lt; &quot; hp car\n&quot;; }
+};
+
+int main() {
+    Car car(150);
+    Driver().drive(car);
+
+    auto a = std::make_shared&lt;Player&gt;(&quot;Asha&quot;);
+    {
+        Team team;
+        team.add(a);
+    }                              // team destroyed, player still alive
+    std::cout &lt;&lt; a-&gt;getName() &lt;&lt; &quot; still exists\n&quot;;
+}
+</code></pre>
+<p>Output (both):</p>
+<pre><code class="language-text">Driving a 150 hp car
+Asha still exists
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Aggregation vs composition?</summary><div class="callout-body"><p>Both are has-a relationships. In aggregation the parts exist independently and are usually passed in from outside (a department and its professors). In composition the whole creates and owns the parts, and they can't outlive it (a house and its rooms).</p></div></details>
+<details class="callout question"><summary>How do you tell association from aggregation?</summary><div class="callout-body"><p>Association is any link where objects use each other without a whole–part meaning (a driver drives a car). Aggregation adds a whole–part meaning (a team is made of players), but without ownership of lifetime.</p></div></details>
+<details class="callout question"><summary>How is composition implemented in Java vs C++?</summary><div class="callout-body"><p>In Java the owner creates the part with <code>new</code> inside its constructor and never exposes it, so when the owner becomes unreachable the part does too. In C++ the part is a member by value (or a <code>std::unique_ptr</code>), so its destructor runs automatically when the owner is destroyed.</p></div></details>
+<hr />
+<p><a href="../oops/oops-024-practice-inner-classes.html">← Prev</a> · <a href="../oops/00-oops-index.html">OOPs</a> · <a href="../oops/oops-026-practice-composition.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

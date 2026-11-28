@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Numeric and NULL Functions · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-134-numeric-and-null-functions.html" data-default="0"> Mark as done</label><h1>Numeric and NULL Functions</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 11: Functions (Math and Conditional)</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>SQL gives you <strong>scalar functions</strong> that work on one value per row. The two groups you'll use constantly are <strong>numeric functions</strong> (rounding, absolute value, remainders, powers) and <strong>NULL functions</strong>, which replace or create NULLs (<code>IFNULL</code>, <code>COALESCE</code>, <code>NULLIF</code>). They appear in <code>SELECT</code>, <code>WHERE</code>, <code>ORDER BY</code>, <code>UPDATE</code>, anywhere an expression is allowed.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Rounding:</strong> <code>ROUND(x, d)</code> rounds, <code>TRUNCATE(x, d)</code> chops digits, <code>CEIL(x)</code> rounds up, <code>FLOOR(x)</code> rounds down.</li>
+<li><strong>Sign and size:</strong> <code>ABS(x)</code>, <code>SIGN(x)</code> (-1, 0 or 1), <code>MOD(a, b)</code> or <code>a % b</code> (remainder takes the sign of <code>a</code>).</li>
+<li><strong>Powers:</strong> <code>POWER(x, y)</code>, <code>SQRT(x)</code>, <code>EXP(x)</code>, <code>LN(x)</code>, <code>LOG10(x)</code>.</li>
+<li><strong>NULL replacement:</strong> <code>IFNULL(x, alt)</code> (two arguments), <code>COALESCE(a, b, c, ...)</code> (first non-NULL, standard SQL).</li>
+<li><strong>NULL creation:</strong> <code>NULLIF(a, b)</code> returns NULL when <code>a = b</code>, else <code>a</code>. The classic use is guarding division by zero.</li>
+<li>Almost every function returns <strong>NULL if an input is NULL</strong>, so NULLs spread through arithmetic.</li>
+<li>In MySQL, dividing by zero returns NULL with a warning in a <code>SELECT</code> (and errors in strict-mode <code>INSERT</code>/<code>UPDATE</code>).</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-sql">SELECT ROUND(7.456, 1)     AS r,      -- 7.5
+       TRUNCATE(7.456, 1)  AS t,      -- 7.4
+       CEIL(7.1)           AS c,      -- 8
+       FLOOR(-7.1)         AS f,      -- -8
+       ABS(-12)            AS a,      -- 12
+       MOD(-10, 3)         AS m,      -- -1
+       IFNULL(NULL, 0)     AS i,      -- 0
+       COALESCE(NULL, NULL, 'x') AS co, -- 'x'
+       100 / NULLIF(0, 0)  AS safe;   -- NULL instead of a division error
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>r</th>
+<th>t</th>
+<th>c</th>
+<th>f</th>
+<th>a</th>
+<th>m</th>
+<th>i</th>
+<th>co</th>
+<th>safe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>7.5</td>
+<td>7.4</td>
+<td>8</td>
+<td>-8</td>
+<td>12</td>
+<td>-1</td>
+<td>0</td>
+<td>x</td>
+<td>NULL</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What's the difference between ROUND and TRUNCATE?</summary><div class="callout-body"><p>ROUND rounds to the nearest value at the given precision (<code>ROUND(7.456, 1)</code> = 7.5). TRUNCATE just cuts off the extra digits (<code>TRUNCATE(7.456, 1)</code> = 7.4).</p></div></details>
+<details class="callout question"><summary>How do you avoid division by zero in SQL?</summary><div class="callout-body"><p>Wrap the divisor in <code>NULLIF(divisor, 0)</code>. When the divisor is 0 it becomes NULL, so the division returns NULL instead of failing; wrap the result in <code>IFNULL(..., 0)</code> if you need a number.</p></div></details>
+<details class="callout question"><summary>IFNULL vs COALESCE?</summary><div class="callout-body"><p>IFNULL (MySQL) takes exactly two arguments. COALESCE is standard SQL, takes any number of arguments and returns the first non-NULL one, so it's portable across databases.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-133-orphan-employees.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-135-round-and-abs.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

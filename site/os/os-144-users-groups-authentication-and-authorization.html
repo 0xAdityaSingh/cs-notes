@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Users, Groups, Authentication, and Authorization · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-144-users-groups-authentication-and-authorization.html" data-default="0"> Mark as done</label><h1>Users, Groups, Authentication, and Authorization</h1>
+<p><span class="badge topic">Operating Systems</span> <span class="badge topic">Module 14: OS Security, Virtualization, Containers, and Interview Revision</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Authentication</strong> answers "<strong>who are you?</strong>" (proving identity, e.g. with a password or key). <strong>Authorization</strong> answers "<strong>what are you allowed to do?</strong>" (checking permissions). On UNIX-like systems every process runs as a <strong>user (UID)</strong> with a primary <strong>group (GID)</strong> and supplementary groups, and the kernel checks those IDs against each resource's permissions.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Users are identified by a numeric <strong>UID</strong>; <code>root</code> is UID 0 and bypasses most permission checks.</li>
+<li>Groups (<strong>GID</strong>) let you grant the same access to many users at once.</li>
+<li>Accounts live in <code>/etc/passwd</code>; password hashes (salted, e.g. SHA-512 or yescrypt) live in <code>/etc/shadow</code>, readable only by root.</li>
+<li>Authentication methods: passwords, SSH keys, tokens/OTP, biometrics; <strong>PAM</strong> plugs them into Linux login.</li>
+<li>A process has a <strong>real UID</strong> (who started it) and an <strong>effective UID</strong> (whose permissions it uses); <strong>setuid</strong> programs like <code>passwd</code> run with the owner's effective UID.</li>
+<li>Principle of <strong>least privilege:</strong> run services as dedicated unprivileged users, use <code>sudo</code> for occasional admin tasks.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">sequenceDiagram
+    participant U as User
+    participant L as login / sshd
+    participant K as Kernel
+    U-&gt;&gt;L: username + password / key
+    L-&gt;&gt;L: authenticate (PAM checks /etc/shadow)
+    L-&gt;&gt;K: start shell with UID 1000, GIDs
+    U-&gt;&gt;K: open(&quot;/etc/shadow&quot;)
+    K--&gt;&gt;U: EACCES: authorization check failed
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Difference between authentication and authorization?</summary><div class="callout-body"><p>Authentication verifies identity (who you are), e.g. by password or key. Authorization decides what an authenticated identity may access, e.g. via file permissions or ACLs.</p></div></details>
+<details class="callout question"><summary>What is a setuid program?</summary><div class="callout-body"><p>An executable with the setuid bit set: it runs with the effective UID of the file's owner instead of the caller. <code>passwd</code> uses it to update /etc/shadow as root on behalf of ordinary users.</p></div></details>
+<details class="callout question"><summary>Why are password hashes stored in /etc/shadow instead of /etc/passwd?</summary><div class="callout-body"><p>/etc/passwd must be world-readable for things like username lookups. Moving the hashes to root-only /etc/shadow stops ordinary users from copying them for offline cracking.</p></div></details>
+<hr />
+<p><a href="../os/os-143-booting-bios-vs-uefi-and-bootloader.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-145-access-control-models-acls-access-matrix-and-capabilities.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

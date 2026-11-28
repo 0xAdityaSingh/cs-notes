@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipes and Named Pipes · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-075-pipes-and-named-pipes.html" data-default="0"> Mark as done</label><h1>Pipes and Named Pipes</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 8: System Calls and Inter-Process Communication</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A <strong>pipe</strong> is a one-way byte stream between processes: one end writes, the other reads. An <strong>anonymous pipe</strong> (<code>pipe()</code>) exists only between <strong>related</strong> processes (parent/child). A <strong>named pipe (FIFO)</strong> (<code>mkfifo</code>) has a name in the file system, so <strong>unrelated</strong> processes can use it.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><code>pipe(fd)</code> gives <code>fd[0]</code> (read end) and <code>fd[1]</code> (write end).</li>
+<li><strong>Unidirectional;</strong> two pipes are needed for two-way communication.</li>
+<li>Kernel buffer (64 KB on Linux): writers block when full, readers block when empty.</li>
+<li>Reading from a pipe whose write end is closed returns <strong>EOF</strong>; writing to one with no readers raises <strong>SIGPIPE</strong>.</li>
+<li>Shell pipelines (<code>ls | grep txt</code>) are anonymous pipes set up between fork and exec.</li>
+<li>A FIFO persists as a file until it's deleted; opening it blocks until the other side opens too.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-c">int fd[2];
+pipe(fd);
+if (fork() == 0) {          // child: reader
+    close(fd[1]);
+    char buf[32];
+    int n = read(fd[0], buf, sizeof buf);
+    write(1, buf, n);
+} else {                    // parent: writer
+    close(fd[0]);
+    write(fd[1], &quot;hello\n&quot;, 6);
+    close(fd[1]);
+    wait(NULL);
+}
+</code></pre>
+<pre class="mermaid">flowchart LR
+    P[Parent] --&gt;|&quot;write(fd[1])&quot;| B[(Kernel pipe buffer)]
+    B --&gt;|&quot;read(fd[0])&quot;| C[Child]
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Difference between an anonymous pipe and a named pipe?</summary><div class="callout-body"><p>An anonymous pipe has no name and is shared only between related processes via inherited file descriptors. A named pipe (FIFO) has a file-system path, so any process with permission can open it.</p></div></details>
+<details class="callout question"><summary>Are pipes bidirectional?</summary><div class="callout-body"><p>Classic POSIX pipes are unidirectional; for two-way communication you create two pipes (or use socketpair).</p></div></details>
+<details class="callout question"><summary>What happens when you write to a pipe with no reader?</summary><div class="callout-body"><p>The writer receives SIGPIPE (which terminates it by default), and if that's ignored, write fails with EPIPE.</p></div></details>
+<hr />
+<p><a href="../os/os-074-inter-process-communication-ipc.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-076-message-queues.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

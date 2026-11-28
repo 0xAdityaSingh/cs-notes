@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Port and Sockets · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-055-port-and-sockets.html" data-default="0"> Mark as done</label><h1>Port and Sockets</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 7: Transport Layer</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A <strong>port</strong> is a 16-bit number (0–65535) that identifies an <strong>application endpoint</strong> on a host. A <strong>socket</strong> is the endpoint an application actually uses: an <strong>IP address + port</strong> (+ protocol). A TCP connection is uniquely identified by its <strong>4-tuple</strong>: source IP, source port, destination IP, destination port.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Well-known ports (0–1023):</strong> HTTP 80, HTTPS 443, SSH 22, DNS 53, SMTP 25, FTP 21. Binding to them usually needs admin rights.</li>
+<li><strong>Registered ports (1024–49151):</strong> e.g. MySQL 3306, PostgreSQL 5432, Redis 6379.</li>
+<li><strong>Ephemeral ports (49152–65535 per IANA; Linux defaults to 32768–60999):</strong> picked automatically for client-side connections.</li>
+<li>A server <strong>listening socket</strong> on port 443 can serve thousands of connections, each a different 4-tuple.</li>
+<li>TCP and UDP have <strong>separate</strong> port spaces: TCP 53 and UDP 53 are different.</li>
+<li>Socket API: <code>socket()</code>, <code>bind()</code>, <code>listen()</code>, <code>accept()</code>, <code>connect()</code>, <code>send()</code> / <code>recv()</code>, <code>close()</code>.</li>
+<li>See open ports with <code>ss -tulpn</code> / <code>netstat -an</code> / <code>lsof -i</code>.</li>
+</ul>
+<h2>Example</h2>
+<p>Two browser tabs connecting to the same web server:</p>
+<table>
+<thead>
+<tr>
+<th>Connection</th>
+<th>Source IP</th>
+<th>Source port</th>
+<th>Destination IP</th>
+<th>Destination port</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tab 1</td>
+<td>192.168.1.10</td>
+<td>51234</td>
+<td>93.184.216.34</td>
+<td>443</td>
+</tr>
+<tr>
+<td>Tab 2</td>
+<td>192.168.1.10</td>
+<td>51235</td>
+<td>93.184.216.34</td>
+<td>443</td>
+</tr>
+</tbody>
+</table>
+<p>Only the source port differs, but that's enough for the 4-tuples to be distinct, so both are separate TCP connections to the same server socket.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Difference between a port and a socket?</summary><div class="callout-body"><p>A port is a number identifying an application endpoint on a host. A socket is the actual endpoint used for communication: an IP address and port (with a protocol), represented in the program as a file descriptor.</p></div></details>
+<details class="callout question"><summary>How can a web server handle many clients on the same port 443?</summary><div class="callout-body"><p>Each TCP connection is identified by the 4-tuple (client IP, client port, server IP, server port). Clients differ in IP or port, so every connection has a unique 4-tuple even though the server port is the same.</p></div></details>
+<details class="callout question"><summary>What are ephemeral ports?</summary><div class="callout-body"><p>Temporary port numbers the OS automatically assigns to the client side of a connection, from a high range (49152–65535 per IANA; 32768–60999 by default on Linux).</p></div></details>
+<hr />
+<p><a href="../cn/cn-054-transport-layer-introduction.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-056-udp.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

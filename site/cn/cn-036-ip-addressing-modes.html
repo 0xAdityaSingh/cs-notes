@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IP Addressing Modes · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-036-ip-addressing-modes.html" data-default="0"> Mark as done</label><h1>IP Addressing Modes</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 5: Network Layer: IP Addressing</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>IP addressing modes</strong> describe <strong>who receives</strong> a packet: <strong>unicast</strong> (one specific host), <strong>broadcast</strong> (every host on the network), <strong>multicast</strong> (a subscribed group of hosts) and, in IPv6 and some services, <strong>anycast</strong> (the nearest of several hosts sharing the same address).</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Unicast:</strong> one-to-one; normal traffic like web browsing.</li>
+<li><strong>Broadcast:</strong> one-to-all in a subnet. Limited broadcast <code>255.255.255.255</code> (not routed); directed broadcast = the subnet's last address (usually blocked by routers). Used by ARP and DHCP discovery.</li>
+<li><strong>Multicast:</strong> one-to-many subscribers; IPv4 range <code>224.0.0.0/4</code> (class D). Hosts join groups with <strong>IGMP</strong>. Used for IPTV, routing protocols (OSPF uses 224.0.0.5).</li>
+<li><strong>Anycast:</strong> one-to-nearest; the same address is announced from many places and routing delivers to the closest. Used by DNS root servers and CDNs.</li>
+<li><strong>IPv6 has no broadcast</strong>; it uses multicast (e.g. all-nodes <code>ff02::1</code>) instead.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart LR
+    subgraph Unicast
+        S1[Sender] --&gt; U1[Host]
+    end
+    subgraph Broadcast
+        S2[Sender] --&gt; B1[Host]
+        S2 --&gt; B2[Host]
+        S2 --&gt; B3[Host]
+    end
+    subgraph Multicast
+        S3[Sender] --&gt; M1[Member]
+        S3 --&gt; M2[Member]
+        X1[Non-member]
+    end
+    subgraph Anycast
+        S4[Sender] --&gt; N1[Nearest server]
+        F1[Farther server]
+    end
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Difference between broadcast and multicast?</summary><div class="callout-body"><p>Broadcast goes to every host on the local network whether interested or not; multicast goes only to hosts that have joined the group, and can cross routers that support multicast routing.</p></div></details>
+<details class="callout question"><summary>What is anycast and where is it used?</summary><div class="callout-body"><p>Several servers share one IP address and routing sends each packet to the topologically nearest one. It's used by DNS root servers, public resolvers like 1.1.1.1 and CDNs.</p></div></details>
+<details class="callout question"><summary>Does IPv6 support broadcast?</summary><div class="callout-body"><p>No. IPv6 replaces broadcast with multicast groups such as ff02::1 (all nodes on the link).</p></div></details>
+<hr />
+<p><a href="../cn/cn-035-ipv4-datagram.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-037-private-vs-public-ip.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

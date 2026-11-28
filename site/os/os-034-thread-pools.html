@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thread Pools · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-034-thread-pools.html" data-default="0"> Mark as done</label><h1>Thread Pools</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 5: Threads and Multithreading in Operating System</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A <strong>thread pool</strong> creates a fixed set of worker threads <strong>up front</strong> and reuses them to run many short tasks from a <strong>task queue</strong>. This avoids the cost of creating and destroying a thread per task, and caps how many threads run at once.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Workers loop: take a task from the queue → run it → repeat.</li>
+<li>Benefits: lower latency (no thread creation per task), bounded resource use, easier load control.</li>
+<li>Pool size: ≈ number of cores for CPU-bound work; more for I/O-bound work.</li>
+<li>The queue is shared, so it needs a mutex + condition variable (or a lock-free queue).</li>
+<li>Used in web servers, databases, Java <code>ExecutorService</code>, and C# <code>ThreadPool</code>.</li>
+<li>Watch out for: deadlocks when tasks wait on other tasks in the same pool, and unbounded queues.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart LR
+    T[Incoming tasks] --&gt; Q[(Task queue)]
+    Q --&gt; W1[Worker 1]
+    Q --&gt; W2[Worker 2]
+    Q --&gt; W3[Worker 3]
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Why use a thread pool instead of creating a thread per request?</summary><div class="callout-body"><p>Thread creation and destruction is expensive, and unbounded threads can exhaust memory. A pool reuses threads and limits concurrency.</p></div></details>
+<details class="callout question"><summary>How do you choose the size of a thread pool?</summary><div class="callout-body"><p>For CPU-bound tasks, about the number of cores. For I/O-bound tasks, larger, roughly cores × (1 + wait time / compute time).</p></div></details>
+<details class="callout question"><summary>What synchronization does a thread pool need?</summary><div class="callout-body"><p>A thread-safe task queue, typically a mutex with condition variables so idle workers sleep until a task arrives.</p></div></details>
+<hr />
+<p><a href="../os/os-033-posix-threads.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-035-concurrency-vs-parallelism.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXISTS and NOT EXISTS · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-111-exists-and-not-exists.html" data-default="0"> Mark as done</label><h1>EXISTS and NOT EXISTS</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 10: Subqueries</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><code>EXISTS (subquery)</code> is true if the subquery returns <strong>at least one row</strong>, and <code>NOT EXISTS</code> is true if it returns <strong>none</strong>. The subquery's select list doesn't matter (<code>SELECT 1</code> is the convention); only whether a row exists. They're almost always <strong>correlated</strong> with the outer query and are the safest way to write semi-joins and anti-joins.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><code>EXISTS</code> stops at the first matching row: no need to count or fetch everything.</li>
+<li><code>NOT EXISTS</code> is <strong>NULL-safe</strong>, unlike <code>NOT IN</code>.</li>
+<li>Typical uses: "customers with at least one order", "products never ordered", "departments without employees".</li>
+<li><code>SELECT *</code>, <code>SELECT 1</code> or <code>SELECT NULL</code> inside EXISTS behave the same.</li>
+<li>MySQL 8 optimizes EXISTS / NOT EXISTS into semi-joins / anti-joins.</li>
+<li>EXISTS returns only TRUE or FALSE, never UNKNOWN.</li>
+</ul>
+<h2>Example</h2>
+<p>Departments that <strong>have</strong> employees:</p>
+<pre><code class="language-sql">SELECT d.name
+FROM departments d
+WHERE EXISTS (SELECT 1 FROM employees e WHERE e.dept_id = d.id);
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Engineering</td>
+</tr>
+<tr>
+<td>Sales</td>
+</tr>
+<tr>
+<td>HR</td>
+</tr>
+</tbody>
+</table>
+<p>Departments with <strong>no</strong> employees. Works even though Dev's <code>dept_id</code> is NULL:</p>
+<pre><code class="language-sql">SELECT d.name
+FROM departments d
+WHERE NOT EXISTS (SELECT 1 FROM employees e WHERE e.dept_id = d.id);
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Legal</td>
+</tr>
+</tbody>
+</table>
+<pre class="mermaid">flowchart TD
+    A[For each department row] --&gt; B{&quot;Any employee with e.dept_id = d.id?&quot;}
+    B --&gt;|&quot;yes, stop at first match&quot;| C[EXISTS is TRUE]
+    B --&gt;|no rows| D[NOT EXISTS is TRUE]
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>EXISTS vs IN?</summary><div class="callout-body"><p>IN compares a value against a list; EXISTS checks whether a correlated subquery returns any row. EXISTS short-circuits on the first match and NOT EXISTS is safe with NULLs, while NOT IN breaks if the list contains NULL.</p></div></details>
+<details class="callout question"><summary>Does it matter what you SELECT inside EXISTS?</summary><div class="callout-body"><p>No. Only the existence of a row matters, so <code>SELECT 1</code>, <code>SELECT *</code> and <code>SELECT NULL</code> are equivalent.</p></div></details>
+<details class="callout question"><summary>Write a query for customers who have never placed an order.</summary><div class="callout-body"><p><code>SELECT c.* FROM customers c WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id);</code></p></div></details>
+<hr />
+<p><a href="../dbms/dbms-110-introduction-to-subqueries-in.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-112-correlated-subqueries.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Insert Interval · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="problems/040-insert-interval.html" data-default="0"> Mark as done</label><h1>Insert Interval</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Greedy Algorithms</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>You're given a list of <strong>non-overlapping</strong> intervals sorted by start, and a <code>newInterval</code>. Insert <code>newInterval</code> so the list stays sorted and non-overlapping, <strong>merging</strong> where needed.</p></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>intervals = [[1,3], [6,9]]</code>, <code>newInterval = [2,5]</code><br />
+<strong>Output:</strong> <code>[[1,5], [6,9]]</code></p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>intervals = [[1,2], [3,5], [6,7], [8,10], [12,16]]</code>, <code>newInterval = [4,8]</code><br />
+<strong>Output:</strong> <code>[[1,2], [3,10], [12,16]]</code><br />
+<strong>Explanation:</strong> <code>[4,8]</code> overlaps <code>[3,5]</code>, <code>[6,7]</code> and <code>[8,10]</code>.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>intervals = []</code>, <code>newInterval = [5,7]</code><br />
+<strong>Output:</strong> <code>[[5,7]]</code></p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>0 &lt;= intervals.length &lt;= 10^4</code></li>
+<li><code>0 &lt;= start &lt;= end &lt;= 10^5</code></li>
+<li><code>intervals</code> is sorted by start and non-overlapping.</li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Appending <code>newInterval</code> and re-running Merge Intervals works but re-sorts an already sorted list.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>One pass in three phases: copy intervals that end <strong>before</strong> <code>newInterval</code> starts, merge every interval that overlaps it, then copy the rest.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>intervals.append(newInterval)
+sort intervals by start
+merge overlapping intervals (as in Merge Intervals)
+return merged
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n log n)</code> · <strong>Space:</strong> <code>O(n)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    vector&lt;vector&lt;int&gt;&gt; insert(vector&lt;vector&lt;int&gt;&gt;&amp; intervals, vector&lt;int&gt;&amp; newInterval) {
+        intervals.push_back(newInterval);
+        sort(intervals.begin(), intervals.end());  // ignores that it was already sorted
+        vector&lt;vector&lt;int&gt;&gt; result;
+        for (auto&amp; in : intervals) {
+            if (!result.empty() &amp;&amp; in[0] &lt;= result.back()[1])
+                result.back()[1] = max(result.back()[1], in[1]);
+            else
+                result.push_back(in);
+        }
+        return result;
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>result = [], i = 0
+while i &lt; n and intervals[i].end &lt; newInterval.start:
+    result.append(intervals[i]), i += 1
+while i &lt; n and intervals[i].start &lt;= newInterval.end:
+    newInterval.start = min(newInterval.start, intervals[i].start)
+    newInterval.end   = max(newInterval.end,   intervals[i].end)
+    i += 1
+result.append(newInterval)
+append the remaining intervals
+return result
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n)</code> · <strong>Space:</strong> <code>O(n) output</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    vector&lt;vector&lt;int&gt;&gt; insert(vector&lt;vector&lt;int&gt;&gt;&amp; intervals, vector&lt;int&gt;&amp; newInterval) {
+        vector&lt;vector&lt;int&gt;&gt; result;
+        int i = 0, n = intervals.size();
+        while (i &lt; n &amp;&amp; intervals[i][1] &lt; newInterval[0]) result.push_back(intervals[i++]);  // before
+        while (i &lt; n &amp;&amp; intervals[i][0] &lt;= newInterval[1]) {                                 // overlapping
+            newInterval[0] = min(newInterval[0], intervals[i][0]);
+            newInterval[1] = max(newInterval[1], intervals[i][1]);
+            i++;
+        }
+        result.push_back(newInterval);
+        while (i &lt; n) result.push_back(intervals[i++]);                                      // after
+        return result;
+    }
+};
+</code></pre></div></details>
+<hr />
+<p><a href="../problems/039-largest-rectangle-in-a-histogram.html">← Prev</a> · <a href="../problems/00-index.html">All Problems</a> · <a href="../problems/041-word-break.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

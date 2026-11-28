@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Access Control Models: ACLs, Access Matrix, and Capabilities · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-145-access-control-models-acls-access-matrix-and-capabilities.html" data-default="0"> Mark as done</label><h1>Access Control Models: ACLs, Access Matrix, and Capabilities</h1>
+<p><span class="badge topic">Operating Systems</span> <span class="badge topic">Module 14: OS Security, Virtualization, Containers, and Interview Revision</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>An <strong>access control model</strong> decides which <strong>subjects</strong> (users, processes) can perform which <strong>operations</strong> on which <strong>objects</strong> (files, devices). The abstract form is the <strong>access matrix</strong>. Real systems store it either <strong>by column</strong> as <strong>Access Control Lists (ACLs)</strong>, attached to each object, or <strong>by row</strong> as <strong>capabilities</strong>, held by each subject.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Access matrix:</strong> rows = subjects (domains), columns = objects, cells = allowed rights (read, write, execute, own).</li>
+<li><strong>ACL:</strong> each object lists who may do what. Easy to answer "who can access this file?" and to revoke access.</li>
+<li><strong>Capability list:</strong> each subject holds unforgeable tokens for what it may access. Easy to delegate; hard to revoke.</li>
+<li>UNIX permission bits (<code>rwx</code> for owner / group / others) are a compressed ACL; POSIX ACLs (<code>setfacl</code>) add per-user entries.</li>
+<li>File descriptors behave like capabilities: once opened, access is checked against the descriptor, not the path.</li>
+<li>Other models: <strong>DAC</strong> (owner decides), <strong>MAC</strong> (system policy decides, e.g. SELinux), <strong>RBAC</strong> (permissions attached to roles).</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th>Subject \ Object</th>
+<th>file1</th>
+<th>file2</th>
+<th>printer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Alice</td>
+<td>read, write</td>
+<td>read</td>
+<td>print</td>
+</tr>
+<tr>
+<td>Bob</td>
+<td>read</td>
+<td>none</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Backup daemon</td>
+<td>read</td>
+<td>read</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<p>Read down a <strong>column</strong> to get the ACL for <code>file1</code>: Alice (rw), Bob (r), Backup (r).<br />
+Read across a <strong>row</strong> to get Alice's capability list: file1 (rw), file2 (r), printer (print).</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is an access matrix?</summary><div class="callout-body"><p>A conceptual table with subjects as rows and objects as columns, where each cell lists the operations that subject may perform on that object.</p></div></details>
+<details class="callout question"><summary>ACL vs capability list?</summary><div class="callout-body"><p>An ACL is stored with the object and lists which subjects have which rights (a matrix column). A capability list is stored with the subject and lists the objects it may access (a matrix row). ACLs make revocation easy; capabilities make delegation easy.</p></div></details>
+<details class="callout question"><summary>DAC vs MAC?</summary><div class="callout-body"><p>Under discretionary access control, the resource owner sets permissions (UNIX rwx). Under mandatory access control, a system-wide policy set by administrators decides, and users can't override it (SELinux, AppArmor).</p></div></details>
+<hr />
+<p><a href="../os/os-144-users-groups-authentication-and-authorization.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-146-privilege-separation-sandboxing-and-file-system-encryption.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

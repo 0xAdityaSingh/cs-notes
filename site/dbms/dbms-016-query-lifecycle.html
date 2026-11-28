@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Query Lifecycle · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-016-query-lifecycle.html" data-default="0"> Mark as done</label><h1>Query Lifecycle</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 2: Core Foundations</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>When you send a query, it goes through a pipeline: the server <strong>parses</strong> it into a tree, <strong>checks</strong> names and privileges, the <strong>optimizer</strong> chooses the cheapest plan (which indexes, which join order), and the <strong>executor</strong> runs that plan against the storage engine and streams rows back. Understanding this pipeline explains why the <strong>logical order</strong> in which SQL clauses are evaluated differs from the order you write them.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Steps: connection → parse → resolve/authorize → optimize → execute → return results.</li>
+<li>The optimizer uses <strong>statistics</strong> (row counts, index cardinality) to estimate costs.</li>
+<li><code>EXPLAIN</code> shows the chosen plan; <code>EXPLAIN ANALYZE</code> (MySQL 8.0.18+) runs it and shows real timings.</li>
+<li><strong>Logical clause order:</strong> <code>FROM</code> → <code>WHERE</code> → <code>GROUP BY</code> → <code>HAVING</code> → <code>SELECT</code> → <code>DISTINCT</code> → <code>ORDER BY</code> → <code>LIMIT</code>.</li>
+<li>That's why a <code>SELECT</code> alias can be used in <code>ORDER BY</code> but not in <code>WHERE</code>.</li>
+<li>MySQL 8 removed the query cache; prepared statements reuse parsing work.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart LR
+    A[SQL text] --&gt; B[Parser: syntax tree]
+    B --&gt; C[Resolver: tables, columns, privileges]
+    C --&gt; D[Optimizer: choose plan using statistics]
+    D --&gt; E[Executor: run plan on InnoDB]
+    E --&gt; F[Result rows to client]
+</pre>
+<pre><code class="language-sql">SELECT city, COUNT(*) AS n       -- 5
+FROM customers                   -- 1
+WHERE active = 1                 -- 2
+GROUP BY city                    -- 3
+HAVING COUNT(*) &gt; 10             -- 4
+ORDER BY n DESC                  -- 6 (alias works here)
+LIMIT 5;                         -- 7
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>In what logical order are SQL clauses evaluated?</summary><div class="callout-body"><p>FROM (and JOINs), WHERE, GROUP BY, HAVING, SELECT, DISTINCT, ORDER BY, LIMIT/OFFSET.</p></div></details>
+<details class="callout question"><summary>Why can't you use a SELECT alias in WHERE?</summary><div class="callout-body"><p>WHERE is evaluated before SELECT, so the alias doesn't exist yet. ORDER BY runs after SELECT, so aliases work there.</p></div></details>
+<details class="callout question"><summary>What does the query optimizer do?</summary><div class="callout-body"><p>It considers alternative execution plans (index choices, join orders and algorithms) and picks the one with the lowest estimated cost based on table and index statistics.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-015-ddl-vs-dml.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-017-indexing-in-sql.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

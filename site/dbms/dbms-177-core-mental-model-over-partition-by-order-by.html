@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Core Mental Model (OVER, PARTITION BY, ORDER BY) · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-177-core-mental-model-over-partition-by-order-by.html" data-default="0"> Mark as done</label><h1>Core Mental Model (OVER, PARTITION BY, ORDER BY)</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 14: Window Functions</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Everything inside <code>OVER (...)</code> answers three questions: <strong>which rows belong together</strong> (<code>PARTITION BY</code>), <strong>in what order</strong> (<code>ORDER BY</code>), and <strong>which subset of the partition is visible from the current row</strong> (the frame). The function is then evaluated once per row against that window.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><code>PARTITION BY a</code> restarts the computation for each distinct value of <code>a</code>, like a GROUP BY that doesn't collapse.</li>
+<li><code>ORDER BY</code> inside <code>OVER</code> is required for ranking and offset functions, and it changes aggregates into <strong>running</strong> aggregates.</li>
+<li>With <code>ORDER BY</code> and no explicit frame, the default frame is <code>RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code>: rows with equal sort keys (peers) are included together.</li>
+<li>Without <code>ORDER BY</code>, the frame is the whole partition.</li>
+<li>The <code>ORDER BY</code> inside <code>OVER</code> does <strong>not</strong> sort the final output; add an outer <code>ORDER BY</code> for that.</li>
+<li>You can partition and order by expressions, not just columns.</li>
+</ul>
+<h2>Example</h2>
+<p>Same <code>SUM(salary)</code> with three different windows:</p>
+<pre><code class="language-sql">SELECT name, dept, salary,
+       SUM(salary) OVER ()                                  AS total_all,
+       SUM(salary) OVER (PARTITION BY dept)                 AS total_dept,
+       SUM(salary) OVER (PARTITION BY dept ORDER BY salary DESC) AS running_dept
+FROM emp
+ORDER BY dept, salary DESC
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>dept</th>
+<th>salary</th>
+<th>total_all</th>
+<th>total_dept</th>
+<th>running_dept</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Asha</td>
+<td>Eng</td>
+<td>120</td>
+<td>640</td>
+<td>410</td>
+<td>120</td>
+</tr>
+<tr>
+<td>Ben</td>
+<td>Eng</td>
+<td>100</td>
+<td>640</td>
+<td>410</td>
+<td>320</td>
+</tr>
+<tr>
+<td>Cara</td>
+<td>Eng</td>
+<td>100</td>
+<td>640</td>
+<td>410</td>
+<td>320</td>
+</tr>
+<tr>
+<td>Dev</td>
+<td>Eng</td>
+<td>90</td>
+<td>640</td>
+<td>410</td>
+<td>410</td>
+</tr>
+<tr>
+<td>Esha</td>
+<td>Sales</td>
+<td>80</td>
+<td>640</td>
+<td>230</td>
+<td>160</td>
+</tr>
+<tr>
+<td>Farid</td>
+<td>Sales</td>
+<td>80</td>
+<td>640</td>
+<td>230</td>
+<td>160</td>
+</tr>
+<tr>
+<td>Gita</td>
+<td>Sales</td>
+<td>70</td>
+<td>640</td>
+<td>230</td>
+<td>230</td>
+</tr>
+</tbody>
+</table>
+<p>Ben and Cara tie on 100, so they are <strong>peers</strong>: the default <code>RANGE</code> frame includes both, and both show the running total 320.</p>
+<pre class="mermaid">flowchart TD
+    R[All rows] --&gt;|PARTITION BY dept| P1[Eng partition]
+    R --&gt;|PARTITION BY dept| P2[Sales partition]
+    P1 --&gt;|ORDER BY salary DESC| O1[Ordered Eng rows]
+    O1 --&gt;|frame| F1[&quot;Rows visible from the current row&quot;]
+    F1 --&gt; V[Function value for the current row]
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What does PARTITION BY do?</summary><div class="callout-body"><p>It divides the rows into groups; the window function is computed independently within each group, and every row keeps its identity.</p></div></details>
+<details class="callout question"><summary>What is the default frame when ORDER BY is present?</summary><div class="callout-body"><p>RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW, so all peers (rows with the same ORDER BY value) are included. That's why tied rows get the same running total.</p></div></details>
+<details class="callout question"><summary>Does ORDER BY inside OVER sort the query output?</summary><div class="callout-body"><p>No. It only orders rows for the window computation; the final order needs an outer ORDER BY.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-176-everything-about-window-functions.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-178-ranking-functions.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

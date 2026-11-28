@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice (Access Modifiers) · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="oops/oops-012-practice-access-modifiers.html" data-default="0"> Mark as done</label><h1>Practice (Access Modifiers)</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Practice</span> <span class="badge topic">Module 2: Core Principles of OOPS</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Model a small library with a base class <code>LibraryItem</code> and a subclass <code>Book</code>:</p>
+<ul>
+<li><code>title</code> is <strong>public</strong>, <code>itemId</code> is <strong>protected</strong>, and <code>lateFeePerDay</code> is <strong>private</strong> to <code>LibraryItem</code> with a <strong>public</strong> method <code>lateFee(days)</code> that computes the fee.</li>
+<li><code>Book</code> adds a method <code>label()</code> that returns <code>"&lt;itemId&gt;: &lt;title&gt;"</code> (allowed because <code>itemId</code> is protected).</li>
+</ul>
+<p>In <code>main</code>, create a book with id <code>B-101</code>, title <code>Clean Code</code> and a late fee of <code>2.5</code> per day. Print its label and the fee for 4 days late (one decimal).</p></div></div>
+<h2>Expected Output</h2>
+<pre><code class="language-text">B-101: Clean Code
+Late fee for 4 days: 10.0
+</code></pre>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>The subclass can read the protected <code>itemId</code> directly, but must use the public <code>lateFee</code> method for the private rate.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Pass the id, title and rate up through the subclass constructor to the base constructor (<code>super(...)</code> in Java, the member-initialiser list in C++).</p></div></details>
+<h2>Approach</h2>
+<details class="callout note"><summary>Approach</summary><div class="callout-body"><p>Put each field at the narrowest access level that still lets the code compile: <code>title</code> is part of the public interface, <code>itemId</code> is needed by subclasses, and the fee rate is an implementation detail hidden behind <code>lateFee()</code>.</p></div></details>
+<h2>Solution</h2>
+<details class="callout success"><summary>Java</summary><div class="callout-body"><pre><code class="language-java">public class Main {
+    static class LibraryItem {
+        public String title;
+        protected String itemId;
+        private double lateFeePerDay;
+
+        LibraryItem(String itemId, String title, double lateFeePerDay) {
+            this.itemId = itemId;
+            this.title = title;
+            this.lateFeePerDay = lateFeePerDay;
+        }
+
+        public double lateFee(int days) { return days * lateFeePerDay; }
+    }
+
+    static class Book extends LibraryItem {
+        Book(String itemId, String title, double rate) { super(itemId, title, rate); }
+
+        String label() { return itemId + &quot;: &quot; + title; }   // protected + public fields
+    }
+
+    public static void main(String[] args) {
+        Book b = new Book(&quot;B-101&quot;, &quot;Clean Code&quot;, 2.5);
+        System.out.println(b.label());
+        System.out.printf(&quot;Late fee for 4 days: %.1f%n&quot;, b.lateFee(4));
+    }
+}
+</code></pre></div></details>
+<details class="callout success"><summary>C++</summary><div class="callout-body"><pre><code class="language-cpp">#include &lt;iomanip&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+class LibraryItem {
+public:
+    std::string title;
+    LibraryItem(std::string id, std::string t, double rate)
+        : title(std::move(t)), itemId(std::move(id)), lateFeePerDay(rate) {}
+    double lateFee(int days) const { return days * lateFeePerDay; }
+protected:
+    std::string itemId;
+private:
+    double lateFeePerDay;
+};
+
+class Book : public LibraryItem {
+public:
+    Book(std::string id, std::string t, double rate) : LibraryItem(std::move(id), std::move(t), rate) {}
+    std::string label() const { return itemId + &quot;: &quot; + title; }   // protected + public members
+};
+
+int main() {
+    Book b(&quot;B-101&quot;, &quot;Clean Code&quot;, 2.5);
+    std::cout &lt;&lt; b.label() &lt;&lt; &quot;\n&quot;;
+    std::cout &lt;&lt; std::fixed &lt;&lt; std::setprecision(1) &lt;&lt; &quot;Late fee for 4 days: &quot; &lt;&lt; b.lateFee(4) &lt;&lt; &quot;\n&quot;;
+}
+</code></pre></div></details>
+<hr />
+<p><a href="../oops/oops-011-access-modifiers.html">← Prev</a> · <a href="../oops/00-oops-index.html">OOPs</a> · <a href="../oops/oops-013-inheritance.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

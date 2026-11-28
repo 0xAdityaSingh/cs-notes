@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cookies, Sessions, and tokens · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-067-cookies-sessions-and-tokens.html" data-default="0"> Mark as done</label><h1>Cookies, Sessions, and tokens</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 8: Application Layer</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>HTTP is stateless, so apps add state on top. A <strong>cookie</strong> is a small piece of data the server asks the browser to store and send back automatically. A <strong>session</strong> keeps user state <strong>on the server</strong>, with only a session ID in a cookie. A <strong>token</strong> (such as a <strong>JWT</strong>) carries signed claims <strong>to the client</strong>, which sends it with each request, so the server doesn't need to store session state.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><code>Set-Cookie: sid=abc; HttpOnly; Secure; SameSite=Lax; Max-Age=3600</code>.</li>
+<li><strong>HttpOnly</strong> blocks JavaScript access (limits XSS theft); <strong>Secure</strong> sends only over HTTPS; <strong>SameSite</strong> limits cross-site sending (CSRF defence).</li>
+<li><strong>Server-side sessions:</strong> easy revocation, but need shared storage (e.g. Redis) when you have many servers.</li>
+<li><strong>JWT:</strong> <code>header.payload.signature</code>, base64url encoded and signed (HS256, RS256). <strong>Not encrypted</strong>: don't put secrets in it.</li>
+<li>Tokens are stateless and scale easily, but are hard to revoke → short-lived <strong>access tokens</strong> + long-lived <strong>refresh tokens</strong>.</li>
+<li>Tokens usually go in the <code>Authorization: Bearer &lt;token&gt;</code> header; storing them in localStorage exposes them to XSS.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">sequenceDiagram
+    participant B as Browser
+    participant S as Server
+    participant R as Session store
+    B-&gt;&gt;S: POST /login (username, password)
+    S-&gt;&gt;R: create session sid=abc for user 42
+    S--&gt;&gt;B: Set-Cookie: sid=abc (HttpOnly, Secure)
+    B-&gt;&gt;S: GET /profile (Cookie: sid=abc)
+    S-&gt;&gt;R: look up sid=abc
+    R--&gt;&gt;S: user 42
+    S--&gt;&gt;B: 200 profile data
+</pre>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Server session + cookie</th>
+<th>JWT token</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>State stored</td>
+<td>Server</td>
+<td>Client (signed token)</td>
+</tr>
+<tr>
+<td>Revoke a login</td>
+<td>Delete the session</td>
+<td>Hard (wait for expiry or keep a denylist)</td>
+</tr>
+<tr>
+<td>Scaling</td>
+<td>Needs shared store</td>
+<td>Stateless, any server can verify</td>
+</tr>
+<tr>
+<td>Size per request</td>
+<td>Small ID</td>
+<td>Larger token</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Difference between a cookie and a session?</summary><div class="callout-body"><p>A cookie is data stored in the browser and sent with every request to that site. A session is state stored on the server; usually only its ID is kept in a cookie.</p></div></details>
+<details class="callout question"><summary>What is a JWT and is it encrypted?</summary><div class="callout-body"><p>A JSON Web Token: a base64url-encoded header and payload of claims plus a signature. It's signed, so tampering is detected, but it's not encrypted; anyone can read the payload.</p></div></details>
+<details class="callout question"><summary>How do you protect cookies from XSS and CSRF?</summary><div class="callout-body"><p>Set HttpOnly so scripts can't read them, Secure so they're only sent over HTTPS, and SameSite (Lax or Strict) so they aren't sent on cross-site requests; add CSRF tokens for state-changing requests.</p></div></details>
+<hr />
+<p><a href="../cn/cn-066-https-and-tls.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-068-rest-apis.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

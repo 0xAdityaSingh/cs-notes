@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multithreading Models in OS · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-032-multithreading-models-in-os.html" data-default="0"> Mark as done</label><h1>Multithreading Models in OS</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 5: Threads and Multithreading in Operating System</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Multithreading models</strong> describe how <strong>user threads map onto kernel threads</strong>: <strong>many-to-one</strong>, <strong>one-to-one</strong> and <strong>many-to-many</strong>. The mapping determines whether threads can run in parallel and what happens when one blocks.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Many-to-One (M:1):</strong> many user threads on one kernel thread. Fast, but no parallelism, and one block blocks all (old green threads).</li>
+<li><strong>One-to-One (1:1):</strong> each user thread has its own kernel thread. True parallelism; limited by kernel thread cost. Used by Linux and Windows.</li>
+<li><strong>Many-to-Many (M:N):</strong> many user threads multiplexed onto a smaller or equal number of kernel threads. Flexible, but complex. Go's runtime works this way.</li>
+<li><strong>Two-level model:</strong> M:N, but also allows binding a user thread to a kernel thread.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart TB
+    subgraph M1[&quot;Many-to-One&quot;]
+        a1((u)) --&gt; k1[k]
+        a2((u)) --&gt; k1
+        a3((u)) --&gt; k1
+    end
+    subgraph O1[&quot;One-to-One&quot;]
+        b1((u)) --&gt; j1[k]
+        b2((u)) --&gt; j2[k]
+        b3((u)) --&gt; j3[k]
+    end
+    subgraph MN[&quot;Many-to-Many&quot;]
+        c1((u)) --&gt; m1[k]
+        c2((u)) --&gt; m1
+        c3((u)) --&gt; m2[k]
+        c4((u)) --&gt; m2
+    end
+</pre>
+<p><code>u</code> = user thread, <code>k</code> = kernel thread.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Explain the three multithreading models.</summary><div class="callout-body"><p>Many-to-one maps all user threads to one kernel thread; one-to-one maps each user thread to its own kernel thread; many-to-many multiplexes many user threads onto several kernel threads.</p></div></details>
+<details class="callout question"><summary>Which model do Linux and Windows use?</summary><div class="callout-body"><p>One-to-one: each pthread or Windows thread is backed by a kernel thread.</p></div></details>
+<details class="callout question"><summary>What's the drawback of many-to-one?</summary><div class="callout-body"><p>No parallelism on multicore systems, and a blocking system call by any thread blocks the entire process.</p></div></details>
+<hr />
+<p><a href="../os/os-031-user-level-threads-vs-kernel-level-threads.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-033-posix-threads.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

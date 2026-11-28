@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contiguous, Linked, and Indexed File Allocation · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-122-contiguous-linked-and-indexed-file-allocation.html" data-default="0"> Mark as done</label><h1>Contiguous, Linked, and Indexed File Allocation</h1>
+<p><span class="badge topic">Operating Systems</span> <span class="badge topic">Module 12: File System in Operating System</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Contiguous allocation</strong> stores a file in a run of consecutive blocks: fastest access, but suffers <strong>external fragmentation</strong> and growth problems. <strong>Linked allocation</strong> chains scattered blocks through next-pointers: no fragmentation, but slow random access and fragile pointers. <strong>Indexed allocation</strong> keeps all block addresses in an <strong>index block</strong>: direct access without external fragmentation, at the cost of index overhead.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Contiguous:</strong> directory entry = (start, length). Block i → address <code>start + i</code>. Must know the size up front; compaction needed.</li>
+<li><strong>Linked:</strong> directory entry = (first, last). Each block loses space to the pointer (e.g. 4 of 512 bytes). One bad pointer loses the rest of the file. <strong>Clusters</strong> reduce pointer overhead.</li>
+<li><strong>FAT:</strong> linked allocation with the chain stored in a table, so it can be cached and scanned quickly.</li>
+<li><strong>Indexed:</strong> directory entry = index block. Wastes a whole index block for tiny files.</li>
+<li>Large files under indexed allocation: <strong>linked index blocks</strong>, <strong>multilevel index</strong>, or the <strong>combined</strong> scheme (UNIX inode: direct + single/double/triple indirect).</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Linked allocation</strong> of a file stored in blocks 9 → 16 → 1 → 10 → 25:</p>
+<pre class="mermaid">flowchart LR
+    DIR[&quot;Directory: start 9, end 25&quot;] --&gt; B9[block 9] --&gt; B16[block 16] --&gt; B1[block 1] --&gt; B10[block 10] --&gt; B25[&quot;block 25 (end)&quot;]
+</pre>
+<p><strong>Indexed allocation</strong> of the same file: index block 19 holds <code>[9, 16, 1, 10, 25]</code>.</p>
+<pre class="mermaid">flowchart LR
+    DIR2[&quot;Directory: index block 19&quot;] --&gt; IX[(&quot;Index block 19&quot;)]
+    IX --&gt; C9[block 9]
+    IX --&gt; C16[block 16]
+    IX --&gt; C1[block 1]
+    IX --&gt; C10[block 10]
+    IX --&gt; C25[block 25]
+</pre>
+<p>To read the 4th block: linked allocation follows 3 pointers (9 → 16 → 1 → 10); indexed allocation reads entry 3 of the index directly.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What are the pros and cons of contiguous allocation?</summary><div class="callout-body"><p>Pros: simple, very fast sequential and direct access (minimal seeks). Cons: external fragmentation, and files are hard to grow because the following blocks may be taken.</p></div></details>
+<details class="callout question"><summary>Why is linked allocation unreliable?</summary><div class="callout-body"><p>Each block's pointer is the only link to the rest of the file; if one pointer is corrupted, every block after it is lost. Doubly linked lists or storing the file name and block number in each block reduce the risk.</p></div></details>
+<details class="callout question"><summary>How does the UNIX inode handle both small and large files?</summary><div class="callout-body"><p>It combines schemes: 12 direct pointers serve small files with no extra reads, while single, double and triple indirect pointers extend the index for large files.</p></div></details>
+<hr />
+<p><a href="../os/os-121-file-allocation-methods.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-123-free-space-management.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

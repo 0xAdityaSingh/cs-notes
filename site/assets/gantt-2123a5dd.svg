@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 90" width="600" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<rect x="11.0" y="10" width="19.923076923076923" height="40" rx="6" fill="#8b5cf6"/>
+<text x="20.96153846153846" y="35.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">P1</text>
+<rect x="32.92307692307692" y="10" width="85.6923076923077" height="40" rx="6" fill="#0ea5e9"/>
+<text x="75.76923076923077" y="35.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">P2</text>
+<rect x="120.61538461538461" y="10" width="107.61538461538461" height="40" rx="6" fill="#22c55e"/>
+<text x="174.4230769230769" y="35.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">P4</text>
+<rect x="230.23076923076923" y="10" width="151.46153846153845" height="40" rx="6" fill="#8b5cf6"/>
+<text x="305.96153846153845" y="35.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">P1</text>
+<rect x="383.6923076923077" y="10" width="195.30769230769232" height="40" rx="6" fill="#eab308"/>
+<text x="481.3461538461538" y="35.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">P3</text>
+<line x1="10" y1="52" x2="580.0" y2="52" stroke="#94a3b8"/>
+<line x1="10.0" y1="50" x2="10.0" y2="57" stroke="#94a3b8"/>
+<text x="10.0" y="72" font-size="12" fill="#94a3b8" text-anchor="middle">0</text>
+<line x1="31.923076923076923" y1="50" x2="31.923076923076923" y2="57" stroke="#94a3b8"/>
+<text x="31.923076923076923" y="72" font-size="12" fill="#94a3b8" text-anchor="middle">1</text>
+<line x1="119.61538461538461" y1="50" x2="119.61538461538461" y2="57" stroke="#94a3b8"/>
+<text x="119.61538461538461" y="72" font-size="12" fill="#94a3b8" text-anchor="middle">5</text>
+<line x1="229.23076923076923" y1="50" x2="229.23076923076923" y2="57" stroke="#94a3b8"/>
+<text x="229.23076923076923" y="72" font-size="12" fill="#94a3b8" text-anchor="middle">10</text>
+<line x1="382.6923076923077" y1="50" x2="382.6923076923077" y2="57" stroke="#94a3b8"/>
+<text x="382.6923076923077" y="72" font-size="12" fill="#94a3b8" text-anchor="middle">17</text>
+<line x1="580.0" y1="50" x2="580.0" y2="57" stroke="#94a3b8"/>
+<text x="580.0" y="72" font-size="12" fill="#94a3b8" text-anchor="middle">26</text>
+</svg>

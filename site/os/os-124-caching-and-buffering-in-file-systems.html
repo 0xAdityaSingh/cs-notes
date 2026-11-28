@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caching and Buffering in File Systems · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-124-caching-and-buffering-in-file-systems.html" data-default="0"> Mark as done</label><h1>Caching and Buffering in File Systems</h1>
+<p><span class="badge topic">Operating Systems</span> <span class="badge topic">Module 12: File System in Operating System</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Disk I/O is slow, so the OS keeps recently used file data in RAM. The <strong>page cache</strong> (also called the buffer cache) holds file pages so repeated reads hit memory. <strong>Buffering</strong> holds data temporarily during transfers to smooth speed differences, and <strong>write-back</strong> caching delays writes so many small writes become fewer large ones.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Page cache:</strong> unused RAM caches file pages; reads served from memory after the first access (<code>free -h</code> shows it as buff/cache).</li>
+<li><strong>Read-ahead:</strong> on sequential access, the OS prefetches the next blocks before they're requested.</li>
+<li><strong>Write-through:</strong> write to the cache and the disk immediately; safe but slow.</li>
+<li><strong>Write-back (delayed write):</strong> write to the cache, flush later; fast, but recent writes are lost if power fails before flushing.</li>
+<li><code>fsync(fd)</code> forces a file's dirty data to stable storage; databases call it on commit.</li>
+<li><strong>Unified buffer cache:</strong> <code>mmap</code> and <code>read()</code> share the same cached pages, avoiding double caching.</li>
+<li>Replacement in the cache uses LRU-like policies (Linux: active / inactive lists).</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">sequenceDiagram
+    participant App
+    participant Cache as Page cache (RAM)
+    participant Disk
+    App-&gt;&gt;Cache: write(fd, data)
+    Cache--&gt;&gt;App: returns immediately (page marked dirty)
+    Note over Cache: later: flusher thread or fsync()
+    Cache-&gt;&gt;Disk: write dirty pages back
+    App-&gt;&gt;Cache: read(fd)
+    Cache--&gt;&gt;App: served from RAM (cache hit)
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is the page cache?</summary><div class="callout-body"><p>A region of RAM where the kernel keeps recently accessed file pages, so subsequent reads and writes can be served from memory instead of disk.</p></div></details>
+<details class="callout question"><summary>Write-through vs write-back caching?</summary><div class="callout-body"><p>Write-through writes every update to disk immediately (safe, slow). Write-back updates only the cache and writes dirty data to disk later (fast, but data can be lost on a crash).</p></div></details>
+<details class="callout question"><summary>Why do databases call fsync()?</summary><div class="callout-body"><p>Because write() only puts data in the page cache. fsync() forces it to stable storage, so a committed transaction survives a crash or power loss.</p></div></details>
+<hr />
+<p><a href="../os/os-123-free-space-management.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-125-journaling-and-crash-consistency.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

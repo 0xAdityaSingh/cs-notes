@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Event-Based I/O and Network I/O Path · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-142-event-based-i-o-and-network-i-o-path.html" data-default="0"> Mark as done</label><h1>Event-Based I/O and Network I/O Path</h1>
+<p><span class="badge topic">Operating Systems</span> <span class="badge topic">Module 13: Storage Management, Disk Scheduling, and I/O Systems</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Servers handling thousands of connections can't afford one blocked thread per socket. <strong>Event-based I/O</strong> uses a single thread (or a few) that asks the kernel <strong>which sockets are ready</strong> (<code>select</code>, <code>poll</code>, <code>epoll</code>, <code>kqueue</code>) and handles only those, in an <strong>event loop</strong>. Understanding the <strong>network I/O path</strong>, from the NIC through the kernel to the application, shows where time and copies are spent.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><code>select</code>/<code>poll</code>: pass the full fd list every call, O(n) per call.</li>
+<li><code>epoll</code> (Linux) / <code>kqueue</code> (BSD, macOS): register interest once, get only ready fds, O(ready).</li>
+<li><strong>Level-triggered</strong> (notify while ready) vs <strong>edge-triggered</strong> (notify on change; must drain fully).</li>
+<li>Event loops power nginx, Node.js (libuv), Redis and Netty: the <strong>reactor pattern</strong>.</li>
+<li><code>io_uring</code> (Linux): submission and completion ring buffers shared with the kernel; true async with few syscalls.</li>
+<li>Receive path: NIC → DMA into a ring buffer → interrupt / NAPI poll → driver → IP/TCP stack → socket receive buffer → app <code>read()</code> copies to user space.</li>
+<li>Optimisations: interrupt coalescing, RSS (multi-queue NICs), zero-copy (<code>sendfile</code>, <code>splice</code>), kernel bypass (DPDK).</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart LR
+    NIC[NIC] --&gt;|DMA| RB[(RX ring buffer)]
+    RB --&gt;|&quot;IRQ / NAPI poll&quot;| DRV[Driver]
+    DRV --&gt; STK[IP / TCP stack]
+    STK --&gt; SB[(Socket receive buffer)]
+    SB --&gt;|&quot;epoll: fd ready&quot;| EL[Event loop thread]
+    EL --&gt;|&quot;read(): copy to user space&quot;| APP[Application handler]
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Why is epoll more scalable than select?</summary><div class="callout-body"><p>select passes and scans the entire set of file descriptors on every call (O(n)) and has a size limit. epoll registers descriptors once in the kernel and returns only the ready ones, so the cost depends on the number of active connections.</p></div></details>
+<details class="callout question"><summary>Level-triggered vs edge-triggered epoll?</summary><div class="callout-body"><p>Level-triggered reports a descriptor as long as it's ready (e.g. data remains unread). Edge-triggered reports only when its state changes, so the application must read until EAGAIN or it may miss data.</p></div></details>
+<details class="callout question"><summary>Describe the path of an incoming network packet to the application.</summary><div class="callout-body"><p>The NIC DMAs the packet into a receive ring buffer and raises an interrupt (or is polled via NAPI); the driver passes it up the IP and TCP layers, which place the payload in the socket's receive buffer; the waiting process or event loop is notified, and read() copies the data into user space.</p></div></details>
+<hr />
+<p><a href="../os/os-141-spooling-vs-buffering-in-operating-system.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-143-booting-bios-vs-uefi-and-bootloader.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

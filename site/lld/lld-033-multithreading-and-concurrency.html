@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multithreading and Concurrency · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-033-multithreading-and-concurrency.html" data-default="0"> Mark as done</label><h1>Multithreading and Concurrency</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 7: Multithreading and Concurrency</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Multithreading</strong> lets one program run several tasks at the same time inside a single process. In LLD interviews it shows up whenever a design has shared state touched by many callers: a parking lot with several entry gates, a logger written to by every request thread, a wallet debited by concurrent payments.</p>
+<p>The OS view (scheduling, kernel threads) is covered in <a href="../os/os-028-threads-in-operating-system.html">Threads in OS</a> and <a href="../os/os-035-concurrency-vs-parallelism.html">Concurrency vs Parallelism</a>. Here the focus is on <strong>writing correct concurrent classes</strong> in C++17 with <code>std::thread</code>, <code>std::mutex</code>, <code>std::condition_variable</code>, <code>std::atomic</code> and <code>std::future</code>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Concurrency</strong> = structuring work as independent tasks; <strong>parallelism</strong> = actually running them at the same time on multiple cores.</li>
+<li>Use threads for <strong>I/O-bound</strong> work (waiting on network/disk) and <strong>CPU-bound</strong> work that can be split across cores.</li>
+<li>Every piece of <strong>shared mutable state</strong> needs a strategy: lock it, make it atomic, make it immutable, or confine it to one thread.</li>
+<li>Common bugs: <strong>race conditions</strong>, <strong>deadlocks</strong>, <strong>starvation</strong>, <strong>lost wakeups</strong>, and data races (undefined behaviour in C++).</li>
+<li>Prefer higher-level tools (thread pools, futures, concurrent queues) over raw threads in production code.</li>
+<li>In an interview, say out loud which methods can be called concurrently and how each shared field is protected.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart LR
+    R1[Request thread 1] --&gt; S[(Shared state: counters, maps, queues)]
+    R2[Request thread 2] --&gt; S
+    R3[Request thread 3] --&gt; S
+    S --&gt; P{Protection strategy}
+    P --&gt; M[Mutex]
+    P --&gt; A[Atomic]
+    P --&gt; I[Immutable data]
+    P --&gt; C[Thread confinement]
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Why do LLD interviewers ask about thread safety?</summary><div class="callout-body"><p>Real systems serve many requests at once. A design like a booking system or a rate limiter is wrong if two concurrent callers can double-book a seat or exceed a limit, so the interviewer wants to see you identify shared state and protect it.</p></div></details>
+<details class="callout question"><summary>Concurrency vs parallelism?</summary><div class="callout-body"><p>Concurrency is about dealing with many tasks at once (they may interleave on one core); parallelism is about doing many tasks at the same instant on multiple cores. A concurrent design enables parallelism but doesn't require it.</p></div></details>
+<details class="callout question"><summary>What are the main ways to make shared state safe?</summary><div class="callout-body"><p>Guard it with a mutex, use atomic operations for simple values, make it immutable so it can be shared freely, or confine it to a single thread and communicate by passing messages.</p></div></details>
+<hr />
+<p><a href="../lld/lld-032-memento-pattern.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-034-creating-and-managing-threads.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

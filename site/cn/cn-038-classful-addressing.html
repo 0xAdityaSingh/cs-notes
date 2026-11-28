@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classful Addressing · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-038-classful-addressing.html" data-default="0"> Mark as done</label><h1>Classful Addressing</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 5: Network Layer: IP Addressing</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Classful addressing</strong> was the original IPv4 scheme. The <strong>first bits</strong> of an address fix its <strong>class</strong>, and the class fixes where the network part ends: <strong>A</strong> (/8), <strong>B</strong> (/16) or <strong>C</strong> (/24). Classes D and E are for multicast and experimental use. It wasted huge amounts of address space and was replaced by <strong>CIDR</strong> in 1993.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Class is identified by the leading bits: A <code>0</code>, B <code>10</code>, C <code>110</code>, D <code>1110</code>, E <code>1111</code>.</li>
+<li>Class A: 126 usable networks (0 and 127 reserved) × <strong>16,777,214</strong> hosts.</li>
+<li>Class B: <strong>16,384</strong> networks × <strong>65,534</strong> hosts.</li>
+<li>Class C: <strong>2,097,152</strong> networks × <strong>254</strong> hosts.</li>
+<li>Problem: an organisation needing 300 hosts had to take a whole class B (65,534 hosts), wasting over 99%.</li>
+<li>Still useful for exams and for knowing default masks.</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Leading bits</th>
+<th>First octet</th>
+<th>Default mask</th>
+<th>Networks</th>
+<th>Hosts per network</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>0</td>
+<td>1 – 126</td>
+<td>255.0.0.0 (/8)</td>
+<td>126 usable (2⁷ = 128)</td>
+<td>16,777,214</td>
+</tr>
+<tr>
+<td>B</td>
+<td>10</td>
+<td>128 – 191</td>
+<td>255.255.0.0 (/16)</td>
+<td>16,384</td>
+<td>65,534</td>
+</tr>
+<tr>
+<td>C</td>
+<td>110</td>
+<td>192 – 223</td>
+<td>255.255.255.0 (/24)</td>
+<td>2,097,152</td>
+<td>254</td>
+</tr>
+<tr>
+<td>D</td>
+<td>1110</td>
+<td>224 – 239</td>
+<td>n/a (multicast)</td>
+<td>n/a</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>E</td>
+<td>1111</td>
+<td>240 – 255</td>
+<td>n/a (reserved)</td>
+<td>n/a</td>
+<td>n/a</td>
+</tr>
+</tbody>
+</table>
+<p>127.x.x.x falls in class A's range but is reserved for loopback.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Which class is 172.20.5.4 and what is its default mask?</summary><div class="callout-body"><p>Class B (first octet 128–191), default mask 255.255.0.0 (/16).</p></div></details>
+<details class="callout question"><summary>How many hosts does a class C network support?</summary><div class="callout-body"><p>2⁸ − 2 = 254 usable hosts.</p></div></details>
+<details class="callout question"><summary>Why was classful addressing abandoned?</summary><div class="callout-body"><p>Its fixed /8, /16, /24 boundaries wasted address space (organisations got far more addresses than they needed) and bloated routing tables. CIDR allows any prefix length and route aggregation.</p></div></details>
+<hr />
+<p><a href="../cn/cn-037-private-vs-public-ip.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-039-subnetting.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

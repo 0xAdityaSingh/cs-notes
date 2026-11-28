@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logical Topologies · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-029-logical-topologies.html" data-default="0"> Mark as done</label><h1>Logical Topologies</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 4: Network Topologies and VLANs</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The <strong>logical topology</strong> describes how data <strong>actually flows</strong> between devices, regardless of the cabling. The two classic logical topologies are <strong>logical bus</strong> (every frame reaches everyone, as with a hub) and <strong>logical ring</strong> (a token is passed around, and only the holder transmits). Modern switched Ethernet behaves as <strong>point-to-point</strong> forwarding.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Logical bus:</strong> shared medium; every node sees every frame; needs collision handling (CSMA/CD). Hub-based Ethernet is a physical star but a logical bus.</li>
+<li><strong>Logical ring:</strong> token passing; no collisions; deterministic access (Token Ring, FDDI).</li>
+<li><strong>Switched (point-to-point):</strong> a switch forwards each frame only to the destination port.</li>
+<li>Logical topology is set by the <strong>MAC protocol</strong> and devices (hub vs switch), not the cable layout.</li>
+<li>VLANs and overlays (VXLAN) create logical topologies on top of shared physical ones.</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th>Physical</th>
+<th>Device</th>
+<th>Logical topology</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Star</td>
+<td>Hub</td>
+<td>Bus (every port gets every frame)</td>
+</tr>
+<tr>
+<td>Star</td>
+<td>Switch</td>
+<td>Point-to-point switched</td>
+</tr>
+<tr>
+<td>Star</td>
+<td>Token Ring MAU</td>
+<td>Ring (token passes port to port)</td>
+</tr>
+<tr>
+<td>Ring</td>
+<td>Fibre ring (FDDI)</td>
+<td>Ring</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Can a network be physically a star but logically a bus?</summary><div class="callout-body"><p>Yes: a hub-based Ethernet. Devices are cabled in a star, but the hub repeats every frame to all ports, so it behaves like a shared bus.</p></div></details>
+<details class="callout question"><summary>How does a logical ring avoid collisions?</summary><div class="callout-body"><p>Only the station holding the token may transmit; the token is passed around the ring, so two stations never transmit at once.</p></div></details>
+<details class="callout question"><summary>What logical topology does a switched Ethernet LAN have?</summary><div class="callout-body"><p>Point-to-point forwarding: the switch learns MAC addresses and sends each frame only out of the port where the destination lives (except broadcasts and unknown destinations).</p></div></details>
+<hr />
+<p><a href="../cn/cn-028-hybrid-topology.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-030-ethernet-switching.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

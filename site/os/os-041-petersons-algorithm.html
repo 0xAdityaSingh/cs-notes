@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peterson&#x27;s Algorithm · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-041-petersons-algorithm.html" data-default="0"> Mark as done</label><h1>Peterson's Algorithm</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 6: Process Synchronization and Concurrency Control</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Peterson's algorithm</strong> is a simple, classic <strong>two-process</strong> software solution. Each process announces it wants to enter (<code>flag[i] = true</code>) and politely gives the other priority (<code>turn = j</code>). It then waits only while the other process <strong>wants in and has the turn</strong>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Shared: <code>bool flag[2]</code>, <code>int turn</code>.</li>
+<li>Satisfies <strong>mutual exclusion</strong>, <strong>progress</strong> and <strong>bounded waiting</strong>.</li>
+<li>Whoever writes <code>turn</code> <strong>last</strong> waits, which breaks ties.</li>
+<li>Uses <strong>busy waiting</strong> (spinning), wasting CPU.</li>
+<li>Only for two processes (generalisations exist, e.g. the filter lock).</li>
+<li>Needs memory barriers on modern CPUs to be correct.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-c">// Process i (j = 1 - i)
+flag[i] = true;          // I want to enter
+turn = j;                // but you go first
+while (flag[j] &amp;&amp; turn == j)
+    ;                    // busy wait
+/* critical section */
+flag[i] = false;         // I'm done
+/* remainder section */
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How does Peterson's algorithm guarantee mutual exclusion?</summary><div class="callout-body"><p>For both to be inside, both flags must be true and each must have seen <code>turn</code> favouring itself, but <code>turn</code> holds only one value. The process that wrote <code>turn</code> last waits.</p></div></details>
+<details class="callout question"><summary>Does Peterson's algorithm satisfy bounded waiting?</summary><div class="callout-body"><p>Yes. After a process exits, if the other is waiting, setting turn means the waiting process enters before the first one can enter again.</p></div></details>
+<details class="callout question"><summary>What are the drawbacks of Peterson's algorithm?</summary><div class="callout-body"><p>It works for only two processes, uses busy waiting, and isn't guaranteed correct on modern hardware without memory barriers.</p></div></details>
+<hr />
+<p><a href="../os/os-040-dekkers-algorithm.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-042-bakery-algorithm.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

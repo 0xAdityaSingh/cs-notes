@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find All Employees Reporting to the Head of the Company · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-132-find-all-employees-reporting-to-the-head-of-the-company.html" data-default="0"> Mark as done</label><h1>Find All Employees Reporting to the Head of the Company</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">SQL Practice</span> <span class="badge topic">Module 10: Subqueries</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>The head of the company is the employee with <code>employee_id = 1</code>, whose <code>manager_id</code> is also 1. Report the IDs of all employees who report to the head <strong>directly or indirectly</strong>, through any number of levels.</p>
+<ul>
+<li>Don't include the head.</li>
+<li>Return the result in any order.</li>
+</ul></div></div>
+<h2>Tables</h2>
+<p><strong>employees</strong></p>
+<table>
+<thead>
+<tr>
+<th>column</th>
+<th>type</th>
+<th>notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>employee_id</td>
+<td>INT</td>
+<td>primary key</td>
+</tr>
+<tr>
+<td>employee_name</td>
+<td>VARCHAR(30)</td>
+<td></td>
+</tr>
+<tr>
+<td>manager_id</td>
+<td>INT</td>
+<td>the head's manager_id is their own id</td>
+</tr>
+</tbody>
+</table>
+<h2>Example</h2>
+<p><strong>Input</strong></p>
+<p><strong>employees</strong></p>
+<table>
+<thead>
+<tr>
+<th>employee_id</th>
+<th>employee_name</th>
+<th>manager_id</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Boss</td>
+<td>1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Alice</td>
+<td>3</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Bob</td>
+<td>1</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Daniel</td>
+<td>2</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Luis</td>
+<td>4</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Jhon</td>
+<td>3</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Angela</td>
+<td>8</td>
+</tr>
+<tr>
+<td>77</td>
+<td>Robert</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Output</strong></p>
+<table>
+<thead>
+<tr>
+<th>employee_id</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+</tr>
+<tr>
+<td>77</td>
+</tr>
+<tr>
+<td>4</td>
+</tr>
+<tr>
+<td>7</td>
+</tr>
+</tbody>
+</table>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Start with the head's direct reports (<code>manager_id = 1</code>, excluding employee 1 themselves).</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Use <code>WITH RECURSIVE</code> to repeatedly add employees whose manager is already in the set. Excluding self-managed rows stops the recursion from looping.</p></div></details>
+<h2>Approach</h2>
+<details class="callout note"><summary>Approach</summary><div class="callout-body"><p>The anchor member selects the head's direct reports (Bob, Robert). The recursive member joins <code>employees</code> to the rows found so far, pulling in Daniel and then Luis. Alice manages herself and isn't connected to the head, so neither she nor her reports appear. The <code>employee_id &lt;&gt; manager_id</code> guard keeps self-references from looping forever.</p></div></details>
+<h2>Solution</h2>
+<details class="callout success"><summary>SQL (MySQL)</summary><div class="callout-body"><pre><code class="language-sql">WITH RECURSIVE chain AS (
+    SELECT employee_id
+    FROM employees
+    WHERE manager_id = 1 AND employee_id &lt;&gt; 1
+    UNION ALL
+    SELECT e.employee_id
+    FROM employees e
+    JOIN chain c ON e.manager_id = c.employee_id
+    WHERE e.employee_id &lt;&gt; e.manager_id
+)
+SELECT employee_id FROM chain;
+</code></pre></div></details>
+<hr />
+<p><a href="../dbms/dbms-131-immediate-first-orders-percentage.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-133-orphan-employees.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

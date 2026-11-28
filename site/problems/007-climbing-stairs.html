@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Climbing Stairs · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="problems/007-climbing-stairs.html" data-default="0"> Mark as done</label><h1>Climbing Stairs</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Dynamic Programming</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>You're climbing a staircase with <code>n</code> steps. Each move you climb <strong>1 or 2</strong> steps. Return the number of distinct ways to reach the top.</p></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>n = 2</code><br />
+<strong>Output:</strong> <code>2</code><br />
+<strong>Explanation:</strong> <code>1+1</code> or <code>2</code>.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>n = 3</code><br />
+<strong>Output:</strong> <code>3</code><br />
+<strong>Explanation:</strong> <code>1+1+1</code>, <code>1+2</code>, <code>2+1</code>.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>n = 5</code><br />
+<strong>Output:</strong> <code>8</code><br />
+<strong>Explanation:</strong> Ways follow the Fibonacci pattern: 1, 2, 3, 5, 8.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= n &lt;= 45</code></li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>To land on step <code>n</code>, your last move came from step <code>n-1</code> or step <code>n-2</code>.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>So <code>ways(n) = ways(n-1) + ways(n-2)</code>. The plain recursion repeats work; you only ever need the <strong>last two</strong> values.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>ways(n):
+    if n &lt;= 1: return 1
+    return ways(n - 1) + ways(n - 2)
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(2^n)</code> · <strong>Space:</strong> <code>O(n) recursion</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    int climbStairs(int n) {
+        if (n &lt;= 1) return 1;
+        return climbStairs(n - 1) + climbStairs(n - 2);  // last move was 1 or 2 steps
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>prev2 = 1   // ways(0)
+prev1 = 1   // ways(1)
+for i from 2 to n:
+    curr = prev1 + prev2
+    prev2 = prev1
+    prev1 = curr
+return prev1
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n)</code> · <strong>Space:</strong> <code>O(1)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    int climbStairs(int n) {
+        int prev2 = 1, prev1 = 1;  // ways(i-2), ways(i-1)
+        for (int i = 2; i &lt;= n; i++) {
+            int curr = prev1 + prev2;
+            prev2 = prev1;
+            prev1 = curr;
+        }
+        return prev1;
+    }
+};
+</code></pre></div></details>
+<hr />
+<p><a href="../problems/006-subsets-i.html">← Prev</a> · <a href="../problems/00-index.html">All Problems</a> · <a href="../problems/008-trapping-rainwater.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UDP · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-056-udp.html" data-default="0"> Mark as done</label><h1>UDP</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 7: Transport Layer</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>UDP (User Datagram Protocol)</strong> is a <strong>connectionless</strong>, <strong>best-effort</strong> transport protocol. It adds only ports and a checksum on top of IP: no handshake, no acknowledgements, no retransmission, no ordering, no flow or congestion control. That makes it <strong>fast and lightweight</strong>, ideal when speed matters more than perfect delivery, or when the application handles reliability itself.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Header is only <strong>8 bytes</strong>: source port, destination port, length, checksum.</li>
+<li>No connection setup: the first datagram carries data immediately.</li>
+<li><strong>Message-oriented:</strong> each <code>send</code> is one datagram; boundaries are preserved (unlike TCP's byte stream).</li>
+<li>Datagrams may be <strong>lost, duplicated or reordered</strong>.</li>
+<li>Supports <strong>broadcast and multicast</strong>; TCP doesn't.</li>
+<li>Used by DNS, DHCP, VoIP, video calls, online games, streaming, SNMP, NTP, and QUIC / HTTP/3.</li>
+</ul>
+<h2>Example</h2>
+<p><img src="../assets/layers-49f3bc16.svg" alt="layers-49f3bc16.svg" loading="lazy"></p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is UDP and when would you use it?</summary><div class="callout-body"><p>A connectionless, unreliable transport protocol with minimal overhead. It's used when low latency matters more than guaranteed delivery (voice, video, games), for simple request-response (DNS), for broadcast/multicast, or when the application implements its own reliability (QUIC).</p></div></details>
+<details class="callout question"><summary>What fields are in the UDP header?</summary><div class="callout-body"><p>Four 16-bit fields, 8 bytes total: source port, destination port, length and checksum.</p></div></details>
+<details class="callout question"><summary>Why is DNS usually over UDP?</summary><div class="callout-body"><p>DNS queries and responses are small and fit in one datagram, so avoiding TCP's handshake halves the latency. If a reply is too large or for zone transfers, DNS falls back to TCP.</p></div></details>
+<hr />
+<p><a href="../cn/cn-055-port-and-sockets.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-057-tcp-i-connection-setup-and-numbering.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

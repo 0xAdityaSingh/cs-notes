@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Certificate Authority and Chain of Trust · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-113-certificate-authority-and-chain-of-trust.html" data-default="0"> Mark as done</label><h1>Certificate Authority and Chain of Trust</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 12: Cryptography and Secure Protocols</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A <strong>Certificate Authority (CA)</strong> is a trusted organisation that <strong>vouches that a public key belongs to a domain or entity</strong> by signing a <strong>digital certificate</strong> (X.509). Browsers trust a small set of <strong>root CAs</strong> built into the OS or browser, and trust flows down a <strong>chain of trust</strong>: root CA → intermediate CA → server (leaf) certificate.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>A certificate contains: subject (domain), public key, issuer, validity dates, serial number, extensions (SAN, key usage) and the <strong>CA's signature</strong>.</li>
+<li><strong>Root CA</strong> keys are kept offline; <strong>intermediate CAs</strong> issue day-to-day certificates.</li>
+<li>The server sends its leaf certificate plus intermediates; the client builds the chain up to a trusted root.</li>
+<li>Each link is verified by checking the signature with the issuer's public key, plus validity dates, hostname and revocation.</li>
+<li>Validation levels: <strong>DV</strong> (domain control only), <strong>OV</strong>, <strong>EV</strong>.</li>
+<li>Let's Encrypt issues free DV certificates automatically with ACME; lifetimes are short (90 days).</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart TD
+    R[&quot;Root CA (in browser/OS trust store)&quot;] --&gt;|signs| I[Intermediate CA]
+    I --&gt;|signs| L[&quot;Leaf certificate: example.com&quot;]
+    L --&gt; S[Server presents leaf + intermediate]
+    S --&gt; C{Client verifies each signature up to a trusted root}
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is a Certificate Authority?</summary><div class="callout-body"><p>A trusted third party that verifies an entity's identity (e.g. domain control) and issues a certificate binding that identity to a public key, signed with the CA's private key.</p></div></details>
+<details class="callout question"><summary>What is a chain of trust?</summary><div class="callout-body"><p>A sequence of certificates where each is signed by the next one up (leaf → intermediate → root). The client trusts the leaf because it can verify every signature up to a root in its trust store.</p></div></details>
+<details class="callout question"><summary>Why do CAs use intermediate certificates?</summary><div class="callout-body"><p>So the root key can stay offline and protected. If an intermediate is compromised it can be revoked without replacing the root in every browser and OS.</p></div></details>
+<hr />
+<p><a href="../cn/cn-112-digital-signatures.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-114-public-key-infrastructure.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

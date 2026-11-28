@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Task Management System Code · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-055-task-management-system-code.html" data-default="0"> Mark as done</label><h1>Task Management System Code</h1>
+<p><span class="badge pro">Pro</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 11: Interview Problems (Part-1)</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The code implements the <a href="../lld/lld-054-task-management-system-design.html">task management design</a>: a <code>TaskManager</code> service stores tasks in a map, validates <strong>status transitions</strong>, runs <strong>filter strategies</strong> for search, and publishes events to <strong>observers</strong> (a console notifier stands in for email). Filters can be combined with an <code>AndFilter</code>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Tasks are stored in a <code>map&lt;int, Task&gt;</code> keyed by an auto-incremented ID.</li>
+<li>Allowed status transitions are a small table, so invalid moves (Done → In Progress) are rejected in one place.</li>
+<li>Filters are <code>std::function&lt;bool(const Task&amp;)&gt;</code> wrapped in small factory functions; <code>allOf</code> composes them (the Strategy pattern without class boilerplate).</li>
+<li>Observers are interfaces held by <code>shared_ptr</code>; each event calls every observer.</li>
+<li>Every change appends to an activity log for history and auditing.</li>
+<li>A mutex guards the manager so concurrent API calls stay consistent.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-cpp">#include &lt;functional&gt;
+#include &lt;iostream&gt;
+#include &lt;map&gt;
+#include &lt;memory&gt;
+#include &lt;mutex&gt;
+#include &lt;set&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+enum class Status { TODO, IN_PROGRESS, DONE };
+enum class Priority { LOW, MEDIUM, HIGH };
+const char* name(Status s) { return s == Status::TODO ? &quot;TODO&quot; : s == Status::IN_PROGRESS ? &quot;IN_PROGRESS&quot; : &quot;DONE&quot;; }
+
+struct User { int id; string name; };
+
+struct Task {
+    int id;
+    string title;
+    Priority priority;
+    int dueDay;
+    Status status = Status::TODO;
+    const User* assignee = nullptr;
+};
+
+class TaskObserver {
+public:
+    virtual ~TaskObserver() = default;
+    virtual void onEvent(const Task&amp; t, const string&amp; event) = 0;
+};
+
+class ConsoleNotifier : public TaskObserver {
+public:
+    void onEvent(const Task&amp; t, const string&amp; event) override {
+        if (t.assignee) cout &lt;&lt; &quot;  notify &quot; &lt;&lt; t.assignee-&gt;name &lt;&lt; &quot;: task #&quot; &lt;&lt; t.id &lt;&lt; &quot; &quot; &lt;&lt; event &lt;&lt; &quot;\n&quot;;
+    }
+};
+
+using Filter = function&lt;bool(const Task&amp;)&gt;;
+Filter byAssignee(int userId) { return [=](const Task&amp; t) { return t.assignee &amp;&amp; t.assignee-&gt;id == userId; }; }
+Filter byStatus(Status s) { return [=](const Task&amp; t) { return t.status == s; }; }
+Filter byPriority(Priority p) { return [=](const Task&amp; t) { return t.priority == p; }; }
+Filter allOf(vector&lt;Filter&gt; fs) {
+    return [=](const Task&amp; t) { for (auto&amp; f : fs) if (!f(t)) return false; return true; };
+}
+
+class TaskManager {
+    map&lt;int, Task&gt; tasks;
+    vector&lt;shared_ptr&lt;TaskObserver&gt;&gt; observers;
+    vector&lt;string&gt; log;
+    int nextId = 1;
+    mutable mutex m;
+    const set&lt;pair&lt;Status, Status&gt;&gt; allowed = {
+        {Status::TODO, Status::IN_PROGRESS}, {Status::IN_PROGRESS, Status::DONE},
+        {Status::IN_PROGRESS, Status::TODO}, {Status::DONE, Status::TODO}};
+
+    void fire(const Task&amp; t, const string&amp; event) {
+        log.push_back(&quot;#&quot; + to_string(t.id) + &quot; &quot; + event);
+        for (auto&amp; o : observers) o-&gt;onEvent(t, event);
+    }
+public:
+    void addObserver(shared_ptr&lt;TaskObserver&gt; o) { lock_guard&lt;mutex&gt; g(m); observers.push_back(o); }
+
+    int create(const string&amp; title, Priority p, int dueDay) {
+        lock_guard&lt;mutex&gt; g(m);
+        int id = nextId++;
+        tasks[id] = Task{id, title, p, dueDay};
+        fire(tasks[id], &quot;created&quot;);
+        return id;
+    }
+    void assign(int id, const User&amp; u) {
+        lock_guard&lt;mutex&gt; g(m);
+        Task&amp; t = tasks.at(id);
+        t.assignee = &amp;u;
+        fire(t, &quot;assigned to &quot; + u.name);
+    }
+    bool updateStatus(int id, Status s) {
+        lock_guard&lt;mutex&gt; g(m);
+        Task&amp; t = tasks.at(id);
+        if (!allowed.count({t.status, s})) {
+            cout &lt;&lt; &quot;  rejected: #&quot; &lt;&lt; id &lt;&lt; &quot; &quot; &lt;&lt; name(t.status) &lt;&lt; &quot; -&gt; &quot; &lt;&lt; name(s) &lt;&lt; &quot;\n&quot;;
+            return false;
+        }
+        t.status = s;
+        fire(t, string(&quot;moved to &quot;) + name(s));
+        return true;
+    }
+    vector&lt;Task&gt; search(const Filter&amp; f) const {
+        lock_guard&lt;mutex&gt; g(m);
+        vector&lt;Task&gt; out;
+        for (auto&amp; [id, t] : tasks) if (f(t)) out.push_back(t);
+        return out;
+    }
+    vector&lt;string&gt; history() const { lock_guard&lt;mutex&gt; g(m); return log; }
+};
+
+int main() {
+    User alice{1, &quot;Alice&quot;}, bob{2, &quot;Bob&quot;};
+    TaskManager tm;
+    tm.addObserver(make_shared&lt;ConsoleNotifier&gt;());
+
+    int t1 = tm.create(&quot;Design login page&quot;, Priority::HIGH, 3);
+    int t2 = tm.create(&quot;Write API docs&quot;, Priority::LOW, 7);
+    int t3 = tm.create(&quot;Fix payment bug&quot;, Priority::HIGH, 1);
+
+    tm.assign(t1, alice);
+    tm.assign(t2, bob);
+    tm.assign(t3, alice);
+
+    tm.updateStatus(t1, Status::IN_PROGRESS);
+    tm.updateStatus(t1, Status::DONE);
+    tm.updateStatus(t3, Status::DONE);            // rejected: TODO -&gt; DONE
+
+    cout &lt;&lt; &quot;Alice's high-priority open tasks:\n&quot;;
+    for (auto&amp; t : tm.search(allOf({byAssignee(alice.id), byPriority(Priority::HIGH), byStatus(Status::TODO)})))
+        cout &lt;&lt; &quot;  #&quot; &lt;&lt; t.id &lt;&lt; &quot; &quot; &lt;&lt; t.title &lt;&lt; &quot; (due day &quot; &lt;&lt; t.dueDay &lt;&lt; &quot;)\n&quot;;
+
+    cout &lt;&lt; &quot;History:\n&quot;;
+    for (auto&amp; h : tm.history()) cout &lt;&lt; &quot;  &quot; &lt;&lt; h &lt;&lt; &quot;\n&quot;;
+}
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How would you add reminders for tasks due soon?</summary><div class="callout-body"><p>Run a scheduler (a background thread or cron job) that periodically searches with a 'due within N hours and not Done' filter and sends notifications through the same observer interface.</p></div></details>
+<details class="callout question"><summary>How would you implement undo for status changes?</summary><div class="callout-body"><p>Wrap each change in a Command object that stores the previous state, push it onto a history stack, and implement <code>undo()</code> by restoring the previous state and firing an event.</p></div></details>
+<details class="callout question"><summary>How would you scale search to millions of tasks?</summary><div class="callout-body"><p>Store tasks in a database with indexes on assignee, status, priority and due date (or a search engine like Elasticsearch for text), and translate filters into queries instead of scanning in memory.</p></div></details>
+<hr />
+<p><a href="../lld/lld-054-task-management-system-design.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-056-pubsub-system-design.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATM Machine Design · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-058-atm-machine-design.html" data-default="0"> Mark as done</label><h1>ATM Machine Design</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 12: Interview Problems (Part-2)</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Design an <strong>ATM</strong> that lets a bank customer insert a card, authenticate with a PIN, check their balance, withdraw cash and deposit money. The machine must hold a limited stock of notes of different denominations, talk to the bank to verify accounts and move money, and never dispense cash unless the account was actually debited.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Functional:</strong> insert/eject card, enter PIN (lock card after 3 wrong attempts), check balance, withdraw (amount must be dispensable with the notes in stock), deposit, print a receipt.</li>
+<li><strong>Non-functional:</strong> correctness of money movement (debit and dispense are atomic: roll back the debit if dispensing fails), security (PIN never stored in the ATM), availability, auditability (every transaction logged).</li>
+<li><strong>Core entities:</strong> <code>ATM</code>, <code>Card</code>, <code>Account</code>, <code>BankService</code> (verifies PIN, debits/credits), <code>CashDispenser</code> (chain of note handlers), <code>ATMState</code> (Idle, HasCard, Authenticated), <code>Transaction</code>.</li>
+<li><strong>State pattern:</strong> the ATM's allowed operations depend on its state (you can't withdraw before entering a PIN), so each state is a class.</li>
+<li><strong>Chain of Responsibility:</strong> the cash dispenser passes the remaining amount down a chain of note handlers (2000 → 500 → 100), each handing out as many of its notes as it can.</li>
+<li><strong>Singleton / dependency injection:</strong> one <code>BankService</code> instance shared by the ATM, injected so it can be mocked in tests.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">classDiagram
+    class ATM {
+        -ATMState* state
+        -Card* card
+        -BankService* bank
+        -CashDispenser* dispenser
+        +insertCard(card)
+        +enterPin(pin)
+        +withdraw(amount)
+        +deposit(amount)
+        +checkBalance()
+        +ejectCard()
+        +setState(state)
+    }
+    class ATMState {
+        &lt;&lt;interface&gt;&gt;
+        +insertCard(atm, card)
+        +enterPin(atm, pin)
+        +withdraw(atm, amount)
+        +ejectCard(atm)
+    }
+    class IdleState
+    class HasCardState
+    class AuthenticatedState
+    ATMState &lt;|.. IdleState
+    ATMState &lt;|.. HasCardState
+    ATMState &lt;|.. AuthenticatedState
+    class BankService {
+        +verifyPin(card, pin) bool
+        +getBalance(account) int
+        +debit(account, amount) bool
+        +credit(account, amount)
+    }
+    class Account {
+        -string id
+        -int balance
+    }
+    class Card {
+        -string number
+        -string accountId
+    }
+    class CashDispenser {
+        -NoteHandler* chain
+        +canDispense(amount) bool
+        +dispense(amount)
+    }
+    class NoteHandler {
+        -int denomination
+        -int count
+        -NoteHandler* next
+        +handle(amount)
+    }
+    ATM --&gt; ATMState
+    ATM --&gt; BankService
+    ATM --&gt; CashDispenser
+    ATM --&gt; Card
+    BankService --&gt; Account
+    CashDispenser --&gt; NoteHandler
+    NoteHandler --&gt; NoteHandler : next
+</pre>
+<p><strong>ATM states:</strong></p>
+<pre class="mermaid">stateDiagram-v2
+    [*] --&gt; Idle
+    Idle --&gt; HasCard: insert card
+    HasCard --&gt; Authenticated: correct PIN
+    HasCard --&gt; HasCard: wrong PIN (under 3 tries)
+    HasCard --&gt; Idle: 3 wrong PINs, card retained
+    Authenticated --&gt; Authenticated: balance / withdraw / deposit
+    Authenticated --&gt; Idle: eject card
+    HasCard --&gt; Idle: eject card
+</pre>
+<p><strong>Withdrawal flow:</strong></p>
+<pre class="mermaid">sequenceDiagram
+    participant U as User
+    participant A as ATM
+    participant B as BankService
+    participant C as CashDispenser
+    U-&gt;&gt;A: withdraw(3600)
+    A-&gt;&gt;C: canDispense(3600)
+    C--&gt;&gt;A: true (1 x 2000, 3 x 500, 1 x 100)
+    A-&gt;&gt;B: debit(account, 3600)
+    B--&gt;&gt;A: ok
+    A-&gt;&gt;C: dispense(3600)
+    C--&gt;&gt;U: notes
+    A--&gt;&gt;U: receipt
+</pre>
+<p><strong>Patterns used:</strong> <a href="../lld/lld-028-state-pattern.html">State</a> for the ATM's modes, <a href="../lld/lld-029-chain-of-responsibility.html">Chain of Responsibility</a> for the cash dispenser, and <a href="../lld/lld-011-singleton-design-pattern.html">Singleton</a> (or injected single instance) for the bank service. The code is on <a href="../lld/lld-059-atm-machine-code.html">ATM Machine Code</a>.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How do you make sure money isn't lost if the dispenser jams after the account is debited?</summary><div class="callout-body"><p>Treat debit + dispense as one transaction: check <code>canDispense</code> first, debit, then dispense; if dispensing fails, issue a compensating credit (reversal) and log both steps so reconciliation can catch anything missed.</p></div></details>
+<details class="callout question"><summary>Why use the State pattern instead of if-else on a status field?</summary><div class="callout-body"><p>Each operation's behaviour depends on the state. With State classes, each state handles only what's valid for it, adding a new state (e.g. OutOfService) doesn't touch existing code, and invalid operations are rejected in one place.</p></div></details>
+<details class="callout question"><summary>How does the Chain of Responsibility decide which notes to dispense?</summary><div class="callout-body"><p>Each handler takes as many notes of its denomination as possible without exceeding the remaining amount or its stock, then passes the remainder to the next (smaller) handler. If anything is left at the end, the amount can't be dispensed.</p></div></details>
+<hr />
+<p><a href="../lld/lld-057-pubsub-system-code.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-059-atm-machine-code.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

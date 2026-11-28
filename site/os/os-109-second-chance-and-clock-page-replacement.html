@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second-Chance and Clock Page Replacement · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-109-second-chance-and-clock-page-replacement.html" data-default="0"> Mark as done</label><h1>Second-Chance and Clock Page Replacement</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 11: Page Replacement Algorithms and Thrashing</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The <strong>second-chance</strong> algorithm is FIFO with a twist: each page has a <strong>reference bit</strong> that hardware sets when the page is used. When the oldest page is chosen, if its bit is <strong>1</strong>, the page gets a <strong>second chance</strong>: the bit is cleared and the page moves on. The <strong>clock</strong> algorithm implements this with a circular list and a moving <strong>hand</strong>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Clock: frames in a circle; the hand points at the next candidate.</li>
+<li>On replacement: if the hand's page has ref bit 0 → evict it; if 1 → clear it to 0 and advance.</li>
+<li>If every bit is 1, the hand goes all the way round and it degenerates to FIFO.</li>
+<li>Cheap approximation of LRU, used widely.</li>
+<li><strong>Enhanced second chance:</strong> uses (reference, dirty) pairs; prefers evicting (0,0), then (0,1), (1,0), (1,1).</li>
+</ul>
+<h2>Example</h2>
+<p>Reference string <code>7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1</code>, 3 frames → <strong>11 page faults</strong> (between LRU's 12 and FIFO's 15 on this string). A hit sets the page's reference bit; the hand starts at frame 1.</p>
+<p><img src="../assets/frames-c9bb062d.svg" alt="frames-c9bb062d.svg" loading="lazy"></p>
+<p>Purple = page loaded on that reference; <strong>F</strong> = page fault, <strong>H</strong> = hit.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How does the second-chance algorithm work?</summary><div class="callout-body"><p>It's FIFO with a reference bit: when the oldest page has its reference bit set, the bit is cleared and the page is skipped (given a second chance); the first page found with bit 0 is evicted.</p></div></details>
+<details class="callout question"><summary>Why is it called the clock algorithm?</summary><div class="callout-body"><p>Pages are arranged in a circular list with a pointer (the hand) that sweeps around like a clock hand, clearing reference bits until it finds a victim.</p></div></details>
+<details class="callout question"><summary>What does the enhanced second-chance algorithm add?</summary><div class="callout-body"><p>It also considers the dirty bit, preferring to evict pages that are neither recently used nor modified, to avoid write-back I/O.</p></div></details>
+<hr />
+<p><a href="../os/os-108-lfu-and-mfu-page-replacement.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-110-beladys-anomaly.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

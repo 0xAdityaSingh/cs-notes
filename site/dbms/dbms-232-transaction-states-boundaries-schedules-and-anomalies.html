@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transaction states, boundaries, schedules and anomalies · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-232-transaction-states-boundaries-schedules-and-anomalies.html" data-default="0"> Mark as done</label><h1>Transaction states, boundaries, schedules and anomalies</h1>
+<p><span class="badge topic">DBMS</span> <span class="badge topic">Module 22: Transaction Correctness and Concurrency</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A transaction moves through <strong>states</strong>: active, partially committed, committed, failed, aborted. When several transactions run concurrently, the interleaved sequence of their operations is a <strong>schedule</strong>. Some schedules produce results no serial order could, called <strong>anomalies</strong>: dirty reads, lost updates, non-repeatable reads, phantoms and write skew.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Active:</strong> executing. <strong>Partially committed:</strong> last statement done, not yet durable. <strong>Committed:</strong> durable. <strong>Failed:</strong> can't proceed. <strong>Aborted:</strong> rolled back.</li>
+<li><strong>Transaction boundaries:</strong> <code>START TRANSACTION</code> ... <code>COMMIT</code>/<code>ROLLBACK</code>; everything between is one atomic unit.</li>
+<li><strong>Serial schedule:</strong> transactions run one after another. Always correct, no concurrency.</li>
+<li><strong>Dirty read:</strong> reading data written by an uncommitted transaction.</li>
+<li><strong>Lost update:</strong> two transactions read the same value, both write, one write overwrites the other.</li>
+<li><strong>Non-repeatable read:</strong> re-reading a row returns a different value. <strong>Phantom:</strong> re-running a range query returns new rows.</li>
+<li><strong>Write skew:</strong> two transactions read overlapping data, write different rows, and together break a constraint.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">stateDiagram-v2
+    direction LR
+    [*] --&gt; Active
+    Active --&gt; PartiallyCommitted: last operation done
+    PartiallyCommitted --&gt; Committed: log flushed
+    Active --&gt; Failed: error
+    PartiallyCommitted --&gt; Failed: failure before durable
+    Failed --&gt; Aborted: rolled back
+    Committed --&gt; [*]
+    Aborted --&gt; [*]
+</pre>
+<p><strong>Lost update</strong> with a balance of 100:</p>
+<pre class="mermaid">sequenceDiagram
+    participant T1
+    participant DB
+    participant T2
+    T1-&gt;&gt;DB: read balance = 100
+    T2-&gt;&gt;DB: read balance = 100
+    T1-&gt;&gt;DB: write balance = 100 + 50 = 150
+    T2-&gt;&gt;DB: write balance = 100 - 30 = 70
+    Note over DB: final 70, but the correct value is 120
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is a schedule?</summary><div class="callout-body"><p>The order in which the operations (reads, writes, commits, aborts) of a set of concurrent transactions are executed, preserving each transaction's internal order.</p></div></details>
+<details class="callout question"><summary>Explain the lost update anomaly.</summary><div class="callout-body"><p>Two transactions read the same value and then both write a new value computed from what they read. The second write overwrites the first, so one update is lost.</p></div></details>
+<details class="callout question"><summary>Non-repeatable read vs phantom read?</summary><div class="callout-body"><p>A non-repeatable read is when re-reading the same row returns a different value because another transaction updated it. A phantom is when re-running a range query returns rows that weren't there before because another transaction inserted (or deleted) matching rows.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-231-internal-working-of-transactions-timeout-and-deadlock.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-233-serializability.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Number of Islands · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="problems/005-number-of-islands.html" data-default="0"> Mark as done</label><h1>Number of Islands</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Graphs</span> <span class="badge topic">BFS</span> <span class="badge topic">DFS</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Given an <code>m x n</code> grid of <code>'1'</code> (land) and <code>'0'</code> (water), return the <strong>number of islands</strong>.</p>
+<ul>
+<li>An island is a group of land cells connected <strong>horizontally or vertically</strong>.</li>
+<li>Everything outside the grid is water.</li>
+</ul></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>grid = [['1','1','0','0'], ['1','1','0','0'], ['0','0','1','0'], ['0','0','0','1']]</code><br />
+<strong>Output:</strong> <code>3</code><br />
+<strong>Explanation:</strong> The top-left block, the middle cell and the bottom-right cell are three separate islands.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>grid = [['1','1','1'], ['0','1','0'], ['1','1','1']]</code><br />
+<strong>Output:</strong> <code>1</code><br />
+<strong>Explanation:</strong> All land cells connect through the middle column.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>grid = [['0','0'], ['0','0']]</code><br />
+<strong>Output:</strong> <code>0</code><br />
+<strong>Explanation:</strong> No land at all.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= m, n &lt;= 300</code></li>
+<li><code>grid[i][j]</code> is <code>'0'</code> or <code>'1'</code></li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Each island is a connected component in a graph where cells are nodes and neighbours share an edge. How do you count connected components?</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Scan the grid. Every time you hit unvisited land, that's a new island: run <strong>BFS/DFS</strong> from it to mark the whole island visited.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>visited = m x n grid of false
+count = 0
+for each cell (i, j):
+    if grid[i][j] == '1' and not visited[i][j]:
+        count += 1
+        bfs from (i, j) using a queue, marking visited land
+return count
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(m·n)</code> · <strong>Space:</strong> <code>O(m·n) visited grid + queue</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    int numIslands(vector&lt;vector&lt;char&gt;&gt;&amp; grid) {
+        int m = grid.size(), n = grid[0].size(), count = 0;
+        vector&lt;vector&lt;bool&gt;&gt; visited(m, vector&lt;bool&gt;(n, false));
+        int dr[] = {-1, 1, 0, 0}, dc[] = {0, 0, -1, 1};
+        for (int i = 0; i &lt; m; i++)
+            for (int j = 0; j &lt; n; j++) {
+                if (grid[i][j] != '1' || visited[i][j]) continue;
+                count++;
+                queue&lt;pair&lt;int, int&gt;&gt; q;
+                q.push({i, j});
+                visited[i][j] = true;
+                while (!q.empty()) {
+                    auto [r, c] = q.front(); q.pop();
+                    for (int k = 0; k &lt; 4; k++) {
+                        int nr = r + dr[k], nc = c + dc[k];
+                        if (nr &gt;= 0 &amp;&amp; nr &lt; m &amp;&amp; nc &gt;= 0 &amp;&amp; nc &lt; n &amp;&amp;
+                            grid[nr][nc] == '1' &amp;&amp; !visited[nr][nc]) {
+                            visited[nr][nc] = true;
+                            q.push({nr, nc});
+                        }
+                    }
+                }
+            }
+        return count;
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>count = 0
+for each cell (i, j):
+    if grid[i][j] == '1':
+        count += 1
+        sink(i, j)
+return count
+
+sink(i, j):
+    if out of bounds or grid[i][j] != '1': return
+    grid[i][j] = '0'          // mark visited in place
+    sink on all 4 neighbours
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(m·n)</code> · <strong>Space:</strong> <code>O(m·n) recursion in the worst case, no visited grid</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+    void sink(vector&lt;vector&lt;char&gt;&gt;&amp; grid, int i, int j) {
+        if (i &lt; 0 || j &lt; 0 || i &gt;= (int)grid.size() || j &gt;= (int)grid[0].size() || grid[i][j] != '1') return;
+        grid[i][j] = '0';  // reuse the grid as the visited marker
+        sink(grid, i + 1, j); sink(grid, i - 1, j);
+        sink(grid, i, j + 1); sink(grid, i, j - 1);
+    }
+public:
+    int numIslands(vector&lt;vector&lt;char&gt;&gt;&amp; grid) {
+        int count = 0;
+        for (int i = 0; i &lt; (int)grid.size(); i++)
+            for (int j = 0; j &lt; (int)grid[0].size(); j++)
+                if (grid[i][j] == '1') { count++; sink(grid, i, j); }
+        return count;
+    }
+};
+</code></pre></div></details>
+<hr />
+<p><a href="../problems/004-level-order-traversal.html">← Prev</a> · <a href="../problems/00-index.html">All Problems</a> · <a href="../problems/006-subsets-i.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

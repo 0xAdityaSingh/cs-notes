@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Basics and Commands · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-007-sql-basics-and-commands.html" data-default="0"> Mark as done</label><h1>SQL Basics and Commands</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 2: Core Foundations</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>SQL statements are made of <strong>keywords</strong> (<code>SELECT</code>, <code>FROM</code>, <code>WHERE</code>), <strong>identifiers</strong> (table and column names), <strong>literals</strong> (<code>'Pune'</code>, <code>80</code>) and <strong>operators</strong>. Statements end with a semicolon. Keywords are case-insensitive, and whitespace doesn't matter, but writing keywords in uppercase keeps queries readable.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Basic query shape: <code>SELECT columns FROM table WHERE condition ORDER BY column;</code></li>
+<li>Strings in <strong>single quotes</strong> <code>'text'</code>; identifiers can be quoted with backticks <code>`order`</code>.</li>
+<li>Comments: <code>-- line</code>, <code># line</code> (MySQL) and <code>/* block */</code>.</li>
+<li>Keywords are case-insensitive; table-name case sensitivity depends on the OS / <code>lower_case_table_names</code>.</li>
+<li>Common commands: <code>CREATE</code>, <code>INSERT</code>, <code>SELECT</code>, <code>UPDATE</code>, <code>DELETE</code>, <code>DROP</code>.</li>
+<li><code>SELECT *</code> is fine for exploring, but name the columns in real code.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-sql">CREATE TABLE students (
+    id INT PRIMARY KEY,
+    name VARCHAR(50),
+    city VARCHAR(30),
+    marks INT
+);
+
+INSERT INTO students VALUES
+  (1, 'Asha', 'Pune', 88), (2, 'Ravi', 'Delhi', 72),
+  (3, 'Meera', 'Pune', 95), (4, 'Karan', 'Mumbai', 64);
+
+SELECT city, COUNT(*) AS students
+FROM students
+GROUP BY city
+ORDER BY city;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>city</th>
+<th>students</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Delhi</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Mumbai</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Pune</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Are SQL keywords case-sensitive?</summary><div class="callout-body"><p>No, SELECT and select are the same. Identifiers may be case-sensitive depending on the database and OS (in MySQL, table names on Linux are case-sensitive by default).</p></div></details>
+<details class="callout question"><summary>How do you use a reserved word as a column name in MySQL?</summary><div class="callout-body"><p>Quote it with backticks, e.g. <code>order</code>, or better, choose a non-reserved name.</p></div></details>
+<details class="callout question"><summary>Why avoid SELECT * in application code?</summary><div class="callout-body"><p>It fetches unneeded columns (more I/O and network), breaks when columns are added or reordered, and can prevent index-only scans.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-006-database-table-basics.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-008-working-with-databases-in-sql.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Index Strategy at Scale · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-209-index-strategy-at-scale.html" data-default="0"> Mark as done</label><h1>Index Strategy at Scale</h1>
+<p><span class="badge pro">Pro</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 17: Data Storage, Keys, and Query Optimization</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>An <strong>index strategy</strong> means designing indexes for your real <strong>query patterns</strong>, not for individual columns. A good index lets the database <strong>filter, sort and fetch</strong> with as few page reads as possible. Every index also costs write speed, memory and disk, so at scale you keep the smallest set that serves the important queries.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Composite index leftmost prefix:</strong> an index on <code>(a, b, c)</code> serves filters on <code>a</code>, <code>a,b</code>, <code>a,b,c</code>, but not <code>b</code> alone or <code>c</code> alone.</li>
+<li>Column order: <strong>equality columns first</strong>, then the <strong>range</strong> or <strong>sort</strong> column; the index stops helping after the first range predicate.</li>
+<li>An index can satisfy <code>ORDER BY</code> when the sort matches the index order → no filesort.</li>
+<li><strong>Covering indexes</strong> avoid the clustered-index lookup for hot queries.</li>
+<li><strong>Selectivity:</strong> indexing a low-cardinality column alone (e.g. <code>is_active</code>) rarely helps.</li>
+<li>Functions on columns (<code>WHERE YEAR(created_at) = 2025</code>) prevent index use: rewrite as a range or use a <strong>functional index</strong>.</li>
+<li>Each index slows INSERT/UPDATE/DELETE: find unused ones (<code>sys.schema_unused_indexes</code>) and drop them.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-sql">CREATE INDEX idx_orders_cust_status_date
+    ON orders (customer_id, status, created_at);
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Query</th>
+<th>Uses index?</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>WHERE customer_id = 7</code></td>
+<td>Yes</td>
+<td>leftmost prefix</td>
+</tr>
+<tr>
+<td><code>WHERE customer_id = 7 AND status = 'PAID'</code></td>
+<td>Yes</td>
+<td>first two columns</td>
+</tr>
+<tr>
+<td><code>WHERE customer_id = 7 AND status = 'PAID' ORDER BY created_at DESC</code></td>
+<td>Yes, including the sort</td>
+<td>equality, equality, then sort column</td>
+</tr>
+<tr>
+<td><code>WHERE status = 'PAID'</code></td>
+<td>No</td>
+<td>skips the leftmost column</td>
+</tr>
+<tr>
+<td><code>WHERE customer_id = 7 AND created_at &gt; '2025-01-01'</code></td>
+<td>Partly</td>
+<td>uses <code>customer_id</code>, then filters dates within that range</td>
+</tr>
+<tr>
+<td><code>WHERE customer_id &gt; 7 AND status = 'PAID'</code></td>
+<td>Partly</td>
+<td>the range on the first column stops <code>status</code> from narrowing the search</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sql">-- index-killer rewrite
+-- bad:  WHERE YEAR(created_at) = 2025
+-- good: WHERE created_at &gt;= '2025-01-01' AND created_at &lt; '2026-01-01'
+
+-- covering version for a hot listing query
+CREATE INDEX idx_orders_list ON orders (customer_id, created_at, status, total);
+SELECT created_at, status, total FROM orders
+WHERE customer_id = 7 ORDER BY created_at DESC LIMIT 20;   -- EXPLAIN: Using index
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is the leftmost prefix rule?</summary><div class="callout-body"><p>A composite index on (a, b, c) is sorted by a, then b, then c, so it can only be searched using a leading prefix: a; a and b; or a, b and c. A filter on b or c alone can't use it to seek.</p></div></details>
+<details class="callout question"><summary>How do you order columns in a composite index?</summary><div class="callout-body"><p>Put columns compared with equality first, then the column used for a range or ORDER BY. After the first range condition, later columns can no longer narrow the index seek.</p></div></details>
+<details class="callout question"><summary>Why might adding more indexes make a system slower?</summary><div class="callout-body"><p>Every INSERT, UPDATE and DELETE must maintain every index, so writes get slower, more memory is needed for the buffer pool, and the optimizer has more plans to consider. Unused or redundant indexes are pure cost.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-208-why-the-wrong-primary-key-can-quietly-destroy-you.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-210-file-organization-and-index-comparisons.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

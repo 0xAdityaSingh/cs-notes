@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visitor Pattern · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-030-visitor-pattern.html" data-default="0"> Mark as done</label><h1>Visitor Pattern</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 6: Behavioural Design Patterns</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The <strong>Visitor</strong> pattern lets you <strong>add new operations to a set of classes without modifying those classes</strong>. The operation is moved into a separate <strong>visitor</strong> object with one <code>visit()</code> method per element type, and each element implements <code>accept(visitor)</code>, which calls back the right <code>visit</code> method. This trick is called <strong>double dispatch</strong>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Participants: <strong>Visitor</strong> (one <code>visit(X&amp;)</code> per element type), <strong>ConcreteVisitors</strong> (one per operation), <strong>Element</strong> (<code>accept(Visitor&amp;)</code>), <strong>ConcreteElements</strong>.</li>
+<li><strong>Double dispatch:</strong> the method run depends on both the element's type and the visitor's type.</li>
+<li>Adding a new <strong>operation</strong> = new visitor class, no element changes (Open/Closed for operations).</li>
+<li>Adding a new <strong>element type</strong> = change every visitor (the trade-off).</li>
+<li>Best when the element hierarchy is <strong>stable</strong> but operations keep growing: compilers' ASTs, document exporters, tax/price calculators.</li>
+<li>Modern C++ alternative: <code>std::variant</code> + <code>std::visit</code>.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Problem:</strong> shapes need many operations (area, export to SVG, collision checks); adding each as a virtual method keeps modifying every shape class.</p>
+<pre class="mermaid">classDiagram
+    class Shape {
+        &lt;&lt;interface&gt;&gt;
+        +accept(ShapeVisitor)
+    }
+    class Circle {
+        +radius double
+        +accept(ShapeVisitor)
+    }
+    class Rect {
+        +w double
+        +h double
+        +accept(ShapeVisitor)
+    }
+    class ShapeVisitor {
+        &lt;&lt;interface&gt;&gt;
+        +visit(Circle)
+        +visit(Rect)
+    }
+    class AreaVisitor
+    class SvgExportVisitor
+    Shape &lt;|.. Circle
+    Shape &lt;|.. Rect
+    ShapeVisitor &lt;|.. AreaVisitor
+    ShapeVisitor &lt;|.. SvgExportVisitor
+    Shape ..&gt; ShapeVisitor : accept calls visit
+</pre>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+struct Circle; struct Rect;
+struct ShapeVisitor {
+    virtual void visit(const Circle&amp;) = 0;
+    virtual void visit(const Rect&amp;) = 0;
+    virtual ~ShapeVisitor() = default;
+};
+
+struct Shape {
+    virtual void accept(ShapeVisitor&amp; v) const = 0;
+    virtual ~Shape() = default;
+};
+struct Circle : Shape {
+    double r; explicit Circle(double r) : r(r) {}
+    void accept(ShapeVisitor&amp; v) const override { v.visit(*this); }   // double dispatch
+};
+struct Rect : Shape {
+    double w, h; Rect(double w, double h) : w(w), h(h) {}
+    void accept(ShapeVisitor&amp; v) const override { v.visit(*this); }
+};
+
+struct AreaVisitor : ShapeVisitor {
+    double total = 0;
+    void visit(const Circle&amp; c) override { total += 3.14159 * c.r * c.r; }
+    void visit(const Rect&amp; r) override { total += r.w * r.h; }
+};
+struct SvgExportVisitor : ShapeVisitor {
+    void visit(const Circle&amp; c) override { cout &lt;&lt; &quot;&lt;circle r='&quot; &lt;&lt; c.r &lt;&lt; &quot;'/&gt;&quot; &lt;&lt; endl; }
+    void visit(const Rect&amp; r) override { cout &lt;&lt; &quot;&lt;rect width='&quot; &lt;&lt; r.w &lt;&lt; &quot;' height='&quot; &lt;&lt; r.h &lt;&lt; &quot;'/&gt;&quot; &lt;&lt; endl; }
+};
+
+int main() {
+    vector&lt;unique_ptr&lt;Shape&gt;&gt; shapes;
+    shapes.push_back(make_unique&lt;Circle&gt;(1));
+    shapes.push_back(make_unique&lt;Rect&gt;(2, 3));
+    AreaVisitor area;
+    SvgExportVisitor svg;
+    for (auto&amp; s : shapes) { s-&gt;accept(area); s-&gt;accept(svg); }
+    cout &lt;&lt; &quot;Total area: &quot; &lt;&lt; area.total &lt;&lt; endl;
+}
+</code></pre>
+<p><strong>When to use:</strong> stable class hierarchy, many unrelated operations over it. <strong>Pitfalls:</strong> adding an element type touches every visitor; visitors may need access to elements' internals (breaks encapsulation).</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is double dispatch?</summary><div class="callout-body"><p>Selecting the method to run based on the run-time types of two objects. In Visitor, element.accept(visitor) dispatches on the element's type, then visitor.visit(*this) dispatches on the visitor's type, so the right (element, operation) pair runs.</p></div></details>
+<details class="callout question"><summary>When should you avoid the Visitor pattern?</summary><div class="callout-body"><p>When the element hierarchy changes often: every new element type forces a new visit method in every visitor. It suits stable hierarchies with frequently added operations.</p></div></details>
+<details class="callout question"><summary>What is the modern C++ alternative to Visitor?</summary><div class="callout-body"><p>Model the elements as a std::variant<Circle, Rect, ...> and apply operations with std::visit and overloaded lambdas, which gives compile-time checked double dispatch without accept() methods.</p></div></details>
+<hr />
+<p><a href="../lld/lld-029-chain-of-responsibility.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-031-mediator-pattern.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

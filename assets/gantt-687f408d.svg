@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 190" width="600" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<text x="60" y="35.0" font-size="14" fill="#94a3b8" text-anchor="end">link 1</text>
+<rect x="71.0" y="10" width="83.0" height="40" rx="6" fill="#8b5cf6"/>
+<text x="112.5" y="35.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">P1</text>
+<rect x="156.0" y="10" width="83.0" height="40" rx="6" fill="#0ea5e9"/>
+<text x="197.5" y="35.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">P2</text>
+<rect x="241.0" y="10" width="83.0" height="40" rx="6" fill="#22c55e"/>
+<text x="282.5" y="35.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">P3</text>
+<rect x="326.0" y="10" width="83.0" height="40" rx="6" fill="#eab308"/>
+<text x="367.5" y="35.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">P4</text>
+<text x="60" y="85.0" font-size="14" fill="#94a3b8" text-anchor="end">link 2</text>
+<rect x="156.0" y="60" width="83.0" height="40" rx="6" fill="#8b5cf6"/>
+<text x="197.5" y="85.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">P1</text>
+<rect x="241.0" y="60" width="83.0" height="40" rx="6" fill="#0ea5e9"/>
+<text x="282.5" y="85.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">P2</text>
+<rect x="326.0" y="60" width="83.0" height="40" rx="6" fill="#22c55e"/>
+<text x="367.5" y="85.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">P3</text>
+<rect x="411.0" y="60" width="83.0" height="40" rx="6" fill="#eab308"/>
+<text x="452.5" y="85.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">P4</text>
+<text x="60" y="135.0" font-size="14" fill="#94a3b8" text-anchor="end">link 3</text>
+<rect x="241.0" y="110" width="83.0" height="40" rx="6" fill="#8b5cf6"/>
+<text x="282.5" y="135.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">P1</text>
+<rect x="326.0" y="110" width="83.0" height="40" rx="6" fill="#0ea5e9"/>
+<text x="367.5" y="135.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">P2</text>
+<rect x="411.0" y="110" width="83.0" height="40" rx="6" fill="#22c55e"/>
+<text x="452.5" y="135.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">P3</text>
+<rect x="496.0" y="110" width="83.0" height="40" rx="6" fill="#eab308"/>
+<text x="537.5" y="135.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">P4</text>
+<line x1="70" y1="152" x2="580.0" y2="152" stroke="#94a3b8"/>
+<line x1="70.0" y1="150" x2="70.0" y2="157" stroke="#94a3b8"/>
+<text x="70.0" y="172" font-size="12" fill="#94a3b8" text-anchor="middle">0ms</text>
+<line x1="155.0" y1="150" x2="155.0" y2="157" stroke="#94a3b8"/>
+<text x="155.0" y="172" font-size="12" fill="#94a3b8" text-anchor="middle">3ms</text>
+<line x1="240.0" y1="150" x2="240.0" y2="157" stroke="#94a3b8"/>
+<text x="240.0" y="172" font-size="12" fill="#94a3b8" text-anchor="middle">6ms</text>
+<line x1="325.0" y1="150" x2="325.0" y2="157" stroke="#94a3b8"/>
+<text x="325.0" y="172" font-size="12" fill="#94a3b8" text-anchor="middle">9ms</text>
+<line x1="410.0" y1="150" x2="410.0" y2="157" stroke="#94a3b8"/>
+<text x="410.0" y="172" font-size="12" fill="#94a3b8" text-anchor="middle">12ms</text>
+<line x1="495.0" y1="150" x2="495.0" y2="157" stroke="#94a3b8"/>
+<text x="495.0" y="172" font-size="12" fill="#94a3b8" text-anchor="middle">15ms</text>
+<line x1="580.0" y1="150" x2="580.0" y2="157" stroke="#94a3b8"/>
+<text x="580.0" y="172" font-size="12" fill="#94a3b8" text-anchor="middle">18ms</text>
+</svg>

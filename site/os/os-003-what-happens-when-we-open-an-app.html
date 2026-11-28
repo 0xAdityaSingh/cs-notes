@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Happens When We Open an App? · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-003-what-happens-when-we-open-an-app.html" data-default="0"> Mark as done</label><h1>What Happens When We Open an App?</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 1: Operating System Basics and OS Introduction</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Opening an app (double-click or tap) kicks off a chain of OS work: the shell asks the OS to <strong>create a process</strong>, the OS <strong>loads the program</strong> from disk into memory, sets up its address space, and the <strong>scheduler</strong> gives it the CPU.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>The shell / launcher makes a system call (e.g. <code>fork</code> + <code>exec</code> on Linux, <code>CreateProcess</code> on Windows).</li>
+<li>The OS creates a <strong>PCB</strong> (process control block) and a fresh <strong>virtual address space</strong>.</li>
+<li>The <strong>loader</strong> reads the executable file (ELF/PE), maps code and data into memory, and loads shared libraries.</li>
+<li>The OS sets up the <strong>stack</strong>, the <strong>heap</strong>, and the program's arguments and environment.</li>
+<li>The process is put in the <strong>ready queue</strong>; when scheduled, the CPU jumps to the program's entry point.</li>
+<li>Pages are often loaded lazily (<strong>demand paging</strong>), so startup doesn't read the entire file.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart TD
+    A[Click the app icon] --&gt; B[&quot;Shell calls fork() + exec()&quot;]
+    B --&gt; C[OS creates a PCB and an address space]
+    C --&gt; D[Loader maps code/data and links libraries]
+    D --&gt; E[Stack and heap set up]
+    E --&gt; F[Process joins the ready queue]
+    F --&gt; G[&quot;Scheduler dispatches it: main() runs&quot;]
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Walk through what happens when you open an application.</summary><div class="callout-body"><p>The launcher makes a process-creation system call; the OS allocates a PCB and address space; the loader maps the executable and its libraries into memory; the OS sets up the stack and heap; the process joins the ready queue and is dispatched by the scheduler to run from its entry point.</p></div></details>
+<details class="callout question"><summary>What is a loader?</summary><div class="callout-body"><p>The part of the OS that reads an executable from disk, maps its segments into memory, resolves dynamic libraries, and prepares the process to start.</p></div></details>
+<details class="callout question"><summary>Why doesn't the OS load the whole program into RAM at once?</summary><div class="callout-body"><p>With demand paging, pages are loaded only when first accessed. That makes startup faster and saves memory for code that is never used.</p></div></details>
+<hr />
+<p><a href="../os/os-002-operating-system-as-a-manager.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-004-how-many-apps-run-at-the-same-time.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

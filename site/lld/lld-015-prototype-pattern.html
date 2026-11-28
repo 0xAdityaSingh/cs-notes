@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype Pattern · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-015-prototype-pattern.html" data-default="0"> Mark as done</label><h1>Prototype Pattern</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 4: Creational Design Patterns</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Prototype</strong> creates new objects by <strong>cloning an existing instance</strong> (the prototype) instead of constructing them from scratch. Each class implements a <code>clone()</code> method, so client code can copy an object <strong>without knowing its concrete type</strong>, which plain copy constructors can't do through a base-class pointer.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Participants: <strong>Prototype</strong> interface with <code>clone()</code>, <strong>ConcretePrototypes</strong> that copy themselves.</li>
+<li>Useful when creation is <strong>expensive</strong> (loaded from disk, computed) and a configured copy is cheaper.</li>
+<li>Lets you copy through a base pointer: <code>Shape* s = other-&gt;clone();</code> (a <strong>virtual constructor</strong>).</li>
+<li>A <strong>prototype registry</strong> stores pre-configured objects by name; clients clone what they need.</li>
+<li><strong>Deep vs shallow copy:</strong> objects owning pointers or resources must deep-copy, or clones share state.</li>
+<li>In C++, return <code>std::unique_ptr&lt;Base&gt;</code> from <code>clone()</code> and implement it with the copy constructor.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Problem:</strong> a drawing editor needs to duplicate whatever shape is selected, but it only holds a <code>Shape*</code>.</p>
+<pre class="mermaid">classDiagram
+    class Shape {
+        &lt;&lt;interface&gt;&gt;
+        +clone() Shape
+        +describe() string
+    }
+    class Circle {
+        -radius int
+        -color string
+        +clone() Shape
+    }
+    class Rectangle {
+        -w int
+        -h int
+        -tags vector
+        +clone() Shape
+    }
+    Shape &lt;|.. Circle
+    Shape &lt;|.. Rectangle
+    class ShapeRegistry {
+        -prototypes map
+        +add(name, shape) void
+        +create(name) Shape
+    }
+    ShapeRegistry o-- Shape
+</pre>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;map&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+struct Shape {
+    virtual ~Shape() = default;
+    virtual std::unique_ptr&lt;Shape&gt; clone() const = 0;  // &quot;virtual constructor&quot;
+    virtual std::string describe() const = 0;
+};
+
+struct Circle : Shape {
+    int radius; std::string color;
+    Circle(int r, std::string c) : radius(r), color(std::move(c)) {}
+    std::unique_ptr&lt;Shape&gt; clone() const override { return std::make_unique&lt;Circle&gt;(*this); }
+    std::string describe() const override { return color + &quot; circle r=&quot; + std::to_string(radius); }
+};
+
+struct Rectangle : Shape {
+    int w, h; std::vector&lt;std::string&gt; tags;  // vector copies deeply, so clones don't share tags
+    Rectangle(int w_, int h_) : w(w_), h(h_) {}
+    std::unique_ptr&lt;Shape&gt; clone() const override { return std::make_unique&lt;Rectangle&gt;(*this); }
+    std::string describe() const override { return &quot;rect &quot; + std::to_string(w) + &quot;x&quot; + std::to_string(h) + &quot; tags=&quot; + std::to_string(tags.size()); }
+};
+
+class ShapeRegistry {
+public:
+    void add(const std::string&amp; name, std::unique_ptr&lt;Shape&gt; s) { protos_[name] = std::move(s); }
+    std::unique_ptr&lt;Shape&gt; create(const std::string&amp; name) const { return protos_.at(name)-&gt;clone(); }
+private:
+    std::map&lt;std::string, std::unique_ptr&lt;Shape&gt;&gt; protos_;
+};
+
+int main() {
+    ShapeRegistry registry;
+    registry.add(&quot;red-dot&quot;, std::make_unique&lt;Circle&gt;(2, &quot;red&quot;));
+    auto base = std::make_unique&lt;Rectangle&gt;(4, 3);
+    base-&gt;tags = {&quot;ui&quot;, &quot;card&quot;};
+    registry.add(&quot;card&quot;, std::move(base));
+
+    auto a = registry.create(&quot;card&quot;);
+    auto b = registry.create(&quot;card&quot;);
+    static_cast&lt;Rectangle&amp;&gt;(*b).tags.push_back(&quot;selected&quot;);  // only b changes
+    std::cout &lt;&lt; a-&gt;describe() &lt;&lt; &quot;\n&quot; &lt;&lt; b-&gt;describe() &lt;&lt; &quot;\n&quot; &lt;&lt; registry.create(&quot;red-dot&quot;)-&gt;describe() &lt;&lt; &quot;\n&quot;;
+
+    const Shape&amp; selected = *a;           // duplicate without knowing the concrete type
+    std::cout &lt;&lt; &quot;copy: &quot; &lt;&lt; selected.clone()-&gt;describe() &lt;&lt; &quot;\n&quot;;
+}
+</code></pre>
+<p><strong>When to use:</strong> you need copies of objects known only through an interface, or building from scratch is costly. <strong>Pitfalls:</strong> shallow copies of raw pointers or shared resources, and objects with circular references are hard to clone correctly.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is the Prototype pattern?</summary><div class="callout-body"><p>A creational pattern that creates new objects by cloning an existing, pre-configured object through a clone() method, instead of calling a constructor directly.</p></div></details>
+<details class="callout question"><summary>Why can't you just use the copy constructor?</summary><div class="callout-body"><p>Copy constructors aren't virtual: through a Base* you can't call the derived class's copy constructor without knowing the concrete type. A virtual clone() lets each class copy itself correctly.</p></div></details>
+<details class="callout question"><summary>Shallow vs deep copy in Prototype?</summary><div class="callout-body"><p>A shallow copy duplicates pointer values, so the clone shares the pointed-to data with the original; a deep copy duplicates the pointed-to data too. Prototypes owning resources must deep-copy, or changes to one object leak into its clones.</p></div></details>
+<hr />
+<p><a href="../lld/lld-014-abstract-factory.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-016-adapter-pattern.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

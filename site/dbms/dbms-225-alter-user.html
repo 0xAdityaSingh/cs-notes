@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALTER USER · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-225-alter-user.html" data-default="0"> Mark as done</label><h1>ALTER USER</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 21: Transactions and Access Control</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><code>ALTER USER</code> changes an <strong>existing account's properties</strong>: password, authentication plugin, password expiry and reuse policy, account locking, resource limits and TLS requirements. It's how DBAs enforce credential hygiene.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Change password: <code>ALTER USER 'u'@'%' IDENTIFIED BY 'new';</code> (users can change their own with <code>ALTER USER USER() IDENTIFIED BY ...</code>).</li>
+<li>Expire: <code>PASSWORD EXPIRE</code>, <code>PASSWORD EXPIRE INTERVAL 90 DAY</code>, <code>PASSWORD EXPIRE NEVER</code>.</li>
+<li>Reuse policy: <code>PASSWORD HISTORY 5</code>, <code>PASSWORD REUSE INTERVAL 365 DAY</code>.</li>
+<li>Lock out: <code>ACCOUNT LOCK</code> / <code>ACCOUNT UNLOCK</code>; <code>FAILED_LOGIN_ATTEMPTS 3 PASSWORD_LOCK_TIME 1</code>.</li>
+<li>Require TLS: <code>REQUIRE SSL</code> (or <code>REQUIRE X509</code>).</li>
+<li>Resource limits: <code>WITH MAX_QUERIES_PER_HOUR 1000 MAX_USER_CONNECTIONS 10</code>.</li>
+<li>MySQL 8 default auth plugin: <code>caching_sha2_password</code>.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-sql">ALTER USER 'analyst'@'%'
+  IDENTIFIED BY 'N3w!Passw0rd'
+  PASSWORD EXPIRE INTERVAL 90 DAY
+  PASSWORD HISTORY 5
+  FAILED_LOGIN_ATTEMPTS 3 PASSWORD_LOCK_TIME 1
+  REQUIRE SSL;
+
+-- Disable a departed employee's account without deleting it
+ALTER USER 'bob'@'%' ACCOUNT LOCK;
+
+-- Cap a reporting account's load
+ALTER USER 'report'@'%' WITH MAX_USER_CONNECTIONS 5;
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How do you force a user to change their password at next login?</summary><div class="callout-body"><p>ALTER USER 'u'@'host' PASSWORD EXPIRE; the next session is restricted until the user sets a new password.</p></div></details>
+<details class="callout question"><summary>Why lock an account instead of dropping it?</summary><div class="callout-body"><p>ACCOUNT LOCK blocks logins immediately while keeping the account, its grants and ownership references intact for auditing or later reactivation.</p></div></details>
+<details class="callout question"><summary>How can you protect against brute-force password guessing at the database level?</summary><div class="callout-body"><p>Use FAILED_LOGIN_ATTEMPTS n PASSWORD_LOCK_TIME d to temporarily lock the account after repeated failures, plus strong passwords and network restrictions on the host part.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-224-grant-all-and-with-grant-option.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-226-revoke.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

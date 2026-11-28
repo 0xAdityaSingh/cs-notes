@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modern OS Trends: eBPF, Serverless, and Sandboxed Runtimes · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-153-modern-os-trends-ebpf-serverless-and-sandboxed-runtimes.html" data-default="0"> Mark as done</label><h1>Modern OS Trends: eBPF, Serverless, and Sandboxed Runtimes</h1>
+<p><span class="badge topic">Operating Systems</span> <span class="badge topic">Module 14: OS Security, Virtualization, Containers, and Interview Revision</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Three trends are reshaping how OS features are used. <strong>eBPF</strong> lets you safely run small programs <strong>inside the kernel</strong> without writing kernel modules. <strong>Serverless</strong> platforms run functions on demand, so the OS must start isolated environments in milliseconds. <strong>Sandboxed runtimes</strong> (gVisor, Firecracker, WebAssembly) give container-like speed with stronger, VM-like isolation.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>eBPF:</strong> programs are checked by an in-kernel <strong>verifier</strong> (no crashes, no infinite loops), then JIT-compiled; they attach to kprobes, tracepoints, network hooks (XDP) and security hooks.</li>
+<li>eBPF uses: observability (bpftrace, Pixie), networking and load balancing (Cilium, Katran), security (Falco, Tetragon).</li>
+<li><strong>Serverless (FaaS):</strong> AWS Lambda, Cloud Functions; scale to zero, pay per call; the challenge is <strong>cold-start latency</strong>.</li>
+<li><strong>Firecracker:</strong> a minimal KVM-based micro-VM (boots in about 125 ms) used by AWS Lambda and Fargate.</li>
+<li><strong>gVisor:</strong> a user-space kernel that intercepts container system calls, shrinking the host kernel attack surface.</li>
+<li><strong>WebAssembly (WASI):</strong> portable, sandboxed bytecode that starts in microseconds; used for edge functions and plugins.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart LR
+    U[&quot;eBPF program (C / bpftrace)&quot;] --&gt; V{In-kernel verifier}
+    V --&gt;|safe| J[JIT compile]
+    V --&gt;|unsafe| X[Rejected]
+    J --&gt; H[&quot;Attach: tracepoint, kprobe, XDP, LSM hook&quot;]
+    H --&gt; M[(&quot;eBPF maps&quot;)]
+    M --&gt; T[&quot;User-space tool reads results&quot;]
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is eBPF?</summary><div class="callout-body"><p>A kernel facility for running sandboxed, verified programs inside the Linux kernel at hook points (tracing, networking, security) without changing kernel source or loading modules.</p></div></details>
+<details class="callout question"><summary>Why is the eBPF verifier important?</summary><div class="callout-body"><p>It proves a program can't crash or hang the kernel: it checks memory accesses are safe, loops are bounded and only allowed helpers are called, before the program is loaded.</p></div></details>
+<details class="callout question"><summary>How do Firecracker micro-VMs help serverless platforms?</summary><div class="callout-body"><p>They provide hardware-level (KVM) isolation between tenants while booting in around a hundred milliseconds with a tiny memory footprint, combining VM security with near-container speed.</p></div></details>
+<hr />
+<p><a href="../os/os-152-os-observability-and-performance-debugging.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-154-os-concepts-in-backend-systems-and-databases.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

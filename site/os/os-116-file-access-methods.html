@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>File Access Methods · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-116-file-access-methods.html" data-default="0"> Mark as done</label><h1>File Access Methods</h1>
+<p><span class="badge topic">Operating Systems</span> <span class="badge topic">Module 12: File System in Operating System</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>File access methods</strong> define how a program reads and writes data in a file. <strong>Sequential access</strong> processes records in order, one after another. <strong>Direct (random) access</strong> jumps straight to any block by its number. <strong>Indexed access</strong> uses a separate index to find the position of a record by key, then accesses it directly.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Sequential:</strong> read next / write next with an implicit pointer. Simple; ideal for logs, media streams, compilers reading source.</li>
+<li><strong>Direct / relative:</strong> <code>read(n)</code> / <code>seek(n)</code>, where n is a block number relative to the file start. Needed for databases.</li>
+<li><strong>Indexed:</strong> an index file maps keys to block numbers; large files may use multi-level indexes (like ISAM).</li>
+<li>Sequential access is easy to simulate on direct access, but not the reverse efficiently (except on tape).</li>
+<li>Access method affects allocation choice: contiguous and indexed allocation support direct access well; linked allocation does not.</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Operation</th>
+<th>Typical use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sequential</td>
+<td>read next, write next, rewind</td>
+<td>Log files, video playback</td>
+</tr>
+<tr>
+<td>Direct</td>
+<td>read block n, write block n, seek</td>
+<td>Databases, disk images</td>
+</tr>
+<tr>
+<td>Indexed</td>
+<td>look up key in index, then read block</td>
+<td>Large keyed record files (ISAM)</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What are the main file access methods?</summary><div class="callout-body"><p>Sequential access (records in order), direct or random access (any block by number), and indexed access (look up a key in an index, then jump to the record).</p></div></details>
+<details class="callout question"><summary>Which access method does a database need?</summary><div class="callout-body"><p>Direct access, so it can jump to any record without reading everything before it, often combined with an index.</p></div></details>
+<details class="callout question"><summary>Why is linked allocation bad for direct access?</summary><div class="callout-body"><p>To reach block n you have to follow n pointers from the start of the file, so random access costs O(n) disk reads.</p></div></details>
+<hr />
+<p><a href="../os/os-115-file-descriptor-in-operating-system.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-117-inode-fcb-and-file-metadata.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

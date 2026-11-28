@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OS Observability and Performance Debugging · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-152-os-observability-and-performance-debugging.html" data-default="0"> Mark as done</label><h1>OS Observability and Performance Debugging</h1>
+<p><span class="badge topic">Operating Systems</span> <span class="badge topic">Module 14: OS Security, Virtualization, Containers, and Interview Revision</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Observability</strong> means being able to explain what a system is doing from the outside. For performance problems, a reliable approach is the <strong>USE method</strong>: for every resource (CPU, memory, disk, network), check its <strong>U</strong>tilisation, <strong>S</strong>aturation (queued work) and <strong>E</strong>rrors, then drill down with tracing and profiling tools.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Quick overview: <code>uptime</code> (load average), <code>top</code> / <code>htop</code>, <code>vmstat 1</code>, <code>free -h</code>.</li>
+<li>CPU: <code>mpstat -P ALL</code>, <code>pidstat</code>; profiling with <code>perf top</code>, <code>perf record</code> → <strong>flame graphs</strong>.</li>
+<li>Memory: <code>free</code>, <code>/proc/meminfo</code>, page faults in <code>vmstat</code> (si/so for swapping), OOM messages in <code>dmesg</code>.</li>
+<li>Disk: <code>iostat -xz 1</code> (utilisation, await, queue size), <code>iotop</code>.</li>
+<li>Network: <code>ss -s</code>, <code>sar -n DEV</code>, <code>tcpdump</code>.</li>
+<li>System calls and kernel events: <code>strace</code> (slow, per-process), <code>ltrace</code>, <strong>eBPF</strong> tools (<code>bpftrace</code>, <code>opensnoop</code>, <code>execsnoop</code>, <code>biolatency</code>).</li>
+<li><strong>Load average</strong> counts runnable tasks plus tasks in uninterruptible sleep (usually disk I/O), so a high load doesn't always mean busy CPUs.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart TD
+    A[Service is slow] --&gt; B{CPU saturated?}
+    B --&gt;|&quot;Yes: top, mpstat&quot;| C[&quot;Profile: perf, flame graph&quot;]
+    B --&gt;|No| D{Memory pressure?}
+    D --&gt;|&quot;Yes: vmstat si/so, dmesg OOM&quot;| E[&quot;Find growth: smem, heap profiler&quot;]
+    D --&gt;|No| F{Disk or network wait?}
+    F --&gt;|&quot;iostat await high&quot;| G[&quot;biolatency, iotop&quot;]
+    F --&gt;|&quot;ss, retransmits&quot;| H[&quot;tcpdump, sar -n&quot;]
+    F --&gt;|Neither| I[&quot;Off-CPU / lock waits: strace -c, eBPF offcputime&quot;]
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is the USE method?</summary><div class="callout-body"><p>A checklist by Brendan Gregg: for each resource, check Utilisation (how busy), Saturation (how much work is queued) and Errors. It quickly narrows a performance problem to a specific resource.</p></div></details>
+<details class="callout question"><summary>What does load average measure on Linux?</summary><div class="callout-body"><p>The average number of tasks that are runnable or in uninterruptible sleep (typically waiting on disk I/O) over 1, 5 and 15 minutes, so high load can come from I/O, not only CPU.</p></div></details>
+<details class="callout question"><summary>Why prefer eBPF tools over strace in production?</summary><div class="callout-body"><p>strace stops the traced process on every system call through ptrace, which can slow it down massively. eBPF programs run in the kernel and aggregate events there, with much lower overhead.</p></div></details>
+<hr />
+<p><a href="../os/os-151-namespaces-and-cgroups.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-153-modern-os-trends-ebpf-serverless-and-sandboxed-runtimes.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

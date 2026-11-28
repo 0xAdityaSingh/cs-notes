@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Longest Palindromic Substring · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="problems/030-longest-palindromic-substring.html" data-default="0"> Mark as done</label><h1>Longest Palindromic Substring</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Strings</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Given a string <code>s</code>, return the <strong>longest substring</strong> of <code>s</code> that reads the same forwards and backwards. If there are several, return any one.</p></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>s = "babad"</code><br />
+<strong>Output:</strong> <code>"bab"</code><br />
+<strong>Explanation:</strong> <code>"aba"</code> is also valid.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>s = "cbbd"</code><br />
+<strong>Output:</strong> <code>"bb"</code></p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>s = "a"</code><br />
+<strong>Output:</strong> <code>"a"</code></p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= s.length &lt;= 1000</code></li>
+<li><code>s</code> contains digits and English letters.</li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Checking every substring for being a palindrome is O(n³).</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Every palindrome has a <strong>center</strong>: one character (odd length) or a gap between two (even length). Expand outward from each of the <code>2n - 1</code> centers while the ends match.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>best = s[0]
+for i from 0 to n-1:
+    for j from i to n-1:
+        if s[i..j] is a palindrome and j - i + 1 &gt; best.length:
+            best = s[i..j]
+return best
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n³)</code> · <strong>Space:</strong> <code>O(1)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+    bool isPal(const string&amp; s, int i, int j) {
+        while (i &lt; j) if (s[i++] != s[j--]) return false;
+        return true;
+    }
+public:
+    string longestPalindrome(string s) {
+        int n = s.size(), start = 0, len = 1;
+        for (int i = 0; i &lt; n; i++)
+            for (int j = i + len; j &lt; n; j++)  // only check substrings longer than the best
+                if (isPal(s, i, j)) { start = i; len = j - i + 1; }
+        return s.substr(start, len);
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>start = 0, len = 1
+for center from 0 to n-1:
+    expand(center, center)       // odd length
+    expand(center, center + 1)   // even length
+
+expand(l, r):
+    while l &gt;= 0 and r &lt; n and s[l] == s[r]: l -= 1, r += 1
+    if r - l - 1 &gt; len: start = l + 1, len = r - l - 1
+return s[start .. start + len - 1]
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n²)</code> · <strong>Space:</strong> <code>O(1)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    string longestPalindrome(string s) {
+        int n = s.size(), start = 0, len = 1;
+        auto expand = [&amp;](int l, int r) {
+            while (l &gt;= 0 &amp;&amp; r &lt; n &amp;&amp; s[l] == s[r]) { l--; r++; }
+            if (r - l - 1 &gt; len) { start = l + 1; len = r - l - 1; }
+        };
+        for (int c = 0; c &lt; n; c++) {
+            expand(c, c);      // odd-length palindromes
+            expand(c, c + 1);  // even-length palindromes
+        }
+        return s.substr(start, len);
+    }
+};
+</code></pre></div></details>
+<hr />
+<p><a href="../problems/029-diameter-of-binary-tree.html">← Prev</a> · <a href="../problems/00-index.html">All Problems</a> · <a href="../problems/031-find-median-from-data-stream.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

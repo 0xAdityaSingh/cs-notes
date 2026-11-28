@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Composite Pattern · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-019-composite-pattern.html" data-default="0"> Mark as done</label><h1>Composite Pattern</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 5: Structural Design Patterns</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The <strong>Composite</strong> pattern lets you treat <strong>individual objects and groups of objects the same way</strong> by arranging them in a <strong>tree</strong>. Leaves and composites share one interface, and a composite forwards operations to its children, so client code doesn't need to care whether it holds one item or a whole hierarchy.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Participants: <strong>Component</strong> (common interface), <strong>Leaf</strong> (no children), <strong>Composite</strong> (holds child Components).</li>
+<li>Operations recurse naturally: a folder's size = sum of its children's sizes.</li>
+<li>Clients treat a single file and a whole folder uniformly.</li>
+<li>Real examples: file systems, UI widget trees, organisation charts, menus with submenus, expression trees.</li>
+<li>Design choice: put <code>add/remove</code> only on Composite (type-safe) or on Component (uniform but leaves must reject them).</li>
+<li>Watch for cycles (a folder containing itself) and very deep recursion.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Problem:</strong> compute the size of a file or a folder full of nested files and folders, with the same call.</p>
+<pre class="mermaid">classDiagram
+    class FileSystemItem {
+        &lt;&lt;interface&gt;&gt;
+        +size() long
+        +print(int indent)
+    }
+    class File {
+        -string name
+        -long bytes
+    }
+    class Folder {
+        -string name
+        -vector children
+        +add(FileSystemItem item)
+    }
+    FileSystemItem &lt;|.. File
+    FileSystemItem &lt;|.. Folder
+    Folder o--&gt; FileSystemItem : children
+</pre>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+class FileSystemItem {
+public:
+    virtual long size() const = 0;
+    virtual void print(int indent = 0) const = 0;
+    virtual ~FileSystemItem() = default;
+};
+
+class File : public FileSystemItem {
+    std::string name;
+    long bytes;
+public:
+    File(std::string n, long b) : name(std::move(n)), bytes(b) {}
+    long size() const override { return bytes; }
+    void print(int indent) const override {
+        std::cout &lt;&lt; std::string(indent, ' ') &lt;&lt; name &lt;&lt; &quot; (&quot; &lt;&lt; bytes &lt;&lt; &quot; B)&quot; &lt;&lt; std::endl;
+    }
+};
+
+class Folder : public FileSystemItem {
+    std::string name;
+    std::vector&lt;std::unique_ptr&lt;FileSystemItem&gt;&gt; children;
+public:
+    explicit Folder(std::string n) : name(std::move(n)) {}
+    void add(std::unique_ptr&lt;FileSystemItem&gt; item) { children.push_back(std::move(item)); }
+    long size() const override {
+        long total = 0;
+        for (const auto&amp; c : children) total += c-&gt;size();   // recurse into the tree
+        return total;
+    }
+    void print(int indent) const override {
+        std::cout &lt;&lt; std::string(indent, ' ') &lt;&lt; name &lt;&lt; &quot;/ (&quot; &lt;&lt; size() &lt;&lt; &quot; B)&quot; &lt;&lt; std::endl;
+        for (const auto&amp; c : children) c-&gt;print(indent + 2);
+    }
+};
+
+int main() {
+    auto photos = std::make_unique&lt;Folder&gt;(&quot;photos&quot;);
+    photos-&gt;add(std::make_unique&lt;File&gt;(&quot;beach.jpg&quot;, 2000));
+    photos-&gt;add(std::make_unique&lt;File&gt;(&quot;hike.jpg&quot;, 3000));
+
+    Folder root(&quot;home&quot;);
+    root.add(std::make_unique&lt;File&gt;(&quot;notes.txt&quot;, 500));
+    root.add(std::move(photos));
+
+    root.print(0);                       // home/ (5500 B) ...
+    std::cout &lt;&lt; &quot;Total: &quot; &lt;&lt; root.size() &lt;&lt; &quot; B&quot; &lt;&lt; std::endl;
+}
+</code></pre>
+<p><strong>When to use:</strong> data that is naturally a part-whole hierarchy, where clients should treat one item and a group the same way.<br />
+<strong>Pitfalls:</strong> a uniform interface can make it too easy to call child operations on leaves; very general components make it hard to restrict which children a composite may hold.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What problem does the Composite pattern solve?</summary><div class="callout-body"><p>It lets clients treat individual objects and compositions of objects uniformly, by giving leaves and containers the same interface and arranging them in a tree.</p></div></details>
+<details class="callout question"><summary>Where should add() and remove() live in a Composite design?</summary><div class="callout-body"><p>Either on the Composite only, which is type-safe but means clients must know whether they hold a composite, or on the Component interface, which is uniform but forces leaves to reject or ignore those calls. Most modern designs keep them on the Composite.</p></div></details>
+<details class="callout question"><summary>Give real-world examples of the Composite pattern.</summary><div class="callout-body"><p>File systems (files and folders), GUI component trees (panels containing buttons and other panels), organisation hierarchies, nested menus, and abstract syntax trees.</p></div></details>
+<hr />
+<p><a href="../lld/lld-018-facade-pattern.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-020-proxy-pattern.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

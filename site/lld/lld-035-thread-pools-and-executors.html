@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thread Pools and Executors · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-035-thread-pools-and-executors.html" data-default="0"> Mark as done</label><h1>Thread Pools and Executors</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 7: Multithreading and Concurrency</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A <strong>thread pool</strong> keeps a fixed set of worker threads alive and feeds them tasks from a <strong>queue</strong>. Callers <strong>submit</strong> work and get a <code>std::future</code> back instead of creating a thread per task. This bounds resource use, avoids thread-creation cost, and is the C++ equivalent of Java's <code>ExecutorService</code>. The OS-level idea is in <a href="../os/os-034-thread-pools.html">Thread Pools (OS)</a>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Parts: a <strong>task queue</strong>, a <strong>mutex + condition variable</strong> guarding it, <strong>N worker threads</strong>, and a <strong>stop flag</strong>.</li>
+<li>Workers loop: wait for a task (or stop), pop it, run it <strong>outside the lock</strong>.</li>
+<li><code>submit()</code> wraps the callable in a <code>std::packaged_task</code> so the caller gets a <code>std::future</code> with the result or exception.</li>
+<li>Shutdown: set <code>stop</code>, <code>notify_all</code>, then <strong>join</strong> every worker; usually let queued tasks drain first.</li>
+<li>Pool size: about <code>hardware_concurrency()</code> for CPU-bound work, larger for I/O-bound work.</li>
+<li>Pitfall: a task that blocks waiting on another task in the <strong>same</strong> small pool can deadlock the pool.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart LR
+    C[Callers: submit task] --&gt; Q[(Task queue + mutex + condition variable)]
+    Q --&gt; W1[Worker 1]
+    Q --&gt; W2[Worker 2]
+    Q --&gt; W3[Worker 3]
+    W1 --&gt; F[std::future results back to callers]
+    W2 --&gt; F
+    W3 --&gt; F
+</pre>
+<pre><code class="language-cpp">#include &lt;condition_variable&gt;
+#include &lt;functional&gt;
+#include &lt;future&gt;
+#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;mutex&gt;
+#include &lt;queue&gt;
+#include &lt;thread&gt;
+#include &lt;vector&gt;
+
+class ThreadPool {
+public:
+    explicit ThreadPool(size_t n) {
+        for (size_t i = 0; i &lt; n; ++i)
+            workers.emplace_back([this] { workerLoop(); });
+    }
+
+    template &lt;class F&gt;
+    auto submit(F f) -&gt; std::future&lt;decltype(f())&gt; {
+        using R = decltype(f());
+        auto task = std::make_shared&lt;std::packaged_task&lt;R()&gt;&gt;(std::move(f));
+        std::future&lt;R&gt; fut = task-&gt;get_future();
+        {
+            std::lock_guard&lt;std::mutex&gt; lock(m);
+            tasks.push([task] { (*task)(); });
+        }
+        cv.notify_one();
+        return fut;
+    }
+
+    ~ThreadPool() {
+        {
+            std::lock_guard&lt;std::mutex&gt; lock(m);
+            stop = true;
+        }
+        cv.notify_all();
+        for (auto&amp; w : workers) w.join();          // queued tasks drain first
+    }
+
+private:
+    void workerLoop() {
+        while (true) {
+            std::function&lt;void()&gt; task;
+            {
+                std::unique_lock&lt;std::mutex&gt; lock(m);
+                cv.wait(lock, [this] { return stop || !tasks.empty(); });
+                if (stop &amp;&amp; tasks.empty()) return;
+                task = std::move(tasks.front());
+                tasks.pop();
+            }
+            task();                                // run outside the lock
+        }
+    }
+
+    std::vector&lt;std::thread&gt; workers;
+    std::queue&lt;std::function&lt;void()&gt;&gt; tasks;
+    std::mutex m;
+    std::condition_variable cv;
+    bool stop = false;
+};
+
+int main() {
+    ThreadPool pool(4);
+    std::vector&lt;std::future&lt;int&gt;&gt; results;
+    for (int i = 1; i &lt;= 8; ++i)
+        results.push_back(pool.submit([i] { return i * i; }));
+
+    int sum = 0;
+    for (auto&amp; r : results) sum += r.get();
+    std::cout &lt;&lt; &quot;sum of squares 1..8 = &quot; &lt;&lt; sum &lt;&lt; &quot;\n&quot;;   // 204
+    return sum == 204 ? 0 : 1;
+}
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Why use a thread pool instead of a thread per task?</summary><div class="callout-body"><p>Creating and destroying threads is expensive, and unbounded threads can exhaust memory and thrash the scheduler. A pool reuses a fixed number of threads and queues the excess work.</p></div></details>
+<details class="callout question"><summary>Why does the worker run the task outside the lock?</summary><div class="callout-body"><p>Holding the queue mutex while running a task would serialise all workers and block submitters. The lock only protects the queue, so it's released before the task executes.</p></div></details>
+<details class="callout question"><summary>How does submit() return a result to the caller?</summary><div class="callout-body"><p>It wraps the callable in a std::packaged_task, keeps its std::future, and pushes a small lambda that invokes the task. When a worker runs it, the result (or exception) is stored in the shared state and the caller's future.get() returns it.</p></div></details>
+<hr />
+<p><a href="../lld/lld-034-creating-and-managing-threads.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-036-thread-safety-and-synchronization.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

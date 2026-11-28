@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concurrency Limiter - Rate Limiting Algo · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-140-concurrency-limiter-rate-limiting-algo.html" data-default="0"> Mark as done</label><h1>Concurrency Limiter - Rate Limiting Algo</h1>
+<p><span class="badge pro">Pro</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 14: Network Performance</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A <strong>concurrency limiter</strong> caps how many requests are <strong>in progress at the same time</strong>, rather than how many arrive per second. A request must <strong>acquire a slot</strong> before it starts and <strong>release</strong> it when it finishes; if all slots are busy, it's rejected (or queued). It directly protects resources whose capacity is "N things at once": DB connections, worker threads, expensive endpoints.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Limits <strong>in-flight</strong> work, so slow requests automatically reduce the admission rate.</li>
+<li>Implementation: a counter or semaphore; acquire on start, release on finish (always, even on errors).</li>
+<li>Complements per-second limiters: 100 req/s of 5-second requests means 500 in flight.</li>
+<li><strong>Adaptive</strong> versions adjust the limit from observed latency (e.g. Netflix's concurrency-limits, TCP-Vegas-style).</li>
+<li>Related to <strong>Little's law</strong>: in-flight = arrival rate × average latency.</li>
+<li>Must release slots reliably (RAII, <code>finally</code>), or leaked slots slowly block everything.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-cpp">#include &lt;atomic&gt;
+
+class ConcurrencyLimiter {
+    int maxInFlight;
+    std::atomic&lt;int&gt; inFlight{0};
+public:
+    explicit ConcurrencyLimiter(int maxInFlight) : maxInFlight(maxInFlight) {}
+    bool tryAcquire() {
+        int cur = inFlight.load();
+        while (cur &lt; maxInFlight)
+            if (inFlight.compare_exchange_weak(cur, cur + 1)) return true;  // reserve a slot
+        return false;
+    }
+    void release() { inFlight--; }
+};
+</code></pre>
+<p><strong>Trace:</strong> max 2 in flight. R1 arrives at 0 (takes 4 s), R2 at 1 (2 s), R3 at 2 (3 s), R4 at 3 (3 s), R5 at 5 (2 s).</p>
+<p><img src="../assets/gantt-1da323c4.svg" alt="gantt-1da323c4.svg" loading="lazy"></p>
+<p>R3 arrives at t = 2 while R1 and R2 hold both slots, so it's <strong>rejected</strong>. R4 gets R2's slot as it frees at t = 3, and R5 gets R1's slot.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How is a concurrency limiter different from a rate limiter?</summary><div class="callout-body"><p>A rate limiter caps requests per unit time; a concurrency limiter caps how many requests are being processed simultaneously, regardless of arrival rate.</p></div></details>
+<details class="callout question"><summary>When is a concurrency limiter the better choice?</summary><div class="callout-body"><p>When the scarce resource is parallel capacity (connections, threads, memory per request) or request durations vary a lot, because slow requests then automatically reduce how many new ones are admitted.</p></div></details>
+<details class="callout question"><summary>What's a common bug when implementing one?</summary><div class="callout-body"><p>Not releasing the slot on every path (errors, timeouts, exceptions). Leaked slots gradually reduce capacity until everything is rejected. Use RAII or finally blocks.</p></div></details>
+<hr />
+<p><a href="../cn/cn-139-leaky-bucket-rate-limiting-algo.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-141-load-balancing-fundamentals.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

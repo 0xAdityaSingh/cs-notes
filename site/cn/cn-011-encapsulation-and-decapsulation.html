@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Encapsulation and Decapsulation · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-011-encapsulation-and-decapsulation.html" data-default="0"> Mark as done</label><h1>Encapsulation and Decapsulation</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 2: Network Models</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Encapsulation</strong> is what happens on the way <strong>down</strong> the stack: each layer wraps the data from above with its own <strong>header</strong> (and the link layer also adds a <strong>trailer</strong>). <strong>Decapsulation</strong> is the reverse on the way <strong>up</strong> at the receiver: each layer strips its header and passes the payload upward. The result at each layer is called a <strong>PDU</strong> (protocol data unit).</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Application data → <strong>segment</strong> (+ TCP/UDP header) → <strong>packet</strong> (+ IP header) → <strong>frame</strong> (+ Ethernet header and FCS trailer) → <strong>bits</strong>.</li>
+<li>Headers carry each layer's control info: ports, IP addresses, MAC addresses, sequence numbers.</li>
+<li>Routers decapsulate up to Layer 3 and re-encapsulate a <strong>new frame</strong> for the next link: MAC addresses change at every hop, IP addresses don't (without NAT).</li>
+<li>Switches look only at the Layer 2 header.</li>
+<li>Overhead: on Ethernet, TCP/IPv4 adds at least 20 + 20 bytes inside a 1500-byte MTU, plus 18 bytes of Ethernet header and trailer.</li>
+</ul>
+<h2>Example</h2>
+<p><img src="../assets/layers-3097693f.svg" alt="layers-3097693f.svg" loading="lazy"></p>
+<p>Read bottom-up for encapsulation at the sender, top-down for decapsulation at the receiver.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is encapsulation?</summary><div class="callout-body"><p>The process where each layer adds its own header (and sometimes a trailer) to the data received from the layer above before passing it down.</p></div></details>
+<details class="callout question"><summary>What are the PDUs at each TCP/IP layer?</summary><div class="callout-body"><p>Application: message/data; Transport: segment (TCP) or datagram (UDP); Network: packet; Link: frame; Physical: bits.</p></div></details>
+<details class="callout question"><summary>Which addresses change as a packet crosses routers?</summary><div class="callout-body"><p>The source and destination MAC addresses (a new frame per link). The IP addresses stay the same end to end, unless NAT rewrites them.</p></div></details>
+<hr />
+<p><a href="../cn/cn-010-osi-vs-tcp-ip.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-012-physical-layer.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

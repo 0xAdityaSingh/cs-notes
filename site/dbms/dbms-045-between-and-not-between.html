@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BETWEEN and NOT BETWEEN · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-045-between-and-not-between.html" data-default="0"> Mark as done</label><h1>BETWEEN and NOT BETWEEN</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 6: Querying Essentials</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><code>BETWEEN low AND high</code> keeps values in an <strong>inclusive</strong> range (both ends included). <code>NOT BETWEEN</code> keeps values outside it. It works for numbers, strings and dates, but date-time columns need care at the upper end.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><code>x BETWEEN 10 AND 20</code> ≡ <code>x &gt;= 10 AND x &lt;= 20</code>.</li>
+<li>The low bound must come first: <code>BETWEEN 20 AND 10</code> matches nothing.</li>
+<li><code>NOT BETWEEN</code> ≡ <code>x &lt; low OR x &gt; high</code>; NULLs match neither.</li>
+<li>With DATETIME, <code>BETWEEN '2024-01-01' AND '2024-01-31'</code> misses times after midnight on the 31st; prefer <code>&gt;= '2024-01-01' AND &lt; '2024-02-01'</code>.</li>
+<li>String ranges follow the collation (alphabetical).</li>
+</ul>
+<h2>Example</h2>
+<p>Examples on this page use this <code>employees</code> table:</p>
+<table>
+<thead>
+<tr>
+<th>id</th>
+<th>name</th>
+<th>dept</th>
+<th>salary</th>
+<th>manager_id</th>
+<th>email</th>
+<th>hired</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Asha</td>
+<td>Eng</td>
+<td>90000</td>
+<td>NULL</td>
+<td>asha@corp.com</td>
+<td>2019-03-01</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Ben</td>
+<td>Eng</td>
+<td>75000</td>
+<td>1</td>
+<td>ben@corp.com</td>
+<td>2020-07-15</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Chen</td>
+<td>Sales</td>
+<td>60000</td>
+<td>NULL</td>
+<td>chen@corp.com</td>
+<td>2018-01-10</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Dia</td>
+<td>Sales</td>
+<td>52000</td>
+<td>3</td>
+<td>NULL</td>
+<td>2021-05-20</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Eli</td>
+<td>HR</td>
+<td>48000</td>
+<td>NULL</td>
+<td>eli@mail.org</td>
+<td>2022-09-01</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Fay</td>
+<td>Eng</td>
+<td>NULL</td>
+<td>1</td>
+<td>fay@corp.com</td>
+<td>2023-02-11</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sql">SELECT name, salary
+FROM employees
+WHERE salary BETWEEN 52000 AND 75000;
+</code></pre>
+<p>Result:</p>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>salary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ben</td>
+<td>75000</td>
+</tr>
+<tr>
+<td>Chen</td>
+<td>60000</td>
+</tr>
+<tr>
+<td>Dia</td>
+<td>52000</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sql">SELECT name, salary
+FROM employees
+WHERE salary NOT BETWEEN 52000 AND 75000;
+</code></pre>
+<p>Result:</p>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>salary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Asha</td>
+<td>90000</td>
+</tr>
+<tr>
+<td>Eli</td>
+<td>48000</td>
+</tr>
+</tbody>
+</table>
+<p>Both bounds (52000 and 75000) are included in the first result. Fay's NULL salary appears in neither.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Is BETWEEN inclusive or exclusive?</summary><div class="callout-body"><p>Inclusive on both ends: <code>BETWEEN 1 AND 5</code> includes 1 and 5.</p></div></details>
+<details class="callout question"><summary>What's the pitfall of BETWEEN with DATETIME columns?</summary><div class="callout-body"><p>The upper bound '2024-01-31' means midnight at the start of the 31st, so later times that day are excluded. Use a half-open range with <code>&lt;</code> on the next day.</p></div></details>
+<details class="callout question"><summary>Does <code>NOT BETWEEN</code> return rows where the value is NULL?</summary><div class="callout-body"><p>No. Both BETWEEN and NOT BETWEEN are UNKNOWN for NULL, so those rows are filtered out.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-044-is-null-vs-is-not-null-in-and-not-in.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-046-like-and-not-like.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

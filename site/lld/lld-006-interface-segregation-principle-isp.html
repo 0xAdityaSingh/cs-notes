@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interface Segregation Principle (ISP) · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-006-interface-segregation-principle-isp.html" data-default="0"> Mark as done</label><h1>Interface Segregation Principle (ISP)</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 2: Solid Principles</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The <strong>Interface Segregation Principle (ISP)</strong> says <strong>clients shouldn't be forced to depend on methods they don't use</strong>. Instead of one fat interface, define several small, role-specific interfaces, and let classes implement only the ones that apply.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Fat interfaces force implementers to write dummy or throwing methods (which often also breaks LSP).</li>
+<li>Changes to unused methods still force recompiles or redeploys of every client.</li>
+<li>Split by <strong>client needs / roles</strong> (e.g. <code>Printer</code>, <code>Scanner</code>, <code>Fax</code>).</li>
+<li>A class may implement several small interfaces.</li>
+<li>Related to SRP, but focused on interfaces seen by clients.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Violates ISP:</strong> a basic printer is forced to implement scanning and faxing.</p>
+<pre><code class="language-cpp">#include &lt;stdexcept&gt;
+
+class Machine {
+public:
+    virtual ~Machine() = default;
+    virtual void print() = 0;
+    virtual void scan() = 0;
+    virtual void fax() = 0;
+};
+
+class BasicPrinter : public Machine {
+public:
+    void print() override {}
+    void scan() override { throw std::logic_error(&quot;not supported&quot;); }
+    void fax() override  { throw std::logic_error(&quot;not supported&quot;); }
+};
+</code></pre>
+<p><strong>Follows ISP:</strong> small role interfaces; each device picks what it supports.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+class Printer { public: virtual ~Printer() = default; virtual void print() = 0; };
+class Scanner { public: virtual ~Scanner() = default; virtual void scan() = 0; };
+
+class BasicPrinter : public Printer {
+public:
+    void print() override { std::cout &lt;&lt; &quot;printing\n&quot;; }
+};
+
+class MultiFunctionDevice : public Printer, public Scanner {
+public:
+    void print() override { std::cout &lt;&lt; &quot;mfd printing\n&quot;; }
+    void scan() override  { std::cout &lt;&lt; &quot;mfd scanning\n&quot;; }
+};
+
+void printJob(Printer&amp; p) { p.print(); }   // depends only on what it needs
+
+int main() {
+    BasicPrinter bp;
+    MultiFunctionDevice mfd;
+    printJob(bp);
+    printJob(mfd);
+    mfd.scan();
+}
+</code></pre>
+<pre class="mermaid">classDiagram
+    class Printer {
+        &lt;&lt;interface&gt;&gt;
+        +print()
+    }
+    class Scanner {
+        &lt;&lt;interface&gt;&gt;
+        +scan()
+    }
+    class BasicPrinter
+    class MultiFunctionDevice
+    Printer &lt;|.. BasicPrinter
+    Printer &lt;|.. MultiFunctionDevice
+    Scanner &lt;|.. MultiFunctionDevice
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is the Interface Segregation Principle?</summary><div class="callout-body"><p>Clients should not be forced to depend on interfaces they don't use; prefer many small, client-specific interfaces over one general-purpose interface.</p></div></details>
+<details class="callout question"><summary>How does violating ISP often lead to violating LSP?</summary><div class="callout-body"><p>Implementers of a fat interface end up throwing or doing nothing for methods they can't support, so they can't be substituted wherever the interface is expected.</p></div></details>
+<details class="callout question"><summary>How do you fix a fat interface?</summary><div class="callout-body"><p>Group its methods by the clients that use them, extract each group into its own interface, and have classes implement only the interfaces they genuinely support.</p></div></details>
+<hr />
+<p><a href="../lld/lld-005-liskov-substitution-principle-lsp.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-007-dependency-inversion-principle-dip.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

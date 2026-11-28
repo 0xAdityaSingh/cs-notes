@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Special Bonus Calculation · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-145-special-bonus-calculation.html" data-default="0"> Mark as done</label><h1>Special Bonus Calculation</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">SQL Practice</span> <span class="badge topic">Module 11: Functions (Math and Conditional)</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Calculate each employee's <strong>bonus</strong>: the bonus equals 100% of their salary if the employee's id is <strong>odd</strong> and their name <strong>doesn't start with 'M'</strong>. Otherwise the bonus is 0.</p>
+<ul>
+<li>Return <code>employee_id</code> and <code>bonus</code>, ordered by <code>employee_id</code>.</li>
+</ul></div></div>
+<h2>Tables</h2>
+<p><strong>employees</strong></p>
+<table>
+<thead>
+<tr>
+<th>column</th>
+<th>type</th>
+<th>notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>employee_id</td>
+<td>INT</td>
+<td>primary key</td>
+</tr>
+<tr>
+<td>name</td>
+<td>VARCHAR</td>
+<td></td>
+</tr>
+<tr>
+<td>salary</td>
+<td>INT</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2>Example</h2>
+<p><strong>employees</strong></p>
+<table>
+<thead>
+<tr>
+<th>employee_id</th>
+<th>name</th>
+<th>salary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>Meir</td>
+<td>3000</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Michael</td>
+<td>3800</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Addilyn</td>
+<td>7400</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Juan</td>
+<td>6100</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Kannon</td>
+<td>7700</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Output</strong></p>
+<table>
+<thead>
+<tr>
+<th>employee_id</th>
+<th>bonus</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>0</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0</td>
+</tr>
+<tr>
+<td>7</td>
+<td>7400</td>
+</tr>
+<tr>
+<td>8</td>
+<td>0</td>
+</tr>
+<tr>
+<td>9</td>
+<td>7700</td>
+</tr>
+</tbody>
+</table>
+<p>Employee 3 has an odd id but his name starts with 'M'; employees 2 and 8 have even ids.</p>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Odd ids: <code>employee_id % 2 = 1</code>. Names starting with M: <code>name LIKE 'M%'</code>.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Combine both conditions in one CASE branch that returns <code>salary</code>, with <code>ELSE 0</code>.</p></div></details>
+<h2>Approach</h2>
+<details class="callout note"><summary>Approach</summary><div class="callout-body"><p>A searched CASE checks both rules together: <code>employee_id % 2 = 1 AND name NOT LIKE 'M%'</code> returns the salary, everything else returns 0. Sort by <code>employee_id</code>.</p>
+<p><strong>Time:</strong> O(n log n) for the sort.</p></div></details>
+<h2>Solution</h2>
+<details class="callout success"><summary>SQL (MySQL)</summary><div class="callout-body"><pre><code class="language-sql">SELECT employee_id,
+       CASE WHEN employee_id % 2 = 1 AND name NOT LIKE 'M%' THEN salary
+            ELSE 0 END AS bonus
+FROM employees
+ORDER BY employee_id;
+</code></pre></div></details>
+<hr />
+<p><a href="../dbms/dbms-144-instant-food-delivery.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-146-node-classification.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

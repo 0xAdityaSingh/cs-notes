@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Object Lifecycle · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="oops/oops-033-object-lifecycle.html" data-default="0"> Mark as done</label><h1>Object Lifecycle</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">OOPs</span> <span class="badge topic">Module 6: OOP Design and Lifecycle Management</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Every object goes through a <strong>lifecycle</strong>: it is <strong>created</strong> (memory allocated, constructor runs), <strong>used</strong>, and eventually <strong>destroyed</strong> (its memory reclaimed and any resources it holds released).</p>
+<p>The big difference between the two languages is <strong>who decides when destruction happens</strong>. In Java, objects live on the heap and the <strong>garbage collector</strong> reclaims them at some point after they become unreachable, so you can't rely on timing. In C++, the programmer controls it: local objects are destroyed <strong>deterministically</strong> at the end of their scope, which is what makes RAII possible.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Creation (Java):</strong> class loading and static initialisers run once; then <code>new</code> allocates memory, fields get defaults, the constructor chain runs (superclass first), and a reference is returned.</li>
+<li><strong>Reachability:</strong> an object stays alive while any chain of references from a GC root (stack variables, static fields) reaches it.</li>
+<li><strong>Garbage collection:</strong> unreachable objects are reclaimed automatically; generational collectors (young/old generations) make this cheap for short-lived objects.</li>
+<li><strong>finalize() is deprecated</strong> (unpredictable, slow, may never run). For non-memory resources use <strong>try-with-resources</strong> (<code>AutoCloseable</code>) or <code>java.lang.ref.Cleaner</code> as a safety net.</li>
+<li><strong>C++:</strong> stack objects die at scope end; heap objects die on <code>delete</code>, or automatically via <code>std::unique_ptr</code> / <code>std::shared_ptr</code>. Destructors run in <strong>reverse order of construction</strong>.</li>
+<li>Leaks still happen in Java: an object referenced from a long-lived collection or static field is never unreachable.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">stateDiagram-v2
+    direction LR
+    [*] --&gt; Created: new / constructor
+    Created --&gt; InUse: referenced
+    InUse --&gt; Unreachable: last reference dropped
+    Unreachable --&gt; Collected: GC reclaims memory (Java)
+    InUse --&gt; Destroyed: scope ends / delete (C++ destructor)
+    Collected --&gt; [*]
+    Destroyed --&gt; [*]
+</pre>
+<p>Deterministic cleanup in both languages: try-with-resources in Java, destructors in C++.</p>
+<p><strong>Java</strong></p>
+<pre><code class="language-java">class Resource implements AutoCloseable {
+    private final String name;
+
+    Resource(String name) {
+        this.name = name;
+        System.out.println(&quot;open &quot; + name);
+    }
+
+    @Override
+    public void close() { System.out.println(&quot;close &quot; + name); }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        try (Resource a = new Resource(&quot;A&quot;); Resource b = new Resource(&quot;B&quot;)) {
+            System.out.println(&quot;using A and B&quot;);
+        }   // closed in reverse order: B, then A
+    }
+}
+</code></pre>
+<p><strong>C++</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+
+class Resource {
+    std::string name;
+public:
+    explicit Resource(std::string n) : name(std::move(n)) { std::cout &lt;&lt; &quot;open &quot; &lt;&lt; name &lt;&lt; &quot;\n&quot;; }
+    ~Resource() { std::cout &lt;&lt; &quot;close &quot; &lt;&lt; name &lt;&lt; &quot;\n&quot;; }
+    Resource(const Resource&amp;) = delete;              // one owner per resource
+    Resource&amp; operator=(const Resource&amp;) = delete;
+};
+
+int main() {
+    {
+        Resource a(&quot;A&quot;);
+        Resource b(&quot;B&quot;);
+        std::cout &lt;&lt; &quot;using A and B\n&quot;;
+    }   // destructors run in reverse order of construction: B, then A
+}
+</code></pre>
+<p>Output (both):</p>
+<pre><code class="language-text">open A
+open B
+using A and B
+close B
+close A
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>When is a Java object eligible for garbage collection?</summary><div class="callout-body"><p>When it's no longer reachable from any GC root (live thread stacks, static fields, JNI references). Setting a reference to null only helps if that was the last path to the object; the GC then reclaims it at a time of its own choosing.</p></div></details>
+<details class="callout question"><summary>Why is finalize() deprecated?</summary><div class="callout-body"><p>There's no guarantee when, or even whether, it runs; it slows down allocation and collection; it can resurrect objects; and exceptions in it are ignored. Deterministic cleanup belongs in <code>close()</code> with try-with-resources, with <code>Cleaner</code> as an optional safety net.</p></div></details>
+<details class="callout question"><summary>Destructor vs garbage collection?</summary><div class="callout-body"><p>A C++ destructor runs at a known moment (end of scope or <code>delete</code>) and releases any resource, which enables RAII. Java's garbage collector only reclaims memory, at an unpredictable time, so other resources (files, sockets, locks) must be released explicitly.</p></div></details>
+<hr />
+<p><a href="../oops/oops-032-design-principles.html">← Prev</a> · <a href="../oops/00-oops-index.html">OOPs</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

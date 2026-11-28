@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sockets in Operating Systems · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-080-sockets-in-operating-systems.html" data-default="0"> Mark as done</label><h1>Sockets in Operating Systems</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 8: System Calls and Inter-Process Communication</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A <strong>socket</strong> is an endpoint for communication, identified (for network sockets) by an <strong>IP address + port</strong>. Sockets are the standard IPC for processes on <strong>different machines</strong>, and <strong>UNIX domain sockets</strong> provide fast local IPC on the same machine. To the program, a socket is just a <strong>file descriptor</strong>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Types: <code>SOCK_STREAM</code> (TCP: reliable, ordered byte stream) and <code>SOCK_DGRAM</code> (UDP: unreliable, message-based).</li>
+<li>Domains: <code>AF_INET</code> / <code>AF_INET6</code> (network), <code>AF_UNIX</code> (local, path-based, faster, can pass file descriptors).</li>
+<li>Server: <code>socket → bind → listen → accept → read/write → close</code>.</li>
+<li>Client: <code>socket → connect → read/write → close</code>.</li>
+<li>Bidirectional, unlike pipes.</li>
+<li>Scaling to many connections: non-blocking I/O with <code>select</code> / <code>poll</code> / <code>epoll</code> / <code>kqueue</code>.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">sequenceDiagram
+    participant S as Server
+    participant C as Client
+    S-&gt;&gt;S: socket(), bind(port 8080), listen()
+    C-&gt;&gt;C: socket()
+    C-&gt;&gt;S: connect()
+    S-&gt;&gt;S: accept() returns a new socket
+    C-&gt;&gt;S: write(request)
+    S-&gt;&gt;C: write(response)
+    C-&gt;&gt;S: close()
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is a socket?</summary><div class="callout-body"><p>An endpoint for bidirectional communication between processes, either over a network (identified by IP address and port) or locally (UNIX domain sockets), accessed through a file descriptor.</p></div></details>
+<details class="callout question"><summary>List the server-side socket calls in order.</summary><div class="callout-body"><p>socket(), bind(), listen(), accept(), then read/write (send/recv) on the accepted socket, and close().</p></div></details>
+<details class="callout question"><summary>Why use UNIX domain sockets instead of TCP on localhost?</summary><div class="callout-body"><p>They skip the network stack (no checksums, routing or TCP overhead), so they're faster, and they support passing file descriptors and checking peer credentials.</p></div></details>
+<hr />
+<p><a href="../os/os-079-signals-in-operating-systems.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-081-ipc-decision-guide.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

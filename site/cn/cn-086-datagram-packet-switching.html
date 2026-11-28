@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Datagram Packet Switching · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-086-datagram-packet-switching.html" data-default="0"> Mark as done</label><h1>Datagram Packet Switching</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 10: Switching Techniques</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Datagram packet switching</strong> is <strong>connectionless</strong>: there's no setup phase, and <strong>each packet is routed independently</strong> using the destination address in its header. Packets of the same message may take <strong>different paths</strong> and arrive <strong>out of order</strong>, so the receiver (or a higher layer like TCP) reorders them. The Internet's IP layer works this way.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>No connection setup or teardown; the first packet can go immediately.</li>
+<li>Every packet carries the <strong>full destination address</strong>; routers look it up in their <strong>forwarding table</strong> per packet.</li>
+<li>Routers keep <strong>no per-flow state</strong> → simple, scalable, robust.</li>
+<li>If a link or router fails, later packets are simply routed around it.</li>
+<li>Packets can arrive <strong>out of order</strong>, be <strong>duplicated</strong> or be <strong>lost</strong>; reliability is left to end hosts (TCP).</li>
+<li>Delay varies per packet (different paths and queues).</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart LR
+    A[Source] --&gt; R1((R1))
+    R1 --&gt;|&quot;P1, P3&quot;| R2((R2))
+    R1 --&gt;|&quot;P2&quot;| R3((R3))
+    R2 --&gt; R4((R4))
+    R3 --&gt; R4
+    R4 --&gt; B[Destination]
+</pre>
+<p>P2 takes a different route, so it can arrive after P3; TCP at the destination puts them back in order.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is datagram switching?</summary><div class="callout-body"><p>Connectionless packet switching where each packet carries the full destination address and is routed independently, with no path set up in advance.</p></div></details>
+<details class="callout question"><summary>Why can datagram packets arrive out of order?</summary><div class="callout-body"><p>Each packet is routed independently, so packets may take different paths with different delays, or be queued differently at the same router.</p></div></details>
+<details class="callout question"><summary>Advantages of the datagram approach?</summary><div class="callout-body"><p>No setup delay, no per-connection state in routers, and resilience: if a router fails, packets are routed around it without re-establishing anything.</p></div></details>
+<hr />
+<p><a href="../cn/cn-085-packet-switching.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-087-virtual-circuit-packet-switching.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

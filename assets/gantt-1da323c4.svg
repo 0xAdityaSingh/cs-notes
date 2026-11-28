@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 140" width="600" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<text x="60" y="35.0" font-size="14" fill="#94a3b8" text-anchor="end">slot 1</text>
+<rect x="71.0" y="10" width="289.42857142857144" height="40" rx="6" fill="#8b5cf6"/>
+<text x="215.71428571428572" y="35.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">R1</text>
+<rect x="435.28571428571433" y="10" width="143.71428571428567" height="40" rx="6" fill="#0ea5e9"/>
+<text x="507.14285714285717" y="35.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">R5</text>
+<text x="60" y="85.0" font-size="14" fill="#94a3b8" text-anchor="end">slot 2</text>
+<rect x="143.85714285714286" y="60" width="143.7142857142857" height="40" rx="6" fill="#22c55e"/>
+<text x="215.71428571428572" y="85.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">R2</text>
+<rect x="289.57142857142856" y="60" width="216.5714285714286" height="40" rx="6" fill="#eab308"/>
+<text x="397.8571428571429" y="85.0" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">R4</text>
+<line x1="70" y1="102" x2="580.0" y2="102" stroke="#94a3b8"/>
+<line x1="70.0" y1="100" x2="70.0" y2="107" stroke="#94a3b8"/>
+<text x="70.0" y="122" font-size="12" fill="#94a3b8" text-anchor="middle">0 s</text>
+<line x1="142.85714285714286" y1="100" x2="142.85714285714286" y2="107" stroke="#94a3b8"/>
+<text x="142.85714285714286" y="122" font-size="12" fill="#94a3b8" text-anchor="middle">1 s</text>
+<line x1="288.57142857142856" y1="100" x2="288.57142857142856" y2="107" stroke="#94a3b8"/>
+<text x="288.57142857142856" y="122" font-size="12" fill="#94a3b8" text-anchor="middle">3 s</text>
+<line x1="361.42857142857144" y1="100" x2="361.42857142857144" y2="107" stroke="#94a3b8"/>
+<text x="361.42857142857144" y="122" font-size="12" fill="#94a3b8" text-anchor="middle">4 s</text>
+<line x1="434.28571428571433" y1="100" x2="434.28571428571433" y2="107" stroke="#94a3b8"/>
+<text x="434.28571428571433" y="122" font-size="12" fill="#94a3b8" text-anchor="middle">5 s</text>
+<line x1="507.14285714285717" y1="100" x2="507.14285714285717" y2="107" stroke="#94a3b8"/>
+<text x="507.14285714285717" y="122" font-size="12" fill="#94a3b8" text-anchor="middle">6 s</text>
+<line x1="580.0" y1="100" x2="580.0" y2="107" stroke="#94a3b8"/>
+<text x="580.0" y="122" font-size="12" fill="#94a3b8" text-anchor="middle">7 s</text>
+</svg>

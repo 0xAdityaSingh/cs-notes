@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sliding Window Log - Rate Limiting Algo · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-136-sliding-window-log-rate-limiting-algo.html" data-default="0"> Mark as done</label><h1>Sliding Window Log - Rate Limiting Algo</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 14: Network Performance</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The <strong>sliding window log</strong> stores the <strong>timestamp of every accepted request</strong> per client. For each new request it removes timestamps older than one window, and allows the request only if fewer than <code>limit</code> timestamps remain. This enforces the limit over <strong>any</strong> rolling window exactly, with no boundary bursts.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Exact: at most <code>limit</code> requests in any window-length interval.</li>
+<li>Memory: O(limit) timestamps per key, which is expensive for high limits or many clients.</li>
+<li>Time: amortised O(1) with a deque (pop expired from the front).</li>
+<li>Variant choice: this version logs only accepted requests; logging rejected ones too punishes clients that keep retrying.</li>
+<li>Redis implementation: a sorted set per key (<code>ZREMRANGEBYSCORE</code>, <code>ZCARD</code>, <code>ZADD</code>).</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-cpp">#include &lt;deque&gt;
+
+class SlidingLogLimiter {
+    int limit;
+    long long window;
+    std::deque&lt;long long&gt; log;  // timestamps of accepted requests
+public:
+    SlidingLogLimiter(int limit, long long window) : limit(limit), window(window) {}
+    bool allow(long long now) {
+        while (!log.empty() &amp;&amp; log.front() &lt;= now - window) log.pop_front();  // drop expired
+        if ((int)log.size() &lt; limit) { log.push_back(now); return true; }
+        return false;
+    }
+};
+</code></pre>
+<p><strong>Trace:</strong> limit 3 per 10 seconds, the same boundary burst that fooled the fixed window.</p>
+<table>
+<thead>
+<tr>
+<th>Time (s)</th>
+<th>7</th>
+<th>8</th>
+<th>9</th>
+<th>10</th>
+<th>11</th>
+<th>12</th>
+<th>17</th>
+<th>18</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Log before check</td>
+<td>–</td>
+<td>7</td>
+<td>7, 8</td>
+<td>7, 8, 9</td>
+<td>7, 8, 9</td>
+<td>7, 8, 9</td>
+<td>8, 9</td>
+<td>9, 17</td>
+</tr>
+<tr>
+<td>Result</td>
+<td>allow</td>
+<td>allow</td>
+<td>allow</td>
+<td>reject</td>
+<td>reject</td>
+<td>reject</td>
+<td>allow</td>
+<td>allow</td>
+</tr>
+</tbody>
+</table>
+<p>At 17 the entry for 7 has expired (7 ≤ 17 − 10), so there's room again.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How does the sliding window log work?</summary><div class="callout-body"><p>It keeps a log of request timestamps per client. On each request it discards timestamps older than the window and allows the request only if the remaining count is below the limit, then records the new timestamp.</p></div></details>
+<details class="callout question"><summary>What is its advantage over the fixed window counter?</summary><div class="callout-body"><p>It's exact over every rolling window, so there are no boundary bursts.</p></div></details>
+<details class="callout question"><summary>What is its disadvantage?</summary><div class="callout-body"><p>Memory: it stores a timestamp for every request in the window, so it scales poorly for large limits or huge numbers of clients.</p></div></details>
+<hr />
+<p><a href="../cn/cn-135-fixed-window-counter-rate-limiting-algo.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-137-sliding-window-counter-rate-limiting-algo.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

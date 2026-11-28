@@ -1,0 +1,56 @@
+filters:
+  and:
+    - course == "Computer Networks"
+formulas:
+  topic: file.asLink(title)
+properties:
+  note.order:
+    displayName: "#"
+  formula.topic:
+    displayName: Topic
+  note.difficulty:
+    displayName: Difficulty
+  note.status:
+    displayName: Status
+  note.module_name:
+    displayName: Module
+views:
+  - type: table
+    name: All
+    groupBy:
+      property: module
+      direction: ASC
+    order:
+      - order
+      - formula.topic
+      - difficulty
+      - status
+    sort:
+      - property: order
+        direction: ASC
+  - type: table
+    name: To Do
+    filters:
+      and:
+        - status == "todo"
+    order:
+      - order
+      - formula.topic
+      - module_name
+      - difficulty
+    sort:
+      - property: order
+        direction: ASC
+  - type: table
+    name: Done
+    filters:
+      and:
+        - status != "todo"
+    order:
+      - order
+      - formula.topic
+      - module_name
+      - difficulty
+    sort:
+      - property: order
+        direction: ASC

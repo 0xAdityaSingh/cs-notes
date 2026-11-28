@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IPv6 Datagram · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-043-ipv6-datagram.html" data-default="0"> Mark as done</label><h1>IPv6 Datagram</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 5: Network Layer: IP Addressing</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The <strong>IPv6 datagram</strong> has a <strong>fixed 40-byte base header</strong> with only eight fields, which makes routing faster. Optional information moves into <strong>extension headers</strong> chained after the base header through the <strong>Next Header</strong> field.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Fields: <strong>Version</strong> (6), <strong>Traffic Class</strong> (QoS), <strong>Flow Label</strong> (identifies a flow), <strong>Payload Length</strong>, <strong>Next Header</strong>, <strong>Hop Limit</strong> (like TTL), <strong>Source</strong> and <strong>Destination</strong> (128 bits each).</li>
+<li><strong>No header checksum</strong> (link and transport layers already check errors).</li>
+<li><strong>No fragmentation fields:</strong> only the source host fragments, using a Fragment extension header; routers drop oversized packets and send ICMPv6 Packet Too Big (path MTU discovery).</li>
+<li>Extension headers: Hop-by-Hop Options, Routing, Fragment, Destination Options, Authentication (AH), ESP.</li>
+<li>Minimum link MTU is <strong>1,280 bytes</strong>.</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Bits</th>
+<th>IPv4 equivalent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Version</td>
+<td>4</td>
+<td>Version</td>
+</tr>
+<tr>
+<td>Traffic Class</td>
+<td>8</td>
+<td>DSCP / ECN</td>
+</tr>
+<tr>
+<td>Flow Label</td>
+<td>20</td>
+<td>(none)</td>
+</tr>
+<tr>
+<td>Payload Length</td>
+<td>16</td>
+<td>Total Length (minus header)</td>
+</tr>
+<tr>
+<td>Next Header</td>
+<td>8</td>
+<td>Protocol</td>
+</tr>
+<tr>
+<td>Hop Limit</td>
+<td>8</td>
+<td>TTL</td>
+</tr>
+<tr>
+<td>Source Address</td>
+<td>128</td>
+<td>Source (32)</td>
+</tr>
+<tr>
+<td>Destination Address</td>
+<td>128</td>
+<td>Destination (32)</td>
+</tr>
+</tbody>
+</table>
+<pre class="mermaid">flowchart LR
+    B[&quot;IPv6 base header (Next Header = 44)&quot;] --&gt; F[&quot;Fragment header (Next Header = 6)&quot;]
+    F --&gt; T[TCP segment]
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How big is the IPv6 header?</summary><div class="callout-body"><p>The base header is a fixed 40 bytes; optional data goes into extension headers that follow it.</p></div></details>
+<details class="callout question"><summary>Which IPv4 header fields were removed in IPv6?</summary><div class="callout-body"><p>Header length (IHL), header checksum, and the identification/flags/fragment offset fields (fragmentation moved to an extension header), plus options (moved to extension headers).</p></div></details>
+<details class="callout question"><summary>Who fragments packets in IPv6?</summary><div class="callout-body"><p>Only the source host. Routers never fragment; they drop packets that are too big and send an ICMPv6 Packet Too Big message so the source can adjust.</p></div></details>
+<hr />
+<p><a href="../cn/cn-042-ipv6-introduction.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-044-ipv6-over-ipv4.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

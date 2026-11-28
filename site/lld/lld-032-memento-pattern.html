@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memento Pattern · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-032-memento-pattern.html" data-default="0"> Mark as done</label><h1>Memento Pattern</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 6: Behavioural Design Patterns</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The <strong>Memento</strong> pattern <strong>captures an object's internal state as a snapshot</strong> so it can be <strong>restored later</strong>, without exposing the object's internals to whoever stores the snapshot. It's the standard way to implement undo, checkpoints and save games.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Participants: <strong>Originator</strong> (creates and restores mementos), <strong>Memento</strong> (opaque snapshot), <strong>Caretaker</strong> (stores mementos, never inspects them).</li>
+<li>Preserves <strong>encapsulation</strong>: only the originator reads the memento's contents.</li>
+<li>Undo = caretaker pops the last memento and asks the originator to restore it.</li>
+<li>Memento (store whole state) vs Command undo (store the inverse action): Memento is simpler, Command uses less memory.</li>
+<li>Pitfall: snapshots of large state are <strong>expensive in memory</strong>; limit history or store diffs.</li>
+<li>Mementos should be <strong>immutable</strong>.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Problem:</strong> a game must save checkpoints and roll the player back on death, without the save system knowing the player's fields.</p>
+<pre class="mermaid">classDiagram
+    class Player {
+        -level int
+        -health int
+        -position string
+        +save() Memento
+        +restore(Memento)
+    }
+    class Memento {
+        -level int
+        -health int
+        -position string
+    }
+    class SaveManager {
+        -checkpoints stack~Memento~
+        +checkpoint(Player)
+        +rollback(Player)
+    }
+    Player ..&gt; Memento : creates
+    SaveManager o-- Memento : stores
+</pre>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;stack&gt;
+#include &lt;string&gt;
+using namespace std;
+
+class Player {
+    int level = 1, health = 100;
+    string position = &quot;start&quot;;
+public:
+    class Memento {                  // only Player can read it
+        friend class Player;
+        int level, health; string position;
+        Memento(int l, int h, string p) : level(l), health(h), position(move(p)) {}
+    };
+    Memento save() const { return Memento(level, health, position); }
+    void restore(const Memento&amp; m) { level = m.level; health = m.health; position = m.position; }
+    void play(int dl, int dh, const string&amp; pos) { level += dl; health += dh; position = pos; }
+    void show() const { cout &lt;&lt; &quot;level &quot; &lt;&lt; level &lt;&lt; &quot;, hp &quot; &lt;&lt; health &lt;&lt; &quot;, at &quot; &lt;&lt; position &lt;&lt; endl; }
+};
+
+class SaveManager {
+    stack&lt;Player::Memento&gt; checkpoints;
+public:
+    void checkpoint(const Player&amp; p) { checkpoints.push(p.save()); }
+    void rollback(Player&amp; p) {
+        if (checkpoints.empty()) return;
+        p.restore(checkpoints.top());
+        checkpoints.pop();
+    }
+};
+
+int main() {
+    Player hero;
+    SaveManager saves;
+    hero.play(1, -10, &quot;forest&quot;);  hero.show();
+    saves.checkpoint(hero);
+    hero.play(1, -95, &quot;dragon lair&quot;); hero.show();
+    saves.rollback(hero);         hero.show();   // back to the forest checkpoint
+}
+</code></pre>
+<p><strong>When to use:</strong> undo, checkpoints, transactions that may need rollback. <strong>Pitfalls:</strong> memory cost of many large snapshots; restoring must keep invariants consistent.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What are the three roles in the Memento pattern?</summary><div class="callout-body"><p>Originator (the object whose state is saved; creates and restores mementos), Memento (the opaque snapshot), and Caretaker (keeps mementos, e.g. an undo stack, but never inspects or changes them).</p></div></details>
+<details class="callout question"><summary>How does Memento preserve encapsulation?</summary><div class="callout-body"><p>The memento's state is accessible only to the originator (e.g. private fields with a friend declaration or a nested class), so the caretaker can store and return snapshots without seeing or depending on the originator's internals.</p></div></details>
+<details class="callout question"><summary>Memento vs Command for undo?</summary><div class="callout-body"><p>Memento saves the full (or partial) state before a change and restores it, which is simple and general but memory-heavy. Command saves just enough to reverse each action, which is lighter but each command must implement a correct undo.</p></div></details>
+<hr />
+<p><a href="../lld/lld-031-mediator-pattern.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-033-multithreading-and-concurrency.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

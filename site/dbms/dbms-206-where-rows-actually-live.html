@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where Rows Actually Live · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-206-where-rows-actually-live.html" data-default="0"> Mark as done</label><h1>Where Rows Actually Live</h1>
+<p><span class="badge pro">Pro</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 17: Data Storage, Keys, and Query Optimization</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>In InnoDB, every table <strong>is a B+ tree ordered by its primary key</strong> (the <strong>clustered index</strong>). The leaf pages hold the <strong>complete rows</strong>. Every <strong>secondary index</strong> is another B+ tree whose leaves hold the indexed columns plus the row's <strong>primary key</strong>. Looking up a row by a secondary index is therefore two tree walks: find the PK in the secondary index, then find the row in the clustered index.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>If you don't define a PK, InnoDB uses the first <code>NOT NULL UNIQUE</code> index, else a hidden 6-byte row id.</li>
+<li>Leaf pages of the clustered index are linked in PK order → range scans on the PK are sequential.</li>
+<li>Secondary index lookup = <strong>index search → PK → clustered index search</strong> (the extra step is a "bookmark lookup").</li>
+<li>A <strong>covering index</strong> contains every column the query needs, so the second lookup is skipped (<code>Using index</code> in EXPLAIN).</li>
+<li>Pages are 16 KB and kept ~15/16 full on sequential inserts; large TEXT/BLOB values move to <strong>overflow pages</strong>.</li>
+<li>Contrast: PostgreSQL stores rows in a <strong>heap</strong>, and all indexes point to the row's physical location (ctid).</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-sql">CREATE TABLE users (
+    id    BIGINT PRIMARY KEY,      -- clustered index
+    email VARCHAR(100),
+    city  VARCHAR(50),
+    INDEX idx_city (city)          -- secondary: (city, id)
+);
+
+SELECT * FROM users WHERE city = 'Pune';
+-- idx_city finds the ids for Pune, then each id is looked up in the clustered index
+
+SELECT id FROM users WHERE city = 'Pune';
+-- covered: idx_city already holds city and id
+</code></pre>
+<pre class="mermaid">flowchart LR
+    subgraph SEC[&quot;Secondary index idx_city (leaf: city, id)&quot;]
+        S1[&quot;Mumbai, 7&quot;]
+        S2[&quot;Pune, 3&quot;]
+        S3[&quot;Pune, 9&quot;]
+    end
+    subgraph CL[&quot;Clustered index (leaf: full rows, ordered by id)&quot;]
+        C1[&quot;3, a@x.com, Pune&quot;]
+        C2[&quot;7, b@x.com, Mumbai&quot;]
+        C3[&quot;9, c@x.com, Pune&quot;]
+    end
+    S2 --&gt;|&quot;id = 3&quot;| C1
+    S3 --&gt;|&quot;id = 9&quot;| C3
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Where are rows physically stored in InnoDB?</summary><div class="callout-body"><p>In the leaf pages of the clustered index, the B+ tree ordered by the primary key. The table data and the primary key index are the same structure.</p></div></details>
+<details class="callout question"><summary>What do InnoDB secondary index leaves contain?</summary><div class="callout-body"><p>The indexed column values plus the primary key of the row. To fetch other columns, InnoDB looks the PK up in the clustered index.</p></div></details>
+<details class="callout question"><summary>What is a covering index and why is it faster?</summary><div class="callout-body"><p>An index that contains all the columns a query needs. The query is answered from the index alone, skipping the extra clustered-index lookup per row; EXPLAIN shows <code>Using index</code>.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-205-storage-keys-and-query-performance.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-207-how-a-b-tree-is-built-with-data.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

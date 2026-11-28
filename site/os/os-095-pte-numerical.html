@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PTE Numerical · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-095-pte-numerical.html" data-default="0"> Mark as done</label><h1>PTE Numerical</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 10: Paging and Virtual Memory in Operating System</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>PTE numericals ask you to work out <strong>bit splits</strong> and <strong>page table sizes</strong> from the address size, page size and physical memory size. The key formulas: <strong>offset bits = log₂(page size)</strong>, <strong>page number bits = logical address bits − offset bits</strong>, <strong>frame bits = physical address bits − offset bits</strong>, and <strong>page table size = number of pages × PTE size</strong>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Number of pages = 2^(logical bits) / page size.</li>
+<li>Number of frames = physical memory / page size.</li>
+<li>Minimum PTE size ≥ frame number bits + control bits (round up to bytes).</li>
+<li>Page table size = number of entries × PTE size.</li>
+<li>Always convert sizes to powers of two: 1 KB = 2¹⁰, 4 KB = 2¹², 1 MB = 2²⁰, 1 GB = 2³⁰.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Given:</strong> 32-bit logical address, page size 4 KB, physical memory 1 GB, PTE = 4 bytes.</p>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Calculation</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Offset bits</td>
+<td>log₂(4 KB) = log₂(2¹²)</td>
+<td><strong>12</strong></td>
+</tr>
+<tr>
+<td>Page number bits</td>
+<td>32 − 12</td>
+<td><strong>20</strong></td>
+</tr>
+<tr>
+<td>Pages per process</td>
+<td>2²⁰</td>
+<td><strong>1,048,576</strong></td>
+</tr>
+<tr>
+<td>Physical address bits</td>
+<td>log₂(2³⁰)</td>
+<td><strong>30</strong></td>
+</tr>
+<tr>
+<td>Frame number bits</td>
+<td>30 − 12</td>
+<td><strong>18</strong></td>
+</tr>
+<tr>
+<td>Page table size</td>
+<td>2²⁰ × 4 B</td>
+<td><strong>4 MB per process</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The 18-bit frame number fits easily in a 4-byte PTE, leaving 14 bits for valid, dirty, protection and other flags.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>For a 32-bit address and 4 KB pages, how many bits are the page number and offset?</summary><div class="callout-body"><p>Offset = 12 bits (2¹² = 4096); page number = 32 − 12 = 20 bits.</p></div></details>
+<details class="callout question"><summary>How big is a single-level page table for 2²⁰ pages with 4-byte entries?</summary><div class="callout-body"><p>2²⁰ × 4 bytes = 4 MB per process.</p></div></details>
+<details class="callout question"><summary>How many frames does 512 MB of RAM with 4 KB pages have?</summary><div class="callout-body"><p>2²⁹ / 2¹² = 2¹⁷ = 131,072 frames, needing a 17-bit frame number.</p></div></details>
+<hr />
+<p><a href="../os/os-094-pages-frames-page-tables-and-ptes.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-096-multilevel-paging.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

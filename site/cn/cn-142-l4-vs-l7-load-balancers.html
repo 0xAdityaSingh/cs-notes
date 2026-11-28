@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L4 vs L7 Load Balancers · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-142-l4-vs-l7-load-balancers.html" data-default="0"> Mark as done</label><h1>L4 vs L7 Load Balancers</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 14: Network Performance</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>An <strong>L4 load balancer</strong> works at the <strong>transport layer</strong>: it sees IP addresses and TCP/UDP ports and forwards connections without reading the payload. An <strong>L7 load balancer</strong> works at the <strong>application layer</strong>: it terminates the connection, reads the HTTP request (URL, headers, cookies) and can route on content.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>L4:</strong> fast, low overhead, protocol-agnostic (any TCP/UDP), can't see URLs; often passes TLS through untouched.</li>
+<li><strong>L7:</strong> content-based routing (<code>/api</code> → API servers, <code>/images</code> → image servers), header and cookie rules, retries, TLS termination, compression, caching, WAF.</li>
+<li>L7 needs more CPU, since it parses every request and usually decrypts TLS.</li>
+<li>L7 balances <strong>per request</strong> (HTTP/2 streams can go to different backends); L4 balances <strong>per connection</strong>.</li>
+<li>Examples: L4 = AWS NLB, LVS, HAProxy in TCP mode; L7 = AWS ALB, nginx, Envoy, HAProxy in HTTP mode.</li>
+<li>Common pattern: L4 in front for scale, L7 behind it for smart routing.</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>L4 load balancer</th>
+<th>L7 load balancer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OSI layer</td>
+<td>Transport (TCP/UDP)</td>
+<td>Application (HTTP, gRPC)</td>
+</tr>
+<tr>
+<td>Routing decision</td>
+<td>IP + port</td>
+<td>URL, headers, cookies, method</td>
+</tr>
+<tr>
+<td>Sees payload?</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>TLS</td>
+<td>Usually passthrough</td>
+<td>Usually terminates</td>
+</tr>
+<tr>
+<td>Granularity</td>
+<td>Per connection</td>
+<td>Per request</td>
+</tr>
+<tr>
+<td>Speed / cost</td>
+<td>Faster, cheaper</td>
+<td>More CPU, more features</td>
+</tr>
+<tr>
+<td>Examples</td>
+<td>AWS NLB, LVS</td>
+<td>AWS ALB, nginx, Envoy</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Difference between L4 and L7 load balancing?</summary><div class="callout-body"><p>L4 load balancers route by IP and port at the transport layer without inspecting content; L7 load balancers parse application-layer data (HTTP URL, headers, cookies) and can route by content.</p></div></details>
+<details class="callout question"><summary>When would you choose an L4 load balancer?</summary><div class="callout-body"><p>For very high throughput or low latency, non-HTTP protocols, or when TLS must pass through end-to-end to the backends.</p></div></details>
+<details class="callout question"><summary>Why can an L7 load balancer balance HTTP/2 better than an L4 one?</summary><div class="callout-body"><p>HTTP/2 multiplexes many requests on one long-lived connection. An L4 balancer pins the whole connection to one backend, while an L7 balancer can spread the individual requests across backends.</p></div></details>
+<hr />
+<p><a href="../cn/cn-141-load-balancing-fundamentals.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-143-load-balancing-algorithms.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

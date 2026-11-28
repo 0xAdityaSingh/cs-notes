@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Types of Locking Mechanism · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-065-types-of-locking-mechanism.html" data-default="0"> Mark as done</label><h1>Types of Locking Mechanism</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 13: Interview Problems (Part-3)</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>When several requests modify the same data (a wallet balance, a seat, a stock count), you need a <strong>locking strategy</strong>. <strong>Pessimistic locking</strong> locks the data <strong>before</strong> reading it, assuming conflicts are likely. <strong>Optimistic locking</strong> reads freely and <strong>checks at write time</strong> (via a version number) that nobody else changed the data, retrying if they did. Locks also differ in <strong>granularity</strong> (row vs table) and <strong>scope</strong> (single process vs distributed).</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Pessimistic:</strong> <code>SELECT ... FOR UPDATE</code>, mutexes. Safe under heavy contention, but holds locks longer and can deadlock.</li>
+<li><strong>Optimistic:</strong> <code>UPDATE ... SET balance = ?, version = version + 1 WHERE id = ? AND version = ?</code>; 0 rows updated means a conflict, so retry. Great when conflicts are rare.</li>
+<li><strong>Row lock vs table lock:</strong> row locks allow concurrency on other rows; table locks are simpler but serialize everything.</li>
+<li><strong>Shared (read) vs exclusive (write) locks:</strong> many readers or one writer.</li>
+<li><strong>Distributed locks:</strong> across services or machines, e.g. Redis (<code>SET key value NX PX ttl</code>) or ZooKeeper / etcd; always use a TTL and a <strong>fencing token</strong> so a stale holder can't write.</li>
+<li><strong>Avoid deadlock:</strong> acquire multiple locks in a <strong>global order</strong> (e.g. by id), keep critical sections short, use timeouts.</li>
+<li>Choose: hot contended rows → pessimistic; mostly-independent updates → optimistic.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart LR
+    A[Read row + version] --&gt; B[Compute new value]
+    B --&gt; C{&quot;UPDATE ... WHERE version = old&quot;}
+    C --&gt;|1 row updated| D[Success]
+    C --&gt;|0 rows: someone else won| A
+</pre>
+<p>Both strategies in one runnable program: a pessimistic, deadlock-free transfer with <code>std::scoped_lock</code>, and an optimistic counter with a version-check retry loop.</p>
+<pre><code class="language-cpp">#include &lt;atomic&gt;
+#include &lt;iostream&gt;
+#include &lt;mutex&gt;
+#include &lt;thread&gt;
+#include &lt;vector&gt;
+
+struct Account {
+    int id;
+    long balance;
+    std::mutex m;
+};
+
+// Pessimistic: lock both accounts. scoped_lock acquires them with a
+// deadlock-avoidance algorithm, so A-&gt;B and B-&gt;A in parallel can't deadlock.
+bool transfer(Account&amp; from, Account&amp; to, long amount) {
+    std::scoped_lock lock(from.m, to.m);
+    if (from.balance &lt; amount) return false;
+    from.balance -= amount;
+    to.balance += amount;
+    return true;
+}
+
+// Optimistic: value and version packed together; write only if nobody changed it.
+struct Versioned {
+    long value;
+    long version;
+};
+
+std::atomic&lt;Versioned&gt; stock{Versioned{100, 0}};
+std::atomic&lt;int&gt; retries{0};
+
+bool buy(long qty) {
+    Versioned cur = stock.load();
+    while (true) {
+        if (cur.value &lt; qty) return false;
+        Versioned next{cur.value - qty, cur.version + 1};
+        if (stock.compare_exchange_weak(cur, next)) return true;  // version matched
+        retries++;  // someone else updated first: cur now holds the fresh value, retry
+    }
+}
+
+int main() {
+    Account a{1, 1000, {}}, b{2, 1000, {}};
+    std::vector&lt;std::thread&gt; ts;
+    for (int i = 0; i &lt; 4; i++) {
+        ts.emplace_back([&amp;] { for (int k = 0; k &lt; 1000; k++) transfer(a, b, 1); });
+        ts.emplace_back([&amp;] { for (int k = 0; k &lt; 1000; k++) transfer(b, a, 1); });
+    }
+    for (auto&amp; t : ts) t.join();
+    std::cout &lt;&lt; &quot;A=&quot; &lt;&lt; a.balance &lt;&lt; &quot; B=&quot; &lt;&lt; b.balance
+              &lt;&lt; &quot; total=&quot; &lt;&lt; a.balance + b.balance &lt;&lt; std::endl;  // total stays 2000
+
+    std::vector&lt;std::thread&gt; buyers;
+    std::atomic&lt;int&gt; sold{0};
+    for (int i = 0; i &lt; 8; i++)
+        buyers.emplace_back([&amp;] { for (int k = 0; k &lt; 20; k++) if (buy(1)) sold++; });
+    for (auto&amp; t : buyers) t.join();
+    std::cout &lt;&lt; &quot;sold=&quot; &lt;&lt; sold &lt;&lt; &quot; left=&quot; &lt;&lt; stock.load().value
+              &lt;&lt; &quot; version=&quot; &lt;&lt; stock.load().version &lt;&lt; std::endl;  // sold=100 left=0
+    return (a.balance + b.balance == 2000 &amp;&amp; sold == 100) ? 0 : 1;
+}
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Optimistic vs pessimistic locking: when do you use each?</summary><div class="callout-body"><p>Pessimistic locking (lock before read) suits high-contention data where conflicts are common, like a popular seat or a hot wallet, because retries would waste work. Optimistic locking (version check at write) suits low-contention data: no locks are held while working, and the rare conflict is handled by retrying.</p></div></details>
+<details class="callout question"><summary>How do you implement optimistic locking in SQL?</summary><div class="callout-body"><p>Add a version column. Read the row and its version, then <code>UPDATE t SET ..., version = version + 1 WHERE id = ? AND version = ?</code>. If the update affects 0 rows, another transaction changed it first, so re-read and retry (or report a conflict).</p></div></details>
+<details class="callout question"><summary>What can go wrong with a Redis-based distributed lock?</summary><div class="callout-body"><p>The holder can pause (GC, network) past the TTL, the lock expires, another client acquires it, and both write. Use short critical sections, a TTL, release only if you still own the lock (compare the stored token), and fencing tokens checked by the storage layer to reject stale writers.</p></div></details>
+<hr />
+<p><a href="../lld/lld-064-digital-wallet-design.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-066-digital-wallet-code.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

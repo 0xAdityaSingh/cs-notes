@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exception Handling · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="oops/oops-029-exception-handling.html" data-default="0"> Mark as done</label><h1>Exception Handling</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">OOPs</span> <span class="badge topic">Module 5: Advance Programming in OOPS</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>An <strong>exception</strong> signals that something went wrong and transfers control from the point of failure to the nearest matching <strong>handler</strong>, unwinding the call stack on the way. This separates the normal path from error handling and stops errors from being silently ignored.</p>
+<p>Java splits exceptions into <strong>checked</strong> (the compiler forces you to catch or declare them) and <strong>unchecked</strong> (<code>RuntimeException</code> and its subclasses). C++ has only unchecked exceptions and relies on <strong>RAII</strong> (destructors) for cleanup instead of <code>finally</code>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Java hierarchy: <code>Throwable</code> → <code>Error</code> (JVM problems, don't catch) and <code>Exception</code> → checked exceptions, plus <code>RuntimeException</code> (unchecked).</li>
+<li><strong>Checked:</strong> recoverable conditions the caller should plan for (<code>IOException</code>, custom business errors); must be caught or declared with <code>throws</code>.</li>
+<li><strong>Unchecked:</strong> programming bugs (<code>NullPointerException</code>, <code>IllegalArgumentException</code>); no declaration needed.</li>
+<li><code>try</code> / <code>catch</code> / <code>finally</code>: <code>finally</code> runs whether or not an exception occurred. <strong>try-with-resources</strong> closes <code>AutoCloseable</code> objects automatically.</li>
+<li>C++: throw any type (prefer classes derived from <code>std::exception</code>), catch by <strong>const reference</strong>, and let destructors do the cleanup (RAII).</li>
+<li>Good practice: throw specific exception types, include useful messages, don't swallow exceptions, and don't use exceptions for normal control flow.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">classDiagram
+    Throwable &lt;|-- Error
+    Throwable &lt;|-- Exception
+    Exception &lt;|-- RuntimeException
+    Exception &lt;|-- IOException
+    Exception &lt;|-- InsufficientFundsException
+    RuntimeException &lt;|-- IllegalArgumentException
+    RuntimeException &lt;|-- NullPointerException
+</pre>
+<p>A custom <strong>checked</strong> exception for a business rule:</p>
+<p><strong>Java</strong></p>
+<pre><code class="language-java">class InsufficientFundsException extends Exception {        // checked: callers must handle or declare it
+    InsufficientFundsException(String msg) { super(msg); }
+}
+
+class Account {
+    private int balance;
+    Account(int balance) { this.balance = balance; }
+
+    void withdraw(int amount) throws InsufficientFundsException {
+        if (amount &lt;= 0) throw new IllegalArgumentException(&quot;amount must be positive&quot;);   // unchecked
+        if (amount &gt; balance)
+            throw new InsufficientFundsException(&quot;insufficient funds: balance &quot; + balance + &quot;, requested &quot; + amount);
+        balance -= amount;
+        System.out.println(&quot;Withdrew &quot; + amount + &quot;, balance &quot; + balance);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Account acc = new Account(100);
+        try {
+            acc.withdraw(30);
+            acc.withdraw(100);
+        } catch (InsufficientFundsException e) {
+            System.out.println(&quot;Error: &quot; + e.getMessage());
+        } finally {
+            System.out.println(&quot;done&quot;);
+        }
+    }
+}
+</code></pre>
+<p><strong>C++</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+#include &lt;string&gt;
+
+class InsufficientFunds : public std::runtime_error {
+public:
+    using std::runtime_error::runtime_error;
+};
+
+class Account {
+    int balance;
+public:
+    explicit Account(int b) : balance(b) {}
+
+    void withdraw(int amount) {
+        if (amount &lt;= 0) throw std::invalid_argument(&quot;amount must be positive&quot;);
+        if (amount &gt; balance)
+            throw InsufficientFunds(&quot;insufficient funds: balance &quot; + std::to_string(balance) +
+                                    &quot;, requested &quot; + std::to_string(amount));
+        balance -= amount;
+        std::cout &lt;&lt; &quot;Withdrew &quot; &lt;&lt; amount &lt;&lt; &quot;, balance &quot; &lt;&lt; balance &lt;&lt; &quot;\n&quot;;
+    }
+};
+
+struct Finally {   // C++ has no finally: a destructor runs on every exit path (RAII)
+    ~Finally() { std::cout &lt;&lt; &quot;done\n&quot;; }
+};
+
+int main() {
+    Account acc(100);
+    Finally f;     // runs when main returns, after the handler below
+    try {
+        acc.withdraw(30);
+        acc.withdraw(100);
+    } catch (const InsufficientFunds&amp; e) {
+        std::cout &lt;&lt; &quot;Error: &quot; &lt;&lt; e.what() &lt;&lt; &quot;\n&quot;;
+    }
+}
+</code></pre>
+<p>Output (both):</p>
+<pre><code class="language-text">Withdrew 30, balance 70
+Error: insufficient funds: balance 70, requested 100
+done
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Checked vs unchecked exceptions in Java?</summary><div class="callout-body"><p>Checked exceptions extend <code>Exception</code> (but not <code>RuntimeException</code>) and must be caught or declared with <code>throws</code>; they represent recoverable conditions like I/O failures. Unchecked exceptions extend <code>RuntimeException</code>, don't need declaring, and usually indicate programming errors like null dereferences or bad arguments.</p></div></details>
+<details class="callout question"><summary>Does finally always run?</summary><div class="callout-body"><p>It runs after the try block whether it completes normally, returns, or throws, including when a catch block itself throws. The exceptions are the JVM exiting (<code>System.exit</code>), the thread being killed, or the machine crashing.</p></div></details>
+<details class="callout question"><summary>How does C++ do cleanup without finally?</summary><div class="callout-body"><p>Through RAII: resources are owned by objects whose destructors release them. When an exception unwinds the stack, destructors of all fully constructed local objects run automatically, so files close and locks release on every exit path.</p></div></details>
+<hr />
+<p><a href="../oops/oops-028-practice-object-cloning.html">← Prev</a> · <a href="../oops/00-oops-index.html">OOPs</a> · <a href="../oops/oops-030-generics.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

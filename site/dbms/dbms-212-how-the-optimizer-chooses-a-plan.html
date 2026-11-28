@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the optimizer chooses a plan · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-212-how-the-optimizer-chooses-a-plan.html" data-default="0"> Mark as done</label><h1>How the optimizer chooses a plan</h1>
+<p><span class="badge topic">DBMS</span> <span class="badge topic">Module 18: Storage and Query Execution: Missing Foundations</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The <strong>query optimizer</strong> turns your SQL into an execution plan. It considers <strong>equivalent plans</strong> (join orders, access methods, join algorithms), <strong>estimates the cost</strong> of each using table and index <strong>statistics</strong>, and picks the cheapest. Most slow queries are either missing an index or the optimizer <strong>misestimated</strong> how many rows a step returns.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Pipeline: <strong>parse → rewrite</strong> (e.g. subquery to join, constant folding, predicate pushdown) → <strong>plan search</strong> → <strong>costing</strong> → execute.</li>
+<li><strong>Cardinality estimation:</strong> rows per step from statistics (row counts, index cardinality, histograms in MySQL 8).</li>
+<li><strong>Cost model:</strong> page reads, CPU per row, memory; MySQL's constants live in <code>mysql.server_cost</code> / <code>mysql.engine_cost</code>.</li>
+<li><strong>Join ordering:</strong> with n tables there are n! orders; optimizers use dynamic programming or greedy search.</li>
+<li><code>EXPLAIN</code> shows <code>type</code> (const, eq_ref, ref, range, index, ALL), <code>key</code>, <code>rows</code>, <code>filtered</code> and <code>Extra</code>.</li>
+<li>Fix bad plans: <code>ANALYZE TABLE</code>, histograms (<code>ANALYZE TABLE t UPDATE HISTOGRAM ON col</code>), better indexes, rewritten predicates, and only as a last resort hints (<code>FORCE INDEX</code>, <code>JOIN_ORDER</code>).</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart LR
+    A[SQL text] --&gt; B[Parser: syntax tree]
+    B --&gt; C[&quot;Rewriter: subqueries to joins, push predicates down&quot;]
+    C --&gt; D[&quot;Plan search: join orders, access paths&quot;]
+    D --&gt; E[&quot;Cost model + statistics: estimate rows and cost&quot;]
+    E --&gt; F[Cheapest plan]
+    F --&gt; G[Executor]
+</pre>
+<pre><code class="language-sql">EXPLAIN SELECT * FROM orders
+WHERE customer_id = 7 AND created_at &gt;= '2025-01-01';
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>type</td>
+<td>range</td>
+<td>index range scan (better than ALL = full scan)</td>
+</tr>
+<tr>
+<td>key</td>
+<td>idx_orders_cust_date</td>
+<td>index chosen</td>
+</tr>
+<tr>
+<td>rows</td>
+<td>42</td>
+<td>estimated rows to examine</td>
+</tr>
+<tr>
+<td>filtered</td>
+<td>100.00</td>
+<td>% of those rows expected to pass the WHERE</td>
+</tr>
+<tr>
+<td>Extra</td>
+<td>Using index condition</td>
+<td>filter pushed into the storage engine</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sql">-- the estimate vs reality
+EXPLAIN ANALYZE SELECT ...;   -- shows &quot;rows=42&quot; (estimate) next to &quot;actual rows=40100&quot;
+ANALYZE TABLE orders;          -- refresh statistics
+ANALYZE TABLE orders UPDATE HISTOGRAM ON status;
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How does a cost-based optimizer choose a plan?</summary><div class="callout-body"><p>It generates alternative plans (join orders, indexes, join algorithms), estimates the rows each step produces from statistics, converts that into an estimated cost (I/O + CPU), and picks the plan with the lowest cost.</p></div></details>
+<details class="callout question"><summary>Why might the optimizer pick a full table scan even though an index exists?</summary><div class="callout-body"><p>If it estimates the query will match a large fraction of rows, scanning sequentially is cheaper than many index lookups plus clustered-index fetches. It can also be wrong because of stale or missing statistics.</p></div></details>
+<details class="callout question"><summary>How do you fix a query where EXPLAIN ANALYZE shows estimated rows far from actual rows?</summary><div class="callout-body"><p>Refresh statistics with ANALYZE TABLE, add histograms on skewed columns, make predicates sargable, add or adjust indexes; only then consider optimizer hints like FORCE INDEX or join-order hints.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-211-how-joins-and-aggregates-execute.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-213-performance-debugging.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

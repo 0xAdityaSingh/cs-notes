@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Combination Sum · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="problems/026-combination-sum.html" data-default="0"> Mark as done</label><h1>Combination Sum</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Recursion &amp; Backtracking</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Given an array of <strong>distinct</strong> integers <code>candidates</code> and a <code>target</code>, return all unique combinations of candidates that sum to <code>target</code>.</p>
+<ul>
+<li>Each candidate may be used an <strong>unlimited</strong> number of times.</li>
+<li>Combinations are unique if the count of at least one number differs.</li>
+</ul></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>candidates = [2, 3, 6, 7]</code>, <code>target = 7</code><br />
+<strong>Output:</strong> <code>[[2, 2, 3], [7]]</code></p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>candidates = [2, 3, 5]</code>, <code>target = 8</code><br />
+<strong>Output:</strong> <code>[[2, 2, 2, 2], [2, 3, 3], [3, 5]]</code></p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>candidates = [2]</code>, <code>target = 1</code><br />
+<strong>Output:</strong> <code>[]</code><br />
+<strong>Explanation:</strong> Nothing sums to 1.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= candidates.length &lt;= 30</code></li>
+<li><code>2 &lt;= candidates[i] &lt;= 40</code></li>
+<li><code>1 &lt;= target &lt;= 40</code></li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>At each index you either <strong>use</strong> the candidate (and stay on the same index, since it can repeat) or <strong>move on</strong> to the next one.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Sort the candidates first. Inside a loop over choices, <code>break</code> as soon as a candidate exceeds the remaining target, since every later one is bigger.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>solve(i, remaining, path):
+    if remaining == 0: save path; return
+    if i == n or remaining &lt; 0: return
+    path.push(candidates[i])
+    solve(i, remaining - candidates[i], path)   // use it again
+    path.pop()
+    solve(i + 1, remaining, path)               // move on
+solve(0, target, [])
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(2^(target/min) · k)</code> · <strong>Space:</strong> <code>O(target/min) recursion</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+    void solve(int i, int remaining, vector&lt;int&gt;&amp; c, vector&lt;int&gt;&amp; path, vector&lt;vector&lt;int&gt;&gt;&amp; result) {
+        if (remaining == 0) { result.push_back(path); return; }
+        if (i == (int)c.size() || remaining &lt; 0) return;
+        path.push_back(c[i]);
+        solve(i, remaining - c[i], c, path, result);  // take c[i], stay on i
+        path.pop_back();
+        solve(i + 1, remaining, c, path, result);     // skip c[i]
+    }
+public:
+    vector&lt;vector&lt;int&gt;&gt; combinationSum(vector&lt;int&gt;&amp; candidates, int target) {
+        vector&lt;vector&lt;int&gt;&gt; result;
+        vector&lt;int&gt; path;
+        solve(0, target, candidates, path, result);
+        return result;
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>sort candidates
+solve(start, remaining, path):
+    if remaining == 0: save path; return
+    for i from start to n-1:
+        if candidates[i] &gt; remaining: break     // the rest are bigger too
+        path.push(candidates[i])
+        solve(i, remaining - candidates[i], path)
+        path.pop()
+solve(0, target, [])
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(2^(target/min) · k), with heavy pruning</code> · <strong>Space:</strong> <code>O(target/min) recursion</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+    void solve(int start, int remaining, vector&lt;int&gt;&amp; c, vector&lt;int&gt;&amp; path, vector&lt;vector&lt;int&gt;&gt;&amp; result) {
+        if (remaining == 0) { result.push_back(path); return; }
+        for (int i = start; i &lt; (int)c.size(); i++) {
+            if (c[i] &gt; remaining) break;  // sorted, so prune the rest
+            path.push_back(c[i]);
+            solve(i, remaining - c[i], c, path, result);
+            path.pop_back();
+        }
+    }
+public:
+    vector&lt;vector&lt;int&gt;&gt; combinationSum(vector&lt;int&gt;&amp; candidates, int target) {
+        sort(candidates.begin(), candidates.end());
+        vector&lt;vector&lt;int&gt;&gt; result;
+        vector&lt;int&gt; path;
+        solve(0, target, candidates, path, result);
+        return result;
+    }
+};
+</code></pre></div></details>
+<hr />
+<p><a href="../problems/025-longest-common-subsequence.html">← Prev</a> · <a href="../problems/00-index.html">All Problems</a> · <a href="../problems/027-median-of-2-sorted-arrays.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

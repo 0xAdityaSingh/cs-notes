@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HDD vs SSD · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-127-hdd-vs-ssd.html" data-default="0"> Mark as done</label><h1>HDD vs SSD</h1>
+<p><span class="badge topic">Operating Systems</span> <span class="badge topic">Module 13: Storage Management, Disk Scheduling, and I/O Systems</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A <strong>hard disk drive (HDD)</strong> stores data magnetically on <strong>spinning platters</strong> read by a <strong>moving arm</strong>, so every access pays for mechanical motion. A <strong>solid-state drive (SSD)</strong> stores data in <strong>NAND flash</strong> chips with no moving parts, so random access is orders of magnitude faster. The OS treats both as block devices, but tunes scheduling, caching and wear differently.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>HDD latency is dominated by <strong>seek time</strong> and <strong>rotational latency</strong> (milliseconds); SSD random reads take tens of <strong>microseconds</strong>.</li>
+<li>HDD sequential and random performance differ hugely; SSD random I/O is nearly as fast as sequential.</li>
+<li>SSDs read and write in <strong>pages</strong> (4–16 KB) but erase in <strong>blocks</strong> (hundreds of pages), so they can't overwrite in place.</li>
+<li>The SSD's <strong>Flash Translation Layer (FTL)</strong> remaps writes, does <strong>garbage collection</strong> and <strong>wear levelling</strong> (cells survive limited program/erase cycles).</li>
+<li>The OS sends <strong>TRIM/discard</strong> so the SSD knows which blocks are free.</li>
+<li>HDDs are cheaper per GB and good for bulk storage; SSDs win on latency, power and shock resistance.</li>
+<li>Disk scheduling (SCAN, LOOK…) matters for HDDs; SSDs usually use a simple FIFO-style (<code>none</code>/<code>mq-deadline</code>) scheduler.</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>HDD</th>
+<th>SSD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Storage medium</td>
+<td>Magnetic platters</td>
+<td>NAND flash</td>
+</tr>
+<tr>
+<td>Moving parts</td>
+<td>Yes (platters, arm)</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Random read latency</td>
+<td>~5–10 ms</td>
+<td>~50–100 µs</td>
+</tr>
+<tr>
+<td>Sequential throughput</td>
+<td>~100–250 MB/s</td>
+<td>~500 MB/s (SATA) to 7+ GB/s (NVMe)</td>
+</tr>
+<tr>
+<td>Overwrite in place</td>
+<td>Yes</td>
+<td>No (erase block first)</td>
+</tr>
+<tr>
+<td>Wear</td>
+<td>Mechanical failure</td>
+<td>Limited P/E cycles per cell</td>
+</tr>
+<tr>
+<td>Cost per GB</td>
+<td>Low</td>
+<td>Higher</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Why are SSDs faster than HDDs for random access?</summary><div class="callout-body"><p>An HDD must physically move its arm to the right track (seek) and wait for the sector to rotate under the head, which takes milliseconds. An SSD has no moving parts and reads any flash page electronically in microseconds.</p></div></details>
+<details class="callout question"><summary>What is wear levelling?</summary><div class="callout-body"><p>Flash cells endure a limited number of program/erase cycles, so the SSD's controller spreads writes evenly across all blocks instead of repeatedly rewriting the same physical cells.</p></div></details>
+<details class="callout question"><summary>What is TRIM and why does the OS send it?</summary><div class="callout-body"><p>TRIM tells the SSD which logical blocks the file system no longer uses. The SSD can then erase them during garbage collection instead of copying stale data around, keeping write performance and lifespan up.</p></div></details>
+<hr />
+<p><a href="../os/os-126-backup-recovery-and-network-file-systems.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-128-disk-structure-tracks-sectors-cylinders-blocks-and-pages.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

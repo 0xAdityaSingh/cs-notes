@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Must-Know OS Interview and Exam Checklist · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-156-must-know-os-interview-and-exam-checklist.html" data-default="0"> Mark as done</label><h1>Must-Know OS Interview and Exam Checklist</h1>
+<p><span class="badge topic">Operating Systems</span> <span class="badge topic">Module 14: OS Security, Virtualization, Containers, and Interview Revision</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A one-page revision list of the OS topics interviewers and exams ask about most, with links back to the full notes. Use it the night before: if you can't explain a row in two sentences, open its page.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Processes and threads:</strong> states, PCB, fork/exec, context switch, process vs thread.</li>
+<li><strong>CPU scheduling:</strong> FCFS, SJF/SRTF, RR, priority; compute CT, TAT, WT from a table.</li>
+<li><strong>Synchronization:</strong> race conditions, critical section requirements, mutex vs semaphore, producer-consumer.</li>
+<li><strong>Deadlock:</strong> four conditions, prevention vs avoidance, Banker's algorithm numerical.</li>
+<li><strong>Memory:</strong> paging, TLB effective access time, page faults, page replacement (FIFO / LRU / OPT, Belady).</li>
+<li><strong>Files and storage:</strong> inodes, hard vs soft links, disk scheduling (SCAN / C-SCAN / LOOK), RAID levels.</li>
+<li><strong>Modern:</strong> system calls, virtualization vs containers, namespaces and cgroups.</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Must be able to explain</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Processes</td>
+<td>States, PCB, zombie vs orphan</td>
+<td><a href="../os/os-008-process-states-and-process-control-block.html">States &amp; PCB</a>, <a href="../os/os-072-zombie-and-orphan-processes.html">Zombie &amp; Orphan</a></td>
+</tr>
+<tr>
+<td>Threads</td>
+<td>Process vs thread, user vs kernel threads</td>
+<td><a href="../os/os-029-threads-vs-processes.html">Threads vs Processes</a>, <a href="../os/os-031-user-level-threads-vs-kernel-level-threads.html">ULT vs KLT</a></td>
+</tr>
+<tr>
+<td>System calls</td>
+<td>What happens on a syscall, fork/exec/wait</td>
+<td><a href="../os/os-067-system-calls-in-operating-system.html">System Calls</a>, <a href="../os/os-070-fork-exec-wait-and-exit.html">fork/exec</a></td>
+</tr>
+<tr>
+<td>Scheduling</td>
+<td>Compute TAT/WT; RR quantum trade-off</td>
+<td><a href="../os/os-012-cpu-scheduling-basics.html">Basics</a>, <a href="../os/os-015-shortest-remaining-time-first-srtf-scheduling.html">SRTF</a>, <a href="../os/os-017-round-robin-rr-scheduling.html">Round Robin</a></td>
+</tr>
+<tr>
+<td>Synchronization</td>
+<td>Critical section rules, mutex vs semaphore</td>
+<td><a href="../os/os-039-critical-section-problem-and-mutual-exclusion.html">Critical Section</a>, <a href="../os/os-048-mutex-vs-semaphores.html">Mutex vs Semaphore</a></td>
+</tr>
+<tr>
+<td>Classic problems</td>
+<td>Producer-consumer, readers-writers, dining philosophers</td>
+<td><a href="../os/os-049-producer-consumer-problem.html">Producer-Consumer</a>, <a href="../os/os-054-dining-philosophers-problem.html">Dining Philosophers</a></td>
+</tr>
+<tr>
+<td>Deadlock</td>
+<td>Coffman conditions, Banker's safety check</td>
+<td><a href="../os/os-056-conditions-for-deadlock.html">Conditions</a>, <a href="../os/os-061-bankers-algorithm.html">Banker's</a></td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>Paging translation, TLB EAT, page fault steps</td>
+<td><a href="../os/os-092-paging-in-operating-system.html">Paging</a>, <a href="../os/os-099-effective-access-time-with-tlb.html">EAT</a>, <a href="../os/os-102-page-fault-in-operating-system.html">Page Fault</a></td>
+</tr>
+<tr>
+<td>Page replacement</td>
+<td>FIFO vs LRU vs OPT, Belady's anomaly, thrashing</td>
+<td><a href="../os/os-107-lru-page-replacement.html">LRU</a>, <a href="../os/os-110-beladys-anomaly.html">Belady</a>, <a href="../os/os-111-thrashing-and-working-set-model.html">Thrashing</a></td>
+</tr>
+<tr>
+<td>File systems</td>
+<td>Inode contents, hard vs soft link</td>
+<td><a href="../os/os-117-inode-fcb-and-file-metadata.html">Inode</a>, <a href="../os/os-118-hard-link-vs-soft-link.html">Links</a></td>
+</tr>
+<tr>
+<td>Storage</td>
+<td>Disk scheduling numericals, RAID levels</td>
+<td><a href="../os/os-133-scan-and-c-scan-disk-scheduling.html">SCAN / C-SCAN</a>, <a href="../os/os-135-raid-in-operating-system.html">RAID</a></td>
+</tr>
+<tr>
+<td>I/O</td>
+<td>Interrupts vs polling, DMA</td>
+<td><a href="../os/os-140-polling-vs-interrupts-and-blocking-vs-non-blocking-i-o.html">Polling vs Interrupts</a>, <a href="../os/os-139-dma-in-operating-system.html">DMA</a></td>
+</tr>
+<tr>
+<td>Virtualization</td>
+<td>VM vs container, namespaces &amp; cgroups</td>
+<td><a href="../os/os-150-containers-vs-virtual-machines.html">Containers vs VMs</a>, <a href="../os/os-151-namespaces-and-cgroups.html">Namespaces &amp; cgroups</a></td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Explain what happens, end to end, when you run a program from the shell.</summary><div class="callout-body"><p>The shell forks a child, which execs the program; the kernel creates an address space and loads the executable lazily via demand paging; the process joins the ready queue and is scheduled; its system calls trap into the kernel; on exit, the parent's wait reaps it.</p></div></details>
+<details class="callout question"><summary>How would you explain the difference between a mutex, a semaphore and a monitor in one breath?</summary><div class="callout-body"><p>A mutex is an owned lock for mutual exclusion; a semaphore is a counter with atomic wait/signal used for signalling and counting resources; a monitor is a language-level construct bundling data, procedures and condition variables with automatic mutual exclusion.</p></div></details>
+<details class="callout question"><summary>What are the most common OS numericals in exams?</summary><div class="callout-body"><p>CPU scheduling tables (CT, TAT, WT for FCFS, SJF, SRTF, RR, priority), Banker's algorithm safety sequences, paging address translation and page-table sizes, TLB effective access time, page replacement fault counts, and disk scheduling head-movement totals.</p></div></details>
+<hr />
+<p><a href="../os/os-155-cpu-scheduling-exam-add-ons-convoy-effect-ljf-and-lrtf.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

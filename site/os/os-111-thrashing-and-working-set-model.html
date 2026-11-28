@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thrashing and Working Set Model · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-111-thrashing-and-working-set-model.html" data-default="0"> Mark as done</label><h1>Thrashing and Working Set Model</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 11: Page Replacement Algorithms and Thrashing</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Thrashing</strong> is when a system spends <strong>more time paging than executing</strong>. Processes don't have enough frames for the pages they're actively using, so they fault constantly, CPU utilisation drops, and a naive OS reacts by <strong>adding more processes</strong>, making it worse. The <strong>working set model</strong> prevents this by giving each process enough frames for its current <strong>working set</strong>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Cause: the total of all working sets &gt; available frames (degree of multiprogramming too high).</li>
+<li>Symptom: high page-fault rate, high disk I/O, <strong>low CPU utilisation</strong>.</li>
+<li><strong>Working set</strong> WS(t, Δ) = the set of pages referenced in the last Δ references.</li>
+<li>If Σ |WS| &gt; frames, <strong>suspend (swap out)</strong> a process; otherwise you can admit more.</li>
+<li><strong>Page-fault frequency (PFF):</strong> if a process's fault rate is too high, give it frames; if too low, take frames away.</li>
+<li>Fixes: more RAM, fewer processes, better locality, working-set or PFF control.</li>
+</ul>
+<h2>Example</h2>
+<p><img src="../assets/chart-e234a698.svg" alt="chart-e234a698.svg" loading="lazy"></p>
+<p>Utilisation rises as processes are added, until working sets no longer fit in memory. After that point, thrashing makes it collapse.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is thrashing?</summary><div class="callout-body"><p>A state where processes page fault so frequently that the system spends most of its time swapping pages in and out, and CPU utilisation collapses.</p></div></details>
+<details class="callout question"><summary>What causes thrashing?</summary><div class="callout-body"><p>Too high a degree of multiprogramming: the sum of the processes' working sets exceeds physical memory, so each process keeps evicting pages that others, or it itself, need soon.</p></div></details>
+<details class="callout question"><summary>How does the working set model prevent thrashing?</summary><div class="callout-body"><p>It tracks the pages each process used in a recent window Δ. If the total working-set size exceeds available frames, the OS suspends a process instead of letting all of them thrash.</p></div></details>
+<hr />
+<p><a href="../os/os-110-beladys-anomaly.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-112-frame-allocation-strategies.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

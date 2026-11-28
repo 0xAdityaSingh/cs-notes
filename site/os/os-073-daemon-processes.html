@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daemon Processes · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-073-daemon-processes.html" data-default="0"> Mark as done</label><h1>Daemon Processes</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 8: System Calls and Inter-Process Communication</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A <strong>daemon</strong> is a long-running <strong>background process</strong> with <strong>no controlling terminal</strong>, usually started at boot to provide a service: <code>sshd</code>, <code>cron</code>, <code>nginx</code>, <code>systemd-journald</code>. On UNIX, names often end in <strong>d</strong>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Classic daemonizing steps: <code>fork</code> and let the parent exit → <code>setsid()</code> (new session, no terminal) → <code>fork</code> again (can't reacquire a terminal) → <code>chdir("/")</code> → <code>umask(0)</code> → close or redirect stdin/stdout/stderr.</li>
+<li>The parent becomes <strong>PID 1</strong> (or the service manager).</li>
+<li>Modern Linux: <strong>systemd</strong> manages services, so programs can stay in the foreground and systemd handles backgrounding, restarts and logging.</li>
+<li>Logs go to <strong>syslog / journald</strong> instead of a terminal.</li>
+<li>Windows equivalent: <strong>services</strong>.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-c">if (fork() &gt; 0) exit(0);   // parent exits; child continues in background
+setsid();                  // new session, detach from terminal
+if (fork() &gt; 0) exit(0);   // ensure we can never reacquire a terminal
+chdir(&quot;/&quot;);
+umask(0);
+close(0); close(1); close(2);
+/* service loop */
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is a daemon process?</summary><div class="callout-body"><p>A background process that runs without a controlling terminal, typically started at boot, providing services like ssh, cron or web serving.</p></div></details>
+<details class="callout question"><summary>Why does a daemon call setsid()?</summary><div class="callout-body"><p>To start a new session and process group, detaching from the controlling terminal so it isn't affected by terminal hangups or signals.</p></div></details>
+<details class="callout question"><summary>Why fork twice when creating a daemon?</summary><div class="callout-body"><p>After setsid() the process is a session leader, which could acquire a terminal by opening one. Forking again makes the daemon a non-leader that can never get a controlling terminal.</p></div></details>
+<hr />
+<p><a href="../os/os-072-zombie-and-orphan-processes.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-074-inter-process-communication-ipc.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

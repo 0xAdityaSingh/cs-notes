@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why do we need STP? · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-024-why-do-we-need-stp.html" data-default="0"> Mark as done</label><h1>Why do we need STP?</h1>
+<p><span class="badge topic">Computer Networks</span> <span class="badge topic">Module 3: Physical and Data Link Layer</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Networks add <strong>redundant links</strong> between switches so one failed cable doesn't cut people off. But Ethernet frames have <strong>no TTL</strong>, so a loop at Layer 2 lets broadcasts circulate forever. That causes <strong>broadcast storms</strong>, <strong>duplicate frames</strong> and <strong>MAC table instability</strong>, and can bring the whole LAN down in seconds. <strong>STP</strong> keeps the redundancy while breaking the loops.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Broadcast storm:</strong> each switch floods a broadcast out every port, including back into the loop; traffic multiplies until links saturate.</li>
+<li><strong>MAC flapping:</strong> the same source MAC arrives on different ports, so the switch keeps rewriting its MAC table.</li>
+<li><strong>Duplicate frames:</strong> hosts receive multiple copies of the same unicast frame.</li>
+<li>No Layer 2 field (like IP's TTL) ever kills a looping frame.</li>
+<li>Goal: one loop-free active path (a <strong>tree</strong>), with backup links <strong>blocked</strong> but ready to take over.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart TD
+    S1[Switch 1] &lt;--&gt; S2[Switch 2]
+    S2 &lt;--&gt; S3[Switch 3]
+    S3 &lt;--&gt; S1
+    H[Host sends a broadcast] --&gt; S1
+</pre>
+<p>Without STP, a single broadcast entering Switch 1 is flooded to Switches 2 and 3, which flood it to each other and back to Switch 1, forever.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Why do Layer 2 loops cause broadcast storms?</summary><div class="callout-body"><p>Switches flood broadcasts out of all ports except the incoming one, so in a loop the frame keeps circulating and multiplying. Ethernet frames have no TTL, so nothing removes them.</p></div></details>
+<details class="callout question"><summary>Why not just avoid redundant links?</summary><div class="callout-body"><p>Redundancy is needed for availability: if the single link fails, part of the network is cut off. STP lets you keep redundant links by blocking them until they're needed.</p></div></details>
+<details class="callout question"><summary>Besides broadcast storms, what problems do Layer 2 loops cause?</summary><div class="callout-body"><p>MAC address table instability (flapping) and delivery of duplicate unicast frames to hosts.</p></div></details>
+<hr />
+<p><a href="../cn/cn-023-network-access-control.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-025-spanning-tree-protocol-stp.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>File organization and index comparisons · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-210-file-organization-and-index-comparisons.html" data-default="0"> Mark as done</label><h1>File organization and index comparisons</h1>
+<p><span class="badge topic">DBMS</span> <span class="badge topic">Module 18: Storage and Query Execution: Missing Foundations</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>File organization</strong> is how a table's records are arranged on disk: in arrival order (<strong>heap</strong>), sorted by a key (<strong>sequential / clustered</strong>), or placed by a <strong>hash</strong> of a key. <strong>Indexes</strong> are extra structures that speed up access on top of that. Each choice trades off how fast you can insert, look up a single key, and scan a range.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Heap file:</strong> append anywhere; fast inserts; any search is a full scan without an index (PostgreSQL tables are heaps).</li>
+<li><strong>Sorted / clustered file:</strong> records kept in key order; fast range scans; inserts must find their place (InnoDB clustered index).</li>
+<li><strong>Hash file:</strong> key → bucket; O(1) equality lookups, useless for ranges or ordering.</li>
+<li><strong>Primary (clustering) index:</strong> on the key the file is sorted by; can be <strong>sparse</strong> (one entry per page). <strong>Secondary index:</strong> on another column; must be <strong>dense</strong> (one entry per record).</li>
+<li><strong>B+ tree index:</strong> balanced, supports equality, range and ordering; the default almost everywhere.</li>
+<li><strong>Hash index:</strong> equality only (MySQL MEMORY engine, InnoDB's internal adaptive hash index).</li>
+<li><strong>Bitmap index:</strong> one bit-vector per value; great for low-cardinality columns in analytics, poor under heavy writes.</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th>Organization / index</th>
+<th>Insert</th>
+<th>Equality lookup</th>
+<th>Range scan</th>
+<th>Typical use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Heap, no index</td>
+<td>Very fast (append)</td>
+<td>Full scan</td>
+<td>Full scan</td>
+<td>Logs, staging</td>
+</tr>
+<tr>
+<td>Sorted (clustered) file</td>
+<td>Slower (keep order)</td>
+<td>Binary search / tree</td>
+<td>Very fast (contiguous)</td>
+<td>InnoDB tables</td>
+</tr>
+<tr>
+<td>Hash file / hash index</td>
+<td>Fast</td>
+<td>~1 bucket read</td>
+<td>Not supported</td>
+<td>Key-value lookups</td>
+</tr>
+<tr>
+<td>B+ tree index</td>
+<td>O(log n)</td>
+<td>O(log n), ~3–4 page reads</td>
+<td>Fast (linked leaves)</td>
+<td>General purpose</td>
+</tr>
+<tr>
+<td>Bitmap index</td>
+<td>Expensive</td>
+<td>Fast for low cardinality</td>
+<td>Bit operations</td>
+<td>Data warehouses</td>
+</tr>
+</tbody>
+</table>
+<pre class="mermaid">flowchart TD
+    Q{&quot;Main access pattern?&quot;} --&gt;|&quot;Append, rarely read&quot;| H[Heap]
+    Q --&gt;|&quot;Exact key only&quot;| HS[Hash]
+    Q --&gt;|&quot;Ranges and sorting&quot;| BT[&quot;B+ tree / clustered&quot;]
+    Q --&gt;|&quot;Analytics on low-cardinality columns&quot;| BM[Bitmap]
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Dense vs sparse index?</summary><div class="callout-body"><p>A dense index has an entry for every record. A sparse index has an entry for only some records (e.g. one per page) and only works when the file is sorted on the index key. Secondary indexes must be dense.</p></div></details>
+<details class="callout question"><summary>Why don't hash indexes support range queries?</summary><div class="callout-body"><p>Hashing scatters neighbouring key values into unrelated buckets, so there's no order to scan. Finding all keys between 10 and 20 would mean checking every bucket.</p></div></details>
+<details class="callout question"><summary>Heap vs clustered organization?</summary><div class="callout-body"><p>A heap stores rows in arrival order: inserts are cheap, but every index points to a physical location and ranges on the key aren't contiguous. A clustered organization keeps rows sorted by a key: range scans on that key are sequential, but inserts must go to the correct place and can cause page splits.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-209-index-strategy-at-scale.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-211-how-joins-and-aggregates-execute.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intersection · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-069-intersection.html" data-default="0"> Mark as done</label><h1>Intersection</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 8: Set Operations</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><code>INTERSECT</code> returns only the rows that appear in <strong>both</strong> query results (distinct). Its sibling <code>EXCEPT</code> returns rows from the first result that <strong>don't</strong> appear in the second. MySQL added both only in <strong>8.0.31</strong>; on older versions you write them with <code>IN</code>, <code>EXISTS</code> or a join.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><code>INTERSECT</code> = rows present in both; <code>EXCEPT</code> = rows in the first, minus those in the second.</li>
+<li>Both return <strong>distinct</strong> rows by default and compare whole rows (NULLs equal).</li>
+<li>MySQL 8.0.31+: <code>INTERSECT</code>, <code>EXCEPT</code> (and <code>INTERSECT ALL</code>, <code>EXCEPT ALL</code>).</li>
+<li>Workaround for INTERSECT: <code>SELECT DISTINCT ... WHERE col IN (SELECT col FROM other)</code> or an inner join + <code>DISTINCT</code>.</li>
+<li>Workaround for EXCEPT: <code>NOT EXISTS</code> or <code>LEFT JOIN ... WHERE other.col IS NULL</code> (avoid <code>NOT IN</code> when the subquery can return NULL).</li>
+</ul>
+<h2>Example</h2>
+<p><code>customers_2023</code></p>
+<table>
+<thead>
+<tr>
+<th>name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Asha</td>
+</tr>
+<tr>
+<td>Ravi</td>
+</tr>
+<tr>
+<td>Meera</td>
+</tr>
+</tbody>
+</table>
+<p><code>customers_2024</code></p>
+<table>
+<thead>
+<tr>
+<th>name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ravi</td>
+</tr>
+<tr>
+<td>John</td>
+</tr>
+<tr>
+<td>Meera</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sql">-- MySQL 8.0.31+
+SELECT name FROM customers_2023
+INTERSECT
+SELECT name FROM customers_2024;
+
+-- Any MySQL version
+SELECT DISTINCT a.name
+FROM customers_2023 a
+WHERE a.name IN (SELECT name FROM customers_2024);
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Meera</td>
+</tr>
+<tr>
+<td>Ravi</td>
+</tr>
+</tbody>
+</table>
+<p><code>SELECT name FROM customers_2023 EXCEPT SELECT name FROM customers_2024</code> returns only <strong>Asha</strong> (a 2023 customer who didn't come back).</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How do you write INTERSECT in MySQL versions before 8.0.31?</summary><div class="callout-body"><p>SELECT DISTINCT the columns from the first table WHERE the key is IN (or EXISTS in) the second table, or inner join the two and use DISTINCT.</p></div></details>
+<details class="callout question"><summary>What does EXCEPT return?</summary><div class="callout-body"><p>Distinct rows from the first query that don't appear in the second query's result.</p></div></details>
+<details class="callout question"><summary>Why can NOT IN be dangerous as an EXCEPT replacement?</summary><div class="callout-body"><p>If the subquery returns any NULL, <code>x NOT IN (...)</code> is never true, so the query returns no rows. NOT EXISTS or a LEFT JOIN anti-join handles NULLs correctly.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-068-difference-between-union-and-union-all.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-070-combine-active-and-archived-users.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

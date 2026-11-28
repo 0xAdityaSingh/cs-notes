@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Directory Structure in Operating System · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-120-directory-structure-in-operating-system.html" data-default="0"> Mark as done</label><h1>Directory Structure in Operating System</h1>
+<p><span class="badge topic">Operating Systems</span> <span class="badge topic">Module 12: File System in Operating System</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The <strong>directory structure</strong> decides how files are organised and named. The options grow from a <strong>single-level</strong> directory (everyone shares one namespace) to <strong>two-level</strong> (one directory per user), <strong>tree-structured</strong> (nested subdirectories, the common case), and <strong>acyclic-graph</strong> or <strong>general graph</strong> structures that allow sharing through links.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Single-level:</strong> simple; every name must be unique across all users. Impractical beyond tiny systems.</li>
+<li><strong>Two-level:</strong> a master directory with one user directory each; isolates users, but makes sharing awkward.</li>
+<li><strong>Tree:</strong> arbitrary depth, absolute and relative paths, current working directory. Used by all modern OSes.</li>
+<li><strong>Acyclic graph:</strong> files or directories shared through links; deletion needs reference counts.</li>
+<li><strong>General graph:</strong> allows cycles; traversal needs cycle detection, and deletion needs garbage collection.</li>
+<li>Directory implementation: a <strong>linear list</strong> (simple, O(n) lookup) or a <strong>hash table / B-tree</strong> (fast lookup; ext4 uses an htree, NTFS a B+ tree).</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">flowchart TD
+    R[&quot;/ (root)&quot;] --&gt; U[users]
+    R --&gt; B[bin]
+    U --&gt; A[alice]
+    U --&gt; C[carol]
+    A --&gt; P[projects]
+    P --&gt; F1[os-notes.md]
+    C --&gt; F2[shared.md]
+    P -. &quot;link (acyclic graph)&quot; .-&gt; F2
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Compare single-level, two-level and tree-structured directories.</summary><div class="callout-body"><p>Single-level puts all files in one directory, so names collide. Two-level gives each user a directory but makes grouping and sharing hard. A tree allows nested subdirectories, paths and grouping, and is what modern systems use.</p></div></details>
+<details class="callout question"><summary>What problem does an acyclic-graph directory structure solve, and what does it add?</summary><div class="callout-body"><p>It allows sharing a file or directory under multiple paths via links. It adds complexity: deletion needs reference counting, and traversals must avoid visiting shared items twice.</p></div></details>
+<details class="callout question"><summary>How are directories typically implemented for fast lookup?</summary><div class="callout-body"><p>With hash tables or balanced trees (B-trees / htree) instead of linear lists, so finding a name in a large directory is fast.</p></div></details>
+<hr />
+<p><a href="../os/os-119-file-permissions-and-acls.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-121-file-allocation-methods.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>String Functions · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-149-string-functions.html" data-default="0"> Mark as done</label><h1>String Functions</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 11: Functions (Math and Conditional)</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>String functions</strong> clean, combine, measure, cut and search text inside the database: joining names, normalising case, trimming spaces, extracting a domain from an email, or finding a keyword. In MySQL, positions are <strong>1-based</strong>, and most comparisons follow the column's <strong>collation</strong> (the default <code>utf8mb4_0900_ai_ci</code> is case- and accent-insensitive).</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Combine:</strong> <code>CONCAT(a, b, ...)</code>, <code>CONCAT_WS(sep, a, b, ...)</code>.</li>
+<li><strong>Case:</strong> <code>LOWER(s)</code> / <code>UPPER(s)</code> (aliases <code>LCASE</code> / <code>UCASE</code>).</li>
+<li><strong>Clean:</strong> <code>TRIM</code>, <code>LTRIM</code>, <code>RTRIM</code>, <code>REPLACE(s, from, to)</code>.</li>
+<li><strong>Measure:</strong> <code>LENGTH(s)</code> counts <strong>bytes</strong>, <code>CHAR_LENGTH(s)</code> counts <strong>characters</strong>.</li>
+<li><strong>Cut:</strong> <code>LEFT(s, n)</code>, <code>RIGHT(s, n)</code>, <code>SUBSTRING(s, pos, len)</code>, <code>SUBSTRING_INDEX(s, delim, count)</code>.</li>
+<li><strong>Search:</strong> <code>LOCATE(sub, s)</code> / <code>INSTR(s, sub)</code> return a 1-based position (0 if missing); <code>LIKE</code> and <code>REGEXP</code> match patterns.</li>
+<li>Functions on a column in <code>WHERE</code> (e.g. <code>LOWER(email) = ...</code>) prevent normal index use.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-sql">SELECT CONCAT_WS(' ', first_name, last_name)          AS full_name,
+       UPPER(LEFT(first_name, 1))                     AS initial,
+       SUBSTRING(email, LOCATE('@', email) + 1)       AS domain,
+       CHAR_LENGTH(TRIM(first_name))                  AS name_len
+FROM users;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>full_name</th>
+<th>initial</th>
+<th>domain</th>
+<th>name_len</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Asha Rao</td>
+<td>A</td>
+<td>gmail.com</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Ravi Kumar</td>
+<td>R</td>
+<td>example.org</td>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Are string positions 0-based or 1-based in SQL?</summary><div class="callout-body"><p>1-based: <code>SUBSTRING('data', 1, 2)</code> returns 'da', and LOCATE returns 1 for a match at the first character (0 means not found).</p></div></details>
+<details class="callout question"><summary>How do you extract the domain from an email address?</summary><div class="callout-body"><p><code>SUBSTRING(email, LOCATE('@', email) + 1)</code>, or <code>SUBSTRING_INDEX(email, '@', -1)</code> in MySQL.</p></div></details>
+<details class="callout question"><summary>Why can <code>WHERE LOWER(email) = 'a@b.com'</code> be slow?</summary><div class="callout-body"><p>Applying a function to the column means a normal index on email can't be used, forcing a scan. With a case-insensitive collation you can compare directly, or create a functional index on <code>LOWER(email)</code>.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-148-query-quality-analysis.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-150-concat-vs-concat-ws.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

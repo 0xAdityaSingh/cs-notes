@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CPU Scheduling Exam Add-ons: Convoy Effect, LJF, and LRTF · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-155-cpu-scheduling-exam-add-ons-convoy-effect-ljf-and-lrtf.html" data-default="0"> Mark as done</label><h1>CPU Scheduling Exam Add-ons: Convoy Effect, LJF, and LRTF</h1>
+<p><span class="badge topic">Operating Systems</span> <span class="badge topic">Module 14: OS Security, Virtualization, Containers, and Interview Revision</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A few scheduling topics show up mainly in exams. The <strong>convoy effect</strong> is FCFS's weakness: short jobs pile up behind one long job. <strong>Longest Job First (LJF)</strong> is SJF in reverse: it runs the <strong>longest</strong> burst first (non-preemptive). <strong>Longest Remaining Time First (LRTF)</strong> is its preemptive version: at every time unit, the job with the <strong>most remaining time</strong> runs.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Convoy effect:</strong> one CPU-bound job holds the CPU while many I/O-bound jobs wait, then they all rush the I/O devices together, so both the CPU and devices sit idle in turns.</li>
+<li><strong>LJF:</strong> non-preemptive; maximises the waiting time of short jobs, so it's rarely useful.</li>
+<li><strong>LRTF:</strong> preemptive; re-checks every time unit, so it causes many context switches and all jobs tend to finish late, close together.</li>
+<li>Ties in LJF / LRTF are usually broken by <strong>earlier arrival</strong> (then lower process ID). State your assumption.</li>
+<li>Both can <strong>starve</strong> short jobs, and both give poor average waiting time.</li>
+</ul>
+<h2>Example</h2>
+<p>Same processes for both: P1 (AT 0, BT 3), P2 (AT 1, BT 6), P3 (AT 2, BT 4), P4 (AT 3, BT 2).</p>
+<p><strong>LJF (non-preemptive)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Process</th>
+<th>AT</th>
+<th>BT</th>
+<th>CT</th>
+<th>TAT</th>
+<th>WT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1</td>
+<td>0</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>0</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>1</td>
+<td>6</td>
+<td>9</td>
+<td>8</td>
+<td>2</td>
+</tr>
+<tr>
+<td>P3</td>
+<td>2</td>
+<td>4</td>
+<td>13</td>
+<td>11</td>
+<td>7</td>
+</tr>
+<tr>
+<td>P4</td>
+<td>3</td>
+<td>2</td>
+<td>15</td>
+<td>12</td>
+<td>10</td>
+</tr>
+</tbody>
+</table>
+<p><img src="../assets/gantt-28623a4f.svg" alt="gantt-28623a4f.svg" loading="lazy"></p>
+<p>Only P1 has arrived at 0, so it runs first; then the longest waiting job each time. Average TAT = 34/4 = <strong>8.5</strong>, average WT = 19/4 = <strong>4.75</strong>.</p>
+<p><strong>LRTF (preemptive, ties broken by earlier arrival)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Process</th>
+<th>AT</th>
+<th>BT</th>
+<th>CT</th>
+<th>TAT</th>
+<th>WT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1</td>
+<td>0</td>
+<td>3</td>
+<td>12</td>
+<td>12</td>
+<td>9</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>1</td>
+<td>6</td>
+<td>13</td>
+<td>12</td>
+<td>6</td>
+</tr>
+<tr>
+<td>P3</td>
+<td>2</td>
+<td>4</td>
+<td>14</td>
+<td>12</td>
+<td>8</td>
+</tr>
+<tr>
+<td>P4</td>
+<td>3</td>
+<td>2</td>
+<td>15</td>
+<td>12</td>
+<td>10</td>
+</tr>
+</tbody>
+</table>
+<p><img src="../assets/gantt-ffb97c9d.svg" alt="gantt-ffb97c9d.svg" loading="lazy"></p>
+<p>Remaining times get levelled out, so every job finishes near the end. Average TAT = 48/4 = <strong>12</strong>, average WT = 33/4 = <strong>8.25</strong>.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is the convoy effect?</summary><div class="callout-body"><p>In FCFS, a long CPU-bound process holds the CPU while short or I/O-bound processes queue behind it, which raises average waiting time and leaves I/O devices idle.</p></div></details>
+<details class="callout question"><summary>Difference between LJF and LRTF?</summary><div class="callout-body"><p>LJF is non-preemptive and picks the process with the longest burst when the CPU becomes free. LRTF is preemptive and, at every time unit, runs the process with the longest remaining time.</p></div></details>
+<details class="callout question"><summary>Why are LJF and LRTF rarely used?</summary><div class="callout-body"><p>They maximise waiting time for short jobs, give poor average turnaround and waiting times, and (LRTF) cause very many context switches.</p></div></details>
+<hr />
+<p><a href="../os/os-154-os-concepts-in-backend-systems-and-databases.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-156-must-know-os-interview-and-exam-checklist.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

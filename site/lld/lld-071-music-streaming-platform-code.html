@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Music Streaming Platform Code · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-071-music-streaming-platform-code.html" data-default="0"> Mark as done</label><h1>Music Streaming Platform Code</h1>
+<p><span class="badge pro">Pro</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 13: Interview Problems (Part-3)</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A complete, runnable C++17 implementation of the <a href="../lld/lld-069-music-streaming-platform-design.html">Music Streaming Platform</a> core: a catalogue with search, playlists, and a <code>Player</code> whose behaviour depends on its <strong>State</strong> (stopped / playing / paused), with a swappable <strong>play-order Strategy</strong> (sequential, shuffle, repeat one) and an <strong>adaptive bitrate</strong> picker for streaming.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><code>PlayerState</code> interface with <code>StoppedState</code>, <code>PlayingState</code>, <code>PausedState</code>: each decides what <code>play()</code> and <code>pause()</code> do (State pattern).</li>
+<li><code>PlayOrder</code> interface with <code>SequentialOrder</code>, <code>ShuffleOrder</code> (Fisher-Yates permutation, seeded for a reproducible demo), <code>RepeatOneOrder</code> (Strategy).</li>
+<li><code>Catalog::search</code> does a case-insensitive substring match on title and artist.</li>
+<li><code>StreamingService::pickBitrate</code> chooses the highest rendition below 80% of measured bandwidth.</li>
+<li>Free users get an ad every 3 songs; premium users don't.</li>
+<li>The demo prints the play sequence for each order and the chosen bitrates.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;cctype&gt;
+#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;numeric&gt;
+#include &lt;random&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+struct Song {
+    std::string id, title, artist;
+    int durationSec;
+};
+
+std::string lower(std::string s) {
+    for (auto&amp; c : s) c = static_cast&lt;char&gt;(std::tolower(static_cast&lt;unsigned char&gt;(c)));
+    return s;
+}
+
+class Catalog {
+public:
+    void add(Song s) { songs_.push_back(std::move(s)); }
+    std::vector&lt;Song&gt; search(const std::string&amp; q) const {
+        std::vector&lt;Song&gt; out;
+        for (auto&amp; s : songs_)
+            if (lower(s.title).find(lower(q)) != std::string::npos ||
+                lower(s.artist).find(lower(q)) != std::string::npos)
+                out.push_back(s);
+        return out;
+    }
+private:
+    std::vector&lt;Song&gt; songs_;
+};
+
+struct Playlist {
+    std::string name;
+    std::vector&lt;Song&gt; songs;
+};
+
+// Strategy: which song comes next
+struct PlayOrder {
+    virtual ~PlayOrder() = default;
+    virtual void reset(size_t n) { (void)n; }
+    virtual size_t next(size_t cur, size_t n) = 0;
+};
+struct SequentialOrder : PlayOrder {
+    size_t next(size_t cur, size_t n) override { return (cur + 1) % n; }
+};
+struct RepeatOneOrder : PlayOrder {
+    size_t next(size_t cur, size_t) override { return cur; }
+};
+struct ShuffleOrder : PlayOrder {
+    std::vector&lt;size_t&gt; perm;
+    size_t pos = 0;
+    std::mt19937 rng{42};  // fixed seed: reproducible demo
+    void reset(size_t n) override {
+        perm.resize(n);
+        std::iota(perm.begin(), perm.end(), 0);
+        std::shuffle(perm.begin(), perm.end(), rng);  // Fisher-Yates
+        pos = 0;
+    }
+    size_t next(size_t, size_t n) override {
+        if (++pos &gt;= n) reset(n);                    // every song once, then reshuffle
+        return perm[pos];
+    }
+};
+
+class Player;
+
+// State: what play/pause mean right now
+struct PlayerState {
+    virtual ~PlayerState() = default;
+    virtual void play(Player&amp; p) = 0;
+    virtual void pause(Player&amp; p) = 0;
+    virtual std::string name() const = 0;
+};
+
+class Player {
+public:
+    Player(bool premium);
+    void load(const Playlist&amp; pl) {
+        list_ = pl;
+        order_-&gt;reset(list_.songs.size());
+        cur_ = dynamic_cast&lt;ShuffleOrder*&gt;(order_.get()) ? static_cast&lt;ShuffleOrder*&gt;(order_.get())-&gt;perm[0] : 0;
+    }
+    void setOrder(std::unique_ptr&lt;PlayOrder&gt; o) {
+        order_ = std::move(o);
+        if (!list_.songs.empty()) load(list_);
+    }
+    void play() { state_-&gt;play(*this); }
+    void pause() { state_-&gt;pause(*this); }
+    void next() {
+        cur_ = order_-&gt;next(cur_, list_.songs.size());
+        if (++played_ % 3 == 0 &amp;&amp; !premium_) std::cout &lt;&lt; &quot; [ad]&quot;;
+    }
+    const Song&amp; current() const { return list_.songs[cur_]; }
+    std::string stateName() const { return state_-&gt;name(); }
+    void setState(std::unique_ptr&lt;PlayerState&gt; s) { state_ = std::move(s); }
+
+private:
+    Playlist list_;
+    size_t cur_ = 0;
+    int played_ = 0;
+    bool premium_;
+    std::unique_ptr&lt;PlayOrder&gt; order_ = std::make_unique&lt;SequentialOrder&gt;();
+    std::unique_ptr&lt;PlayerState&gt; state_;
+};
+
+struct PausedState;
+struct PlayingState : PlayerState {
+    void play(Player&amp;) override {}                     // already playing
+    void pause(Player&amp; p) override;
+    std::string name() const override { return &quot;PLAYING&quot;; }
+};
+struct PausedState : PlayerState {
+    void play(Player&amp; p) override { p.setState(std::make_unique&lt;PlayingState&gt;()); }
+    void pause(Player&amp;) override {}
+    std::string name() const override { return &quot;PAUSED&quot;; }
+};
+struct StoppedState : PlayerState {
+    void play(Player&amp; p) override { p.setState(std::make_unique&lt;PlayingState&gt;()); }
+    void pause(Player&amp;) override {}                    // nothing to pause
+    std::string name() const override { return &quot;STOPPED&quot;; }
+};
+void PlayingState::pause(Player&amp; p) { p.setState(std::make_unique&lt;PausedState&gt;()); }
+
+Player::Player(bool premium) : premium_(premium), state_(std::make_unique&lt;StoppedState&gt;()) {}
+
+struct StreamingService {
+    std::vector&lt;int&gt; renditionsKbps{96, 160, 320};
+    int pickBitrate(int bandwidthKbps) const {
+        int best = renditionsKbps.front();
+        for (int r : renditionsKbps)
+            if (r &lt;= bandwidthKbps * 0.8) best = r;    // keep 20% headroom
+        return best;
+    }
+};
+
+int main() {
+    Catalog cat;
+    cat.add({&quot;s1&quot;, &quot;Blinding Lights&quot;, &quot;The Weeknd&quot;, 200});
+    cat.add({&quot;s2&quot;, &quot;Levitating&quot;, &quot;Dua Lipa&quot;, 203});
+    cat.add({&quot;s3&quot;, &quot;Save Your Tears&quot;, &quot;The Weeknd&quot;, 215});
+    cat.add({&quot;s4&quot;, &quot;Peaches&quot;, &quot;Justin Bieber&quot;, 198});
+    cat.add({&quot;s5&quot;, &quot;Stay&quot;, &quot;The Kid LAROI&quot;, 141});
+
+    auto hits = cat.search(&quot;weeknd&quot;);
+    std::cout &lt;&lt; &quot;search 'weeknd': &quot; &lt;&lt; hits.size() &lt;&lt; &quot; songs&quot; &lt;&lt; std::endl;
+
+    Playlist pl{&quot;Mix&quot;, {}};
+    for (auto&amp; s : cat.search(&quot;&quot;)) pl.songs.push_back(s);   // whole catalogue
+
+    Player p(false);   // free user
+    p.load(pl);
+    std::cout &lt;&lt; &quot;state &quot; &lt;&lt; p.stateName();
+    p.pause();  std::cout &lt;&lt; &quot; -&gt; pause: &quot; &lt;&lt; p.stateName();
+    p.play();   std::cout &lt;&lt; &quot; -&gt; play: &quot; &lt;&lt; p.stateName();
+    p.pause();  std::cout &lt;&lt; &quot; -&gt; pause: &quot; &lt;&lt; p.stateName();
+    p.play();   std::cout &lt;&lt; &quot; -&gt; play: &quot; &lt;&lt; p.stateName() &lt;&lt; std::endl;
+
+    auto run = [&amp;](const std::string&amp; label) {
+        std::cout &lt;&lt; label &lt;&lt; &quot;: &quot; &lt;&lt; p.current().title;
+        for (int i = 0; i &lt; 5; i++) { p.next(); std::cout &lt;&lt; &quot; | &quot; &lt;&lt; p.current().title; }
+        std::cout &lt;&lt; std::endl;
+    };
+    run(&quot;sequential&quot;);
+    p.setOrder(std::make_unique&lt;ShuffleOrder&gt;());
+    run(&quot;shuffle&quot;);
+    p.setOrder(std::make_unique&lt;RepeatOneOrder&gt;());
+    run(&quot;repeat one&quot;);
+
+    StreamingService ss;
+    for (int bw : {100, 250, 500})
+        std::cout &lt;&lt; &quot;bandwidth &quot; &lt;&lt; bw &lt;&lt; &quot; kbps -&gt; stream at &quot; &lt;&lt; ss.pickBitrate(bw) &lt;&lt; &quot; kbps&quot; &lt;&lt; std::endl;
+    return (hits.size() == 2 &amp;&amp; ss.pickBitrate(250) == 160 &amp;&amp; ss.pickBitrate(500) == 320) ? 0 : 1;
+}
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How does the State pattern simplify the player?</summary><div class="callout-body"><p>Instead of if/else chains on a status enum in every method, each state class implements play() and pause() for itself (e.g. pausing while STOPPED does nothing, pausing while PLAYING moves to PAUSED). Adding a state such as BUFFERING means adding a class, not editing every method.</p></div></details>
+<details class="callout question"><summary>Why is the shuffle a precomputed permutation instead of random picks?</summary><div class="callout-body"><p>Random picks repeat songs and can starve others. A Fisher-Yates permutation plays every song exactly once per cycle in a random order, and reshuffles when the cycle ends, which is what users expect from shuffle.</p></div></details>
+<details class="callout question"><summary>How is the streaming bitrate chosen?</summary><div class="callout-body"><p>The service keeps several renditions (96, 160, 320 kbps) and picks the highest one that fits within about 80% of the measured bandwidth, leaving headroom so small throughput dips don't stall playback. Real players also look at buffer level and switch per segment.</p></div></details>
+<hr />
+<p><a href="../lld/lld-070-streaming-protocols.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

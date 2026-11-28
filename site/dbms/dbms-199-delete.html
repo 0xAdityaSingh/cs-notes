@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DELETE · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-199-delete.html" data-default="0"> Mark as done</label><h1>DELETE</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 16: Data Modification and Schema Evolution</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><code>DELETE</code> removes rows that match the <code>WHERE</code> clause. It's DML: each deleted row is logged (undo + redo), triggers fire, foreign-key actions apply, and the whole thing can be rolled back. Space is freed <strong>inside</strong> the table's pages for reuse, not returned to the operating system.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><code>DELETE FROM t WHERE ...</code>; no WHERE deletes <strong>all</strong> rows (one by one, slowly).</li>
+<li><strong>Multi-table delete:</strong> <code>DELETE o FROM orders o JOIN customers c ON ... WHERE c.status = 'BANNED'</code>.</li>
+<li>Foreign keys: <code>ON DELETE CASCADE</code> removes child rows, <code>RESTRICT</code> / <code>NO ACTION</code> blocks the delete, <code>SET NULL</code> clears the reference.</li>
+<li>Large deletes: batch with <code>LIMIT</code> to keep transactions and locks short.</li>
+<li>Deleted space is reused by InnoDB; <code>OPTIMIZE TABLE</code> rebuilds the table to reclaim it.</li>
+<li><strong>Soft delete</strong> (<code>deleted_at</code> column) keeps history and allows undo, at the cost of filtering everywhere.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-sql">-- delete orders of banned customers (multi-table)
+DELETE o
+FROM orders o
+JOIN customers c ON c.id = o.customer_id
+WHERE c.status = 'BANNED';
+
+-- delete duplicates, keeping the lowest id per email
+DELETE u1
+FROM users u1
+JOIN users u2 ON u1.email = u2.email AND u1.id &gt; u2.id;
+
+-- batch purge of old logs (repeat until ROW_COUNT() = 0)
+DELETE FROM app_logs
+WHERE created_at &lt; NOW() - INTERVAL 90 DAY
+ORDER BY id
+LIMIT 5000;
+</code></pre>
+<pre class="mermaid">flowchart LR
+    A[DELETE parent row] --&gt; B{&quot;FK action on child&quot;}
+    B --&gt;|CASCADE| C[Child rows deleted too]
+    B --&gt;|SET NULL| D[Child FK set to NULL]
+    B --&gt;|&quot;RESTRICT / NO ACTION&quot;| E[Error: delete refused]
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How do you delete duplicate rows keeping one copy?</summary><div class="callout-body"><p>Self-join the table on the duplicate columns and delete the rows with the larger id: DELETE u1 FROM users u1 JOIN users u2 ON u1.email = u2.email AND u1.id &gt; u2.id. Or use ROW_NUMBER() in a CTE and delete rows with rn &gt; 1.</p></div></details>
+<details class="callout question"><summary>Does DELETE free disk space in InnoDB?</summary><div class="callout-body"><p>Not to the OS. The freed space inside pages is marked reusable for new rows; the .ibd file stays the same size until you rebuild the table (OPTIMIZE TABLE or ALTER TABLE ... ENGINE=InnoDB).</p></div></details>
+<details class="callout question"><summary>Hard delete vs soft delete?</summary><div class="callout-body"><p>A hard delete removes the row. A soft delete sets a flag or deleted_at timestamp: it keeps history, allows undo and preserves references, but every query must filter deleted rows, unique constraints get trickier, and the table keeps growing.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-198-update.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-200-alter.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

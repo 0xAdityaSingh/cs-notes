@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Object Cloning · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="oops/oops-027-object-cloning.html" data-default="0"> Mark as done</label><h1>Object Cloning</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">OOPs</span> <span class="badge topic">Module 4: Relationships and Object Behaviour</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Cloning</strong> creates a new object with the same state as an existing one. A <strong>shallow copy</strong> copies each field as-is, so reference fields (arrays, lists, other objects) are <strong>shared</strong> between original and copy. A <strong>deep copy</strong> also copies the objects those fields point to, so the two are fully independent.</p>
+<p>In Java, cloning goes through the <code>Cloneable</code> marker interface and <code>Object.clone()</code>. In C++, copying is built into the language through the <strong>copy constructor</strong> and <strong>copy assignment operator</strong>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Java: a class must implement <code>Cloneable</code>, or <code>Object.clone()</code> throws <code>CloneNotSupportedException</code>. <code>super.clone()</code> makes a <strong>shallow</strong> field-by-field copy.</li>
+<li>For a deep copy in Java, call <code>super.clone()</code> and then replace mutable reference fields with copies (<code>marks.clone()</code>, new lists).</li>
+<li>Many Java developers prefer a <strong>copy constructor</strong> or static factory (<code>new Student(other)</code>) over <code>clone()</code>: no checked exception, no casts, works with <code>final</code> fields.</li>
+<li>C++: the compiler-generated copy constructor copies each member. Value members (<code>std::vector</code>, <code>std::string</code>) are copied <strong>deeply</strong>; raw pointers and <code>shared_ptr</code> are copied <strong>shallowly</strong>.</li>
+<li><strong>Rule of three / five:</strong> if a C++ class manages a resource (raw pointer), define the copy constructor, copy assignment and destructor (and move operations) together.</li>
+<li>Immutable fields (<code>String</code>, <code>int</code>) are safe to share, so they never need deep copying.</li>
+</ul>
+<h2>Example</h2>
+<p>A shallow copy shares the <code>marks</code> array; a deep copy gets its own.</p>
+<p><strong>Java</strong></p>
+<pre><code class="language-java">class Student implements Cloneable {
+    String name;
+    int[] marks;
+
+    Student(String name, int[] marks) { this.name = name; this.marks = marks; }
+
+    // shallow: Object.clone() copies each field; the array reference is shared
+    Student shallowCopy() throws CloneNotSupportedException {
+        return (Student) super.clone();
+    }
+
+    // deep: clone, then give the copy its own array
+    @Override
+    public Student clone() {
+        try {
+            Student copy = (Student) super.clone();
+            copy.marks = marks.clone();
+            return copy;
+        } catch (CloneNotSupportedException e) {
+            throw new AssertionError(e);   // can't happen: we implement Cloneable
+        }
+    }
+}
+
+public class Main {
+    public static void main(String[] args) throws CloneNotSupportedException {
+        Student s1 = new Student(&quot;Asha&quot;, new int[]{50, 60});
+        Student shallow = s1.shallowCopy();
+        shallow.marks[0] = 99;
+        System.out.println(&quot;after shallow copy edit: original marks[0] = &quot; + s1.marks[0]);
+
+        Student s2 = new Student(&quot;Ravi&quot;, new int[]{50, 60});
+        Student deep = s2.clone();
+        deep.marks[0] = 99;
+        System.out.println(&quot;after deep copy edit: original marks[0] = &quot; + s2.marks[0]);
+    }
+}
+</code></pre>
+<p><strong>C++</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+struct Student {
+    std::string name;
+    std::shared_ptr&lt;std::vector&lt;int&gt;&gt; marks;   // pointer member: the default copy is shallow
+
+    Student(std::string n, std::vector&lt;int&gt; m)
+        : name(std::move(n)), marks(std::make_shared&lt;std::vector&lt;int&gt;&gt;(std::move(m))) {}
+
+    Student shallowCopy() const { return *this; }   // copies the pointer, shares the data
+
+    Student deepCopy() const {
+        Student copy = *this;
+        copy.marks = std::make_shared&lt;std::vector&lt;int&gt;&gt;(*marks);   // own copy of the data
+        return copy;
+    }
+};
+
+int main() {
+    Student s1(&quot;Asha&quot;, {50, 60});
+    Student shallow = s1.shallowCopy();
+    (*shallow.marks)[0] = 99;
+    std::cout &lt;&lt; &quot;after shallow copy edit: original marks[0] = &quot; &lt;&lt; (*s1.marks)[0] &lt;&lt; &quot;\n&quot;;
+
+    Student s2(&quot;Ravi&quot;, {50, 60});
+    Student deep = s2.deepCopy();
+    (*deep.marks)[0] = 99;
+    std::cout &lt;&lt; &quot;after deep copy edit: original marks[0] = &quot; &lt;&lt; (*s2.marks)[0] &lt;&lt; &quot;\n&quot;;
+}
+</code></pre>
+<p>Output (both):</p>
+<pre><code class="language-text">after shallow copy edit: original marks[0] = 99
+after deep copy edit: original marks[0] = 50
+</code></pre>
+<p>Note: a C++ <code>std::vector&lt;int&gt;</code> <strong>member</strong> (instead of the pointer used here to mirror Java) would already be deep-copied by the default copy constructor.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Shallow copy vs deep copy?</summary><div class="callout-body"><p>A shallow copy duplicates the top-level object but shares any referenced objects, so changing a shared array through the copy changes the original. A deep copy recursively copies referenced mutable objects, making the copy fully independent.</p></div></details>
+<details class="callout question"><summary>Why is Java's clone() often considered awkward?</summary><div class="callout-body"><p><code>Cloneable</code> is a marker interface with no <code>clone()</code> method, <code>Object.clone()</code> is protected and returns <code>Object</code> (needs a cast), it throws a checked exception, it bypasses constructors, and it can't reassign <code>final</code> fields for deep copies. Copy constructors or factories avoid all of this.</p></div></details>
+<details class="callout question"><summary>What is the rule of three in C++?</summary><div class="callout-body"><p>If a class needs a custom destructor, copy constructor or copy assignment operator (usually because it owns a raw resource), it almost certainly needs all three. C++11 extends it to five with the move constructor and move assignment; using RAII members like <code>std::vector</code> or <code>unique_ptr</code> lets you follow the rule of zero instead.</p></div></details>
+<hr />
+<p><a href="../oops/oops-026-practice-composition.html">← Prev</a> · <a href="../oops/00-oops-index.html">OOPs</a> · <a href="../oops/oops-028-practice-object-cloning.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

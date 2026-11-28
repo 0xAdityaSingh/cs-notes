@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Closed Principle (OCP) · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-004-open-closed-principle-ocp.html" data-default="0"> Mark as done</label><h1>Open Closed Principle (OCP)</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 2: Solid Principles</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The <strong>Open/Closed Principle (OCP)</strong> says software entities should be <strong>open for extension but closed for modification</strong>. You should be able to add new behaviour (a new shape, payment method, discount type) by <strong>adding new code</strong>, typically a new class implementing an interface, instead of editing existing, tested code.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Smell: long <code>if/else</code> or <code>switch</code> chains on a type field that grow with every new case.</li>
+<li>Fix: introduce an abstraction (interface / virtual method) and implement each case as its own class.</li>
+<li>Achieved with <strong>polymorphism</strong>, <strong>Strategy</strong>, <strong>Template Method</strong>, <strong>Decorator</strong>, plugins.</li>
+<li>Existing code isn't touched → less risk of regressions.</li>
+<li>Apply where change is likely; don't pre-abstract everything (YAGNI).</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Violates OCP:</strong> every new shape means editing <code>AreaCalculator</code>.</p>
+<pre><code class="language-cpp">#include &lt;string&gt;
+
+struct Shape { std::string type; double a = 0, b = 0; };
+
+class AreaCalculator {
+public:
+    double area(const Shape&amp; s) const {
+        if (s.type == &quot;circle&quot;) return 3.14159 * s.a * s.a;
+        if (s.type == &quot;rect&quot;)   return s.a * s.b;
+        return 0;   // adding &quot;triangle&quot; means modifying this class
+    }
+};
+</code></pre>
+<p><strong>Follows OCP:</strong> new shapes are new classes; <code>totalArea</code> never changes.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;vector&gt;
+
+class Shape {
+public:
+    virtual ~Shape() = default;
+    virtual double area() const = 0;
+};
+
+class Circle : public Shape {
+public:
+    explicit Circle(double r) : r_(r) {}
+    double area() const override { return 3.14159 * r_ * r_; }
+private:
+    double r_;
+};
+
+class Rect : public Shape {
+public:
+    Rect(double w, double h) : w_(w), h_(h) {}
+    double area() const override { return w_ * h_; }
+private:
+    double w_, h_;
+};
+
+double totalArea(const std::vector&lt;std::unique_ptr&lt;Shape&gt;&gt;&amp; shapes) {
+    double sum = 0;
+    for (const auto&amp; s : shapes) sum += s-&gt;area();   // closed for modification
+    return sum;
+}
+
+int main() {
+    std::vector&lt;std::unique_ptr&lt;Shape&gt;&gt; v;
+    v.push_back(std::make_unique&lt;Circle&gt;(1));
+    v.push_back(std::make_unique&lt;Rect&gt;(2, 3));
+    std::cout &lt;&lt; totalArea(v) &lt;&lt; &quot;\n&quot;;               // 9.14159
+}
+</code></pre>
+<pre class="mermaid">classDiagram
+    class Shape {
+        &lt;&lt;abstract&gt;&gt;
+        +area() double
+    }
+    class Circle {
+        -r: double
+        +area() double
+    }
+    class Rect {
+        -w: double
+        -h: double
+        +area() double
+    }
+    Shape &lt;|-- Circle
+    Shape &lt;|-- Rect
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What does open for extension, closed for modification mean?</summary><div class="callout-body"><p>You add new behaviour by writing new code (new subclasses or strategies) rather than editing existing, working code, which stays stable.</p></div></details>
+<details class="callout question"><summary>Which design patterns help achieve OCP?</summary><div class="callout-body"><p>Strategy, Template Method, Decorator, Observer, Factory, and plugin architectures, all of which rely on abstractions so new variants plug in without changing callers.</p></div></details>
+<details class="callout question"><summary>How does a switch on type violate OCP?</summary><div class="callout-body"><p>Every new type forces you to find and edit every switch statement that handles types, which risks breaking existing cases and scatters the knowledge of each type across the codebase.</p></div></details>
+<hr />
+<p><a href="../lld/lld-003-single-responsibility-principle-srp.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-005-liskov-substitution-principle-lsp.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

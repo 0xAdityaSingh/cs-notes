@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Types of System Calls · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-068-types-of-system-calls.html" data-default="0"> Mark as done</label><h1>Types of System Calls</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 8: System Calls and Inter-Process Communication</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>System calls are grouped by the kind of service they provide: <strong>process control</strong>, <strong>file management</strong>, <strong>device management</strong>, <strong>information maintenance</strong>, <strong>communication</strong> and <strong>protection</strong>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Process control:</strong> <code>fork</code>, <code>exec</code>, <code>exit</code>, <code>wait</code>, <code>kill</code>.</li>
+<li><strong>File management:</strong> <code>open</code>, <code>read</code>, <code>write</code>, <code>close</code>, <code>lseek</code>, <code>stat</code>, <code>unlink</code>.</li>
+<li><strong>Device management:</strong> <code>ioctl</code>, <code>read</code>/<code>write</code> on device files, request/release device.</li>
+<li><strong>Information maintenance:</strong> <code>getpid</code>, <code>time</code>, <code>uname</code>, <code>sysinfo</code>.</li>
+<li><strong>Communication:</strong> <code>pipe</code>, <code>shmget</code>, <code>mmap</code>, <code>socket</code>, <code>send</code>, <code>recv</code>.</li>
+<li><strong>Protection:</strong> <code>chmod</code>, <code>chown</code>, <code>umask</code>, <code>setuid</code>.</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Linux</th>
+<th>Windows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Process control</td>
+<td><code>fork()</code>, <code>exit()</code>, <code>wait()</code></td>
+<td><code>CreateProcess()</code>, <code>ExitProcess()</code>, <code>WaitForSingleObject()</code></td>
+</tr>
+<tr>
+<td>File management</td>
+<td><code>open()</code>, <code>read()</code>, <code>write()</code></td>
+<td><code>CreateFile()</code>, <code>ReadFile()</code>, <code>WriteFile()</code></td>
+</tr>
+<tr>
+<td>Device management</td>
+<td><code>ioctl()</code></td>
+<td><code>DeviceIoControl()</code></td>
+</tr>
+<tr>
+<td>Information</td>
+<td><code>getpid()</code>, <code>alarm()</code></td>
+<td><code>GetCurrentProcessId()</code>, <code>SetTimer()</code></td>
+</tr>
+<tr>
+<td>Communication</td>
+<td><code>pipe()</code>, <code>mmap()</code></td>
+<td><code>CreatePipe()</code>, <code>MapViewOfFile()</code></td>
+</tr>
+<tr>
+<td>Protection</td>
+<td><code>chmod()</code>, <code>umask()</code></td>
+<td><code>SetFileSecurity()</code></td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Name the main categories of system calls.</summary><div class="callout-body"><p>Process control, file management, device management, information maintenance, communication and protection.</p></div></details>
+<details class="callout question"><summary>Give examples of process-control system calls.</summary><div class="callout-body"><p>fork, exec, exit, wait, kill (Linux); CreateProcess, ExitProcess, WaitForSingleObject (Windows).</p></div></details>
+<details class="callout question"><summary>Which system calls are used for IPC?</summary><div class="callout-body"><p>pipe, shmget/shmat, mmap, msgsnd/msgrcv, socket/send/recv, and kill for signals.</p></div></details>
+<hr />
+<p><a href="../os/os-067-system-calls-in-operating-system.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-069-traps-interrupts-and-exceptions.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DNS Record Types · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-078-dns-record-types.html" data-default="0"> Mark as done</label><h1>DNS Record Types</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 9: NAT and Internet Edge Networking</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A DNS zone is made of <strong>resource records</strong>, each with a <strong>name, type, TTL and value</strong>. The record type says what kind of data it holds: an IPv4 address, an IPv6 address, an alias, the mail server, the authoritative name servers, arbitrary text, and more.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>A:</strong> name → IPv4 address. <strong>AAAA:</strong> name → IPv6 address.</li>
+<li><strong>CNAME:</strong> alias to another name (can't coexist with other records at the same name, so not at the zone apex).</li>
+<li><strong>MX:</strong> mail servers for the domain, with priorities (lower = preferred).</li>
+<li><strong>NS:</strong> authoritative name servers for the zone. <strong>SOA:</strong> zone metadata (primary server, admin, serial, timers).</li>
+<li><strong>TXT:</strong> free text (SPF, DKIM, domain verification). <strong>PTR:</strong> IP → name (reverse DNS).</li>
+<li><strong>SRV:</strong> service location (host + port), <strong>CAA:</strong> which CAs may issue certificates, <strong>HTTPS/SVCB:</strong> connection hints (e.g. HTTP/3 support).</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-bash">$ dig example.com MX +short
+10 mail1.example.com.
+20 mail2.example.com.
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Example value</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td><code>www → 93.184.216.34</code></td>
+<td>IPv4 address</td>
+</tr>
+<tr>
+<td>AAAA</td>
+<td><code>www → 2606:2800:220:1::</code></td>
+<td>IPv6 address</td>
+</tr>
+<tr>
+<td>CNAME</td>
+<td><code>shop → shops.myplatform.com</code></td>
+<td>Alias</td>
+</tr>
+<tr>
+<td>MX</td>
+<td><code>10 mail1.example.com</code></td>
+<td>Mail routing</td>
+</tr>
+<tr>
+<td>NS</td>
+<td><code>ns1.example.com</code></td>
+<td>Delegation</td>
+</tr>
+<tr>
+<td>TXT</td>
+<td><code>v=spf1 include:_spf.google.com ~all</code></td>
+<td>SPF, verification</td>
+</tr>
+<tr>
+<td>PTR</td>
+<td><code>34.216.184.93.in-addr.arpa → www.example.com</code></td>
+<td>Reverse lookup</td>
+</tr>
+<tr>
+<td>CAA</td>
+<td><code>0 issue "letsencrypt.org"</code></td>
+<td>Allowed certificate authorities</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>A record vs CNAME record?</summary><div class="callout-body"><p>An A record maps a name directly to an IPv4 address. A CNAME maps a name to another name, and the resolver then looks up that name's records.</p></div></details>
+<details class="callout question"><summary>Why can't you put a CNAME at the zone apex (example.com)?</summary><div class="callout-body"><p>The apex must have SOA and NS records, and a CNAME can't coexist with any other record at the same name. Providers offer ALIAS/ANAME flattening as a workaround.</p></div></details>
+<details class="callout question"><summary>What is an MX record's priority?</summary><div class="callout-body"><p>A number that orders mail servers; senders try the lowest value first and fall back to higher values if it fails.</p></div></details>
+<hr />
+<p><a href="../cn/cn-077-dns.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-079-dns-security.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

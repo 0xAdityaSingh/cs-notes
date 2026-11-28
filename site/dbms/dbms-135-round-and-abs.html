@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROUND() and ABS() · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-135-round-and-abs.html" data-default="0"> Mark as done</label><h1>ROUND() and ABS()</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 11: Functions (Math and Conditional)</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><code>ROUND(x, d)</code> rounds a number to <code>d</code> decimal places (default 0). A <strong>negative</strong> <code>d</code> rounds to the left of the decimal point (tens, hundreds). <code>ABS(x)</code> returns the absolute value, which is handy for differences and distances where only the size matters.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><code>ROUND(x)</code> rounds to an integer; <code>ROUND(x, 2)</code> to 2 decimals; <code>ROUND(x, -2)</code> to the nearest hundred.</li>
+<li>For <strong>exact</strong> values (<code>DECIMAL</code>, integers) MySQL rounds <strong>half away from zero</strong>: <code>ROUND(2.5)</code> = 3, <code>ROUND(-2.5)</code> = -3.</li>
+<li>For <strong>approximate</strong> values (<code>FLOAT</code>, <code>DOUBLE</code>) the result follows the C library, usually <strong>round half to even</strong>, and binary storage can make <code>2.675</code> round down.</li>
+<li>Store money as <code>DECIMAL</code>, not <code>FLOAT</code>, so rounding is predictable.</li>
+<li><code>ABS(x)</code> turns negatives positive: <code>ABS(-7)</code> = 7; <code>ABS(NULL)</code> = NULL.</li>
+<li>Use <code>ABS(a - b)</code> for "how far apart" questions (price change size, distance on a line).</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-sql">SELECT product, old_price, new_price,
+       ROUND(new_price - old_price, 1)            AS change_1dp,
+       ABS(new_price - old_price)                 AS change_size,
+       ROUND(100 * (new_price - old_price) / old_price, 2) AS pct_change
+FROM price_history;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>product</th>
+<th>old_price</th>
+<th>new_price</th>
+<th>change_1dp</th>
+<th>change_size</th>
+<th>pct_change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pen</td>
+<td>10.00</td>
+<td>12.50</td>
+<td>2.5</td>
+<td>2.50</td>
+<td>25.00</td>
+</tr>
+<tr>
+<td>Book</td>
+<td>250.00</td>
+<td>199.99</td>
+<td>-50.0</td>
+<td>50.01</td>
+<td>-20.00</td>
+</tr>
+</tbody>
+</table>
+<p><code>ROUND(1234.567, -2)</code> returns <strong>1200</strong>, and <code>ROUND(1250, -2)</code> returns <strong>1300</strong> (half away from zero).</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What does ROUND(1234.567, -2) return in MySQL?</summary><div class="callout-body"><p>1200: a negative precision rounds to the left of the decimal point, here to the nearest hundred.</p></div></details>
+<details class="callout question"><summary>Why can ROUND give surprising results on FLOAT columns?</summary><div class="callout-body"><p>FLOAT and DOUBLE store binary approximations, so a value like 2.675 may really be 2.67499999..., and rounding follows the C library's rules. DECIMAL stores exact values and rounds half away from zero.</p></div></details>
+<details class="callout question"><summary>How would you find the absolute difference between two columns?</summary><div class="callout-body"><p><code>ABS(col_a - col_b)</code>. It returns the size of the difference regardless of which value is larger.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-134-numeric-and-null-functions.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-136-greatest-least-and-if-null.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

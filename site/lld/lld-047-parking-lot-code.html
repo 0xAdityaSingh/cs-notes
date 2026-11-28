@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parking Lot (Code) · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-047-parking-lot-code.html" data-default="0"> Mark as done</label><h1>Parking Lot (Code)</h1>
+<p><span class="badge pro">Pro</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 11: Interview Problems (Part-1)</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>This program implements the parking lot design. <code>ParkingLot</code> is a <strong>Singleton</strong> holding all spots, the active tickets, a <strong>Strategy</strong> for spot allocation and a <strong>Strategy</strong> for pricing. <code>park</code> and <code>unpark</code> run under <strong>one mutex</strong>, so concurrent gates can never hand out the same spot. Display boards are <strong>Observers</strong> notified on every change. Time is passed in as minutes, so the demo is deterministic.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Spots are stored as <code>unique_ptr&lt;ParkingSpot&gt;</code>, so the <code>ParkingSpot*</code> inside tickets stays valid when more floors are added.</li>
+<li><code>fittingSpots()</code> lists spot types smallest-first, so the allocation strategy gives each vehicle the tightest fit.</li>
+<li>Find + assign happens inside one <code>lock_guard</code>: this is what prevents double-booking between gates.</li>
+<li>Fee = started hours × per-type rate; a ticket can only be used once (<code>unpark</code> throws on an unknown ticket).</li>
+<li>Observers are notified while the lock is held: simple and consistent, but observers must be fast and must not call back into the lot.</li>
+<li><code>main()</code> checks its own results (fees, free counts, the concurrent-arrival race) and returns 1 if anything is wrong.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;atomic&gt;
+#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;mutex&gt;
+#include &lt;optional&gt;
+#include &lt;stdexcept&gt;
+#include &lt;string&gt;
+#include &lt;thread&gt;
+#include &lt;unordered_map&gt;
+#include &lt;vector&gt;
+
+enum class VehicleType { Motorcycle, Car, Truck };
+enum class SpotType { Small, Compact, Large };
+
+const char* spotName(SpotType t) {
+    switch (t) {
+        case SpotType::Small:   return &quot;small&quot;;
+        case SpotType::Compact: return &quot;compact&quot;;
+        case SpotType::Large:   return &quot;large&quot;;
+    }
+    return &quot;?&quot;;
+}
+
+struct Vehicle {
+    std::string plate;
+    VehicleType type;
+};
+
+// Spot types a vehicle can use, tightest fit first.
+std::vector&lt;SpotType&gt; fittingSpots(VehicleType t) {
+    switch (t) {
+        case VehicleType::Motorcycle: return {SpotType::Small, SpotType::Compact, SpotType::Large};
+        case VehicleType::Car:        return {SpotType::Compact, SpotType::Large};
+        case VehicleType::Truck:      return {SpotType::Large};
+    }
+    return {};
+}
+
+class ParkingSpot {
+public:
+    ParkingSpot(int floor, int id, SpotType type) : floor_(floor), id_(id), type_(type) {}
+    bool isFree() const { return !vehicle_.has_value(); }
+    void assign(const Vehicle&amp; v) { vehicle_ = v; }
+    void release() { vehicle_.reset(); }
+    int floor() const { return floor_; }
+    int id() const { return id_; }
+    SpotType type() const { return type_; }
+private:
+    int floor_, id_;
+    SpotType type_;
+    std::optional&lt;Vehicle&gt; vehicle_;
+};
+
+struct Ticket {
+    int id;
+    Vehicle vehicle;
+    ParkingSpot* spot;
+    long entryMinute;
+};
+
+// Strategy: which spot to give a vehicle.
+class SpotAllocationStrategy {
+public:
+    virtual ~SpotAllocationStrategy() = default;
+    virtual ParkingSpot* find(const std::vector&lt;std::unique_ptr&lt;ParkingSpot&gt;&gt;&amp; spots, VehicleType type) = 0;
+};
+
+class NearestFirstStrategy : public SpotAllocationStrategy {
+public:
+    ParkingSpot* find(const std::vector&lt;std::unique_ptr&lt;ParkingSpot&gt;&gt;&amp; spots, VehicleType type) override {
+        for (SpotType want : fittingSpots(type))   // tightest spot type first
+            for (auto&amp; s : spots)                  // spots are stored floor by floor
+                if (s-&gt;type() == want &amp;&amp; s-&gt;isFree()) return s.get();
+        return nullptr;
+    }
+};
+
+// Strategy: how much to charge.
+class PricingStrategy {
+public:
+    virtual ~PricingStrategy() = default;
+    virtual double fee(const Ticket&amp; t, long exitMinute) const = 0;
+};
+
+class HourlyPricing : public PricingStrategy {
+public:
+    double fee(const Ticket&amp; t, long exitMinute) const override {
+        long minutes = std::max(1L, exitMinute - t.entryMinute);
+        long hours = (minutes + 59) / 60;          // every started hour is charged
+        return hours * rate(t.vehicle.type);
+    }
+private:
+    static double rate(VehicleType v) {
+        switch (v) {
+            case VehicleType::Motorcycle: return 10;
+            case VehicleType::Car:        return 20;
+            case VehicleType::Truck:      return 40;
+        }
+        return 0;
+    }
+};
+
+// Observer: anything that wants free-spot updates.
+class ParkingObserver {
+public:
+    virtual ~ParkingObserver() = default;
+    virtual void onAvailabilityChanged(int freeSpots) = 0;
+};
+
+class DisplayBoard : public ParkingObserver {
+public:
+    void onAvailabilityChanged(int freeSpots) override { shown = freeSpots; }
+    int shown = -1;
+};
+
+class ParkingLot {
+public:
+    static ParkingLot&amp; instance() {                // Singleton, thread-safe init since C++11
+        static ParkingLot lot;
+        return lot;
+    }
+    ParkingLot(const ParkingLot&amp;) = delete;
+    ParkingLot&amp; operator=(const ParkingLot&amp;) = delete;
+
+    void addFloor(int floor, int small, int compact, int large) {
+        std::lock_guard&lt;std::mutex&gt; lock(m_);
+        int id = 0;
+        for (int i = 0; i &lt; small; i++)   spots_.push_back(std::make_unique&lt;ParkingSpot&gt;(floor, id++, SpotType::Small));
+        for (int i = 0; i &lt; compact; i++) spots_.push_back(std::make_unique&lt;ParkingSpot&gt;(floor, id++, SpotType::Compact));
+        for (int i = 0; i &lt; large; i++)   spots_.push_back(std::make_unique&lt;ParkingSpot&gt;(floor, id++, SpotType::Large));
+    }
+    void setAllocation(std::unique_ptr&lt;SpotAllocationStrategy&gt; s) { std::lock_guard&lt;std::mutex&gt; lock(m_); allocation_ = std::move(s); }
+    void setPricing(std::unique_ptr&lt;PricingStrategy&gt; p) { std::lock_guard&lt;std::mutex&gt; lock(m_); pricing_ = std::move(p); }
+    void subscribe(ParkingObserver* o) { std::lock_guard&lt;std::mutex&gt; lock(m_); observers_.push_back(o); }
+
+    std::optional&lt;Ticket&gt; park(const Vehicle&amp; v, long nowMinute) {
+        std::lock_guard&lt;std::mutex&gt; lock(m_);      // find + assign is atomic: no double booking
+        ParkingSpot* spot = allocation_-&gt;find(spots_, v.type);
+        if (!spot) return std::nullopt;            // lot full for this vehicle type
+        spot-&gt;assign(v);
+        Ticket t{nextTicket_++, v, spot, nowMinute};
+        active_.emplace(t.id, t);
+        notify();
+        return t;
+    }
+
+    double unpark(int ticketId, long nowMinute) {
+        std::lock_guard&lt;std::mutex&gt; lock(m_);
+        auto it = active_.find(ticketId);
+        if (it == active_.end()) throw std::invalid_argument(&quot;unknown or already used ticket&quot;);
+        double amount = pricing_-&gt;fee(it-&gt;second, nowMinute);
+        it-&gt;second.spot-&gt;release();
+        active_.erase(it);
+        notify();
+        return amount;
+    }
+
+    int freeSpots() {
+        std::lock_guard&lt;std::mutex&gt; lock(m_);
+        return freeCount();
+    }
+
+private:
+    ParkingLot()
+        : allocation_(std::make_unique&lt;NearestFirstStrategy&gt;()),
+          pricing_(std::make_unique&lt;HourlyPricing&gt;()) {}
+
+    int freeCount() const {
+        int n = 0;
+        for (auto&amp; s : spots_) n += s-&gt;isFree();
+        return n;
+    }
+    void notify() {                                // caller holds m_
+        int f = freeCount();
+        for (auto* o : observers_) o-&gt;onAvailabilityChanged(f);
+    }
+
+    std::mutex m_;
+    std::vector&lt;std::unique_ptr&lt;ParkingSpot&gt;&gt; spots_;
+    std::unordered_map&lt;int, Ticket&gt; active_;
+    std::unique_ptr&lt;SpotAllocationStrategy&gt; allocation_;
+    std::unique_ptr&lt;PricingStrategy&gt; pricing_;
+    std::vector&lt;ParkingObserver*&gt; observers_;
+    int nextTicket_ = 1;
+};
+
+int main() {
+    ParkingLot&amp; lot = ParkingLot::instance();
+    lot.addFloor(0, 1, 2, 1);                      // floor 0: 1 small, 2 compact, 1 large
+    lot.addFloor(1, 0, 2, 1);                      // floor 1: 2 compact, 1 large  -&gt; 7 spots
+    DisplayBoard board;
+    lot.subscribe(&amp;board);
+
+    auto bike  = lot.park({&quot;BIKE-1&quot;, VehicleType::Motorcycle}, 0);
+    auto car   = lot.park({&quot;CAR-1&quot;, VehicleType::Car}, 0);
+    auto truck = lot.park({&quot;TRUCK-1&quot;, VehicleType::Truck}, 10);
+    for (auto* t : {&amp;bike, &amp;car, &amp;truck})
+        std::cout &lt;&lt; &quot;ticket &quot; &lt;&lt; (*t)-&gt;id &lt;&lt; &quot;: &quot; &lt;&lt; (*t)-&gt;vehicle.plate &lt;&lt; &quot; -&gt; floor &quot;
+                  &lt;&lt; (*t)-&gt;spot-&gt;floor() &lt;&lt; &quot;, &quot; &lt;&lt; spotName((*t)-&gt;spot-&gt;type()) &lt;&lt; &quot; spot\n&quot;;
+    std::cout &lt;&lt; &quot;display board: &quot; &lt;&lt; board.shown &lt;&lt; &quot; free\n&quot;;
+
+    double carFee = lot.unpark(car-&gt;id, 150);      // 150 min -&gt; 3 started hours x 20
+    double truckFee = lot.unpark(truck-&gt;id, 60);   // 50 min  -&gt; 1 hour x 40
+    std::cout &lt;&lt; &quot;car fee: &quot; &lt;&lt; carFee &lt;&lt; &quot;, truck fee: &quot; &lt;&lt; truckFee &lt;&lt; &quot;\n&quot;;
+    try {
+        lot.unpark(car-&gt;id, 200);
+    } catch (const std::exception&amp; e) {
+        std::cout &lt;&lt; &quot;second exit with same ticket rejected: &quot; &lt;&lt; e.what() &lt;&lt; &quot;\n&quot;;
+    }
+
+    // 10 cars arrive at once through different gates; only 6 car-capable spots are free.
+    std::atomic&lt;int&gt; parked{0};
+    std::vector&lt;std::thread&gt; gates;
+    for (int i = 0; i &lt; 10; i++)
+        gates.emplace_back([&amp;lot, &amp;parked, i] {
+            if (lot.park({&quot;CAR-&quot; + std::to_string(100 + i), VehicleType::Car}, 200)) parked++;
+        });
+    for (auto&amp; g : gates) g.join();
+    std::cout &lt;&lt; &quot;concurrent arrivals: &quot; &lt;&lt; parked &lt;&lt; &quot; of 10 parked, &quot; &lt;&lt; lot.freeSpots() &lt;&lt; &quot; spots left\n&quot;;
+
+    bool ok = bike-&gt;spot-&gt;type() == SpotType::Small &amp;&amp; carFee == 60 &amp;&amp; truckFee == 40
+              &amp;&amp; parked == 6 &amp;&amp; lot.freeSpots() == 0 &amp;&amp; board.shown == 0;
+    std::cout &lt;&lt; (ok ? &quot;all checks passed&quot; : &quot;CHECK FAILED&quot;) &lt;&lt; &quot;\n&quot;;
+    return ok ? 0 : 1;
+}
+</code></pre>
+<p>Output:</p>
+<pre><code class="language-text">ticket 1: BIKE-1 -&gt; floor 0, small spot
+ticket 2: CAR-1 -&gt; floor 0, compact spot
+ticket 3: TRUCK-1 -&gt; floor 0, large spot
+display board: 4 free
+car fee: 60, truck fee: 40
+second exit with same ticket rejected: unknown or already used ticket
+concurrent arrivals: 6 of 10 parked, 0 spots left
+all checks passed
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>The single mutex limits throughput. How would you scale it?</summary><div class="callout-body"><p>Lock per floor or per spot type (each with its own free list), so gates looking for different spot types don't contend. Or keep a concurrent queue of free spots per type and pop from it atomically, which makes allocation O(1) as well.</p></div></details>
+<details class="callout question"><summary>How would you add reservations made in advance?</summary><div class="callout-body"><p>Add a <code>Reservation</code> (vehicle type, time window), mark reserved spots so the allocation strategy skips them for walk-ins during that window, and convert the reservation into a ticket on arrival. Expire it after a grace period.</p></div></details>
+<details class="callout question"><summary>How do you handle a lost ticket?</summary><div class="callout-body"><p>Look up the active ticket by licence plate (keep a plate → ticket index), charge from the recorded entry time, and optionally add a lost-ticket penalty in a dedicated pricing strategy.</p></div></details>
+<hr />
+<p><a href="../lld/lld-046-parking-lot-design.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-048-logging-framework-design.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

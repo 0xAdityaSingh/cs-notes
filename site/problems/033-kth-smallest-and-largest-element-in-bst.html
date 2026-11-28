@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kth Smallest and Largest Element in BST · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="problems/033-kth-smallest-and-largest-element-in-bst.html" data-default="0"> Mark as done</label><h1>Kth Smallest and Largest Element in BST</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Binary Search Trees</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Given the <code>root</code> of a binary search tree and an integer <code>k</code>, return <code>[kth smallest, kth largest]</code> among the node values.</p></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>root = [3, 1, 4, null, 2]</code>, <code>k = 1</code><br />
+<strong>Output:</strong> <code>[1, 4]</code><br />
+<strong>Explanation:</strong> Sorted values: <code>1, 2, 3, 4</code>.<br />
+<img src="../assets/tree-74fb956d.svg" alt="tree-74fb956d.svg" loading="lazy"></p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>root = [5, 3, 6, 2, 4, null, null, 1]</code>, <code>k = 3</code><br />
+<strong>Output:</strong> <code>[3, 4]</code><br />
+<strong>Explanation:</strong> Sorted: <code>1, 2, 3, 4, 5, 6</code>.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>root = [7]</code>, <code>k = 1</code><br />
+<strong>Output:</strong> <code>[7, 7]</code></p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= k &lt;= number of nodes &lt;= 10^4</code></li>
+<li><code>0 &lt;= Node.val &lt;= 10^4</code></li>
+<li>All values are unique.</li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>An inorder traversal of a BST visits values in <strong>sorted order</strong>.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>You don't need the whole list: count nodes during inorder and stop at the <code>k</code>-th. For the k-th largest, do a <strong>reverse inorder</strong> (right, node, left).</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>values = inorder traversal of the tree (sorted)
+return [values[k - 1], values[n - k]]
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n)</code> · <strong>Space:</strong> <code>O(n)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">/*
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+*/
+class Solution {
+    void inorder(TreeNode* node, vector&lt;int&gt;&amp; vals) {
+        if (!node) return;
+        inorder(node-&gt;left, vals);
+        vals.push_back(node-&gt;val);
+        inorder(node-&gt;right, vals);
+    }
+public:
+    vector&lt;int&gt; kthSmallestLargest(TreeNode* root, int k) {
+        vector&lt;int&gt; vals;
+        inorder(root, vals);  // sorted because it's a BST
+        return {vals[k - 1], vals[vals.size() - k]};
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>kth(node, reverse):
+    count = 0, answer = -1
+    walk inorder (or reverse inorder), and at each visit:
+        count += 1
+        if count == k: answer = node.val, stop
+    return answer
+return [kth(root, false), kth(root, true)]
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(h + k)</code> · <strong>Space:</strong> <code>O(h) recursion</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">/*
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+*/
+class Solution {
+    void walk(TreeNode* node, int k, bool reverse, int&amp; count, int&amp; answer) {
+        if (!node || count &gt;= k) return;
+        walk(reverse ? node-&gt;right : node-&gt;left, k, reverse, count, answer);
+        if (++count == k) { answer = node-&gt;val; return; }  // stop early
+        walk(reverse ? node-&gt;left : node-&gt;right, k, reverse, count, answer);
+    }
+public:
+    vector&lt;int&gt; kthSmallestLargest(TreeNode* root, int k) {
+        int count = 0, smallest = -1, largest = -1;
+        walk(root, k, false, count, smallest);
+        count = 0;
+        walk(root, k, true, count, largest);
+        return {smallest, largest};
+    }
+};
+</code></pre></div></details>
+<hr />
+<p><a href="../problems/032-inorder-traversal.html">← Prev</a> · <a href="../problems/00-index.html">All Problems</a> · <a href="../problems/034-set-matrix-zeroes.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

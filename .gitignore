@@ -1,0 +1,8 @@
+# takeuforward API dumps (used only to generate the notes)
+*_sheet.json
+dsa_problems_page1.json
+# per-device Obsidian state
+.obsidian/workspace*.json
+problems/.obsidian/
+.DS_Store
+__pycache__/

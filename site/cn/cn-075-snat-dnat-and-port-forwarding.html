@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SNAT, DNAT and Port Forwarding · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-075-snat-dnat-and-port-forwarding.html" data-default="0"> Mark as done</label><h1>SNAT, DNAT and Port Forwarding</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 9: NAT and Internet Edge Networking</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>SNAT (Source NAT)</strong> rewrites the <strong>source</strong> address of outgoing packets, which lets private hosts reach the internet. <strong>DNAT (Destination NAT)</strong> rewrites the <strong>destination</strong> address of incoming packets, which lets the outside world reach an internal server. <strong>Port forwarding</strong> is a common DNAT rule: traffic hitting a public port is forwarded to a specific private IP and port.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>SNAT happens <strong>after routing</strong> on the way out (POSTROUTING in Linux iptables); masquerade is SNAT with a dynamic public IP.</li>
+<li>DNAT happens <strong>before routing</strong> on the way in (PREROUTING), so the packet is routed to the new destination.</li>
+<li>Port forwarding example: public <code>203.0.113.5:8080</code> → private <code>192.168.1.20:80</code>.</li>
+<li>Load balancers and Kubernetes services use DNAT to send traffic to backend pods.</li>
+<li>Exposing a port forward exposes that internal service to the internet, so secure it.</li>
+<li><strong>UPnP / NAT-PMP</strong> let apps open forwards automatically (convenient, but a security risk).</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-bash"># SNAT (masquerade): LAN hosts share the router's public IP
+iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE
+
+# DNAT / port forward: public port 8080 -&gt; internal web server port 80
+iptables -t nat -A PREROUTING -i eth0 -p tcp --dport 8080 -j DNAT --to-destination 192.168.1.20:80
+</code></pre>
+<pre class="mermaid">sequenceDiagram
+    participant U as Internet user
+    participant R as Router 203.0.113.5
+    participant S as Server 192.168.1.20
+    U-&gt;&gt;R: dst 203.0.113.5:8080
+    R-&gt;&gt;R: DNAT rule: rewrite dst to 192.168.1.20:80
+    R-&gt;&gt;S: dst 192.168.1.20:80
+    S--&gt;&gt;R: reply from 192.168.1.20:80
+    R--&gt;&gt;U: src rewritten back to 203.0.113.5:8080
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>SNAT vs DNAT?</summary><div class="callout-body"><p>SNAT changes the source address of packets leaving the network so internal hosts can reach outside. DNAT changes the destination address of packets entering the network so outside clients can reach internal hosts.</p></div></details>
+<details class="callout question"><summary>What is port forwarding?</summary><div class="callout-body"><p>A DNAT rule that sends traffic arriving on a specific public IP and port to a particular internal IP and port, so an internal service can be reached from outside.</p></div></details>
+<details class="callout question"><summary>Where in the packet path are SNAT and DNAT applied in Linux?</summary><div class="callout-body"><p>DNAT in PREROUTING, before the routing decision, so the packet routes to its new destination. SNAT in POSTROUTING, after routing, just before the packet leaves.</p></div></details>
+<hr />
+<p><a href="../cn/cn-074-types-of-nat.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-076-nat-limitations.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

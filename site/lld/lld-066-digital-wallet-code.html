@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital Wallet Code · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-066-digital-wallet-code.html" data-default="0"> Mark as done</label><h1>Digital Wallet Code</h1>
+<p><span class="badge pro">Pro</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 13: Interview Problems (Part-3)</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A complete, runnable C++17 implementation of the <a href="../lld/lld-064-digital-wallet-design.html">Digital Wallet</a>. Wallets hold integer balances (paise). Transfers are <strong>atomic, thread-safe and deadlock-free</strong> (both wallet mutexes taken with <code>std::scoped_lock</code>), <strong>idempotent</strong> (a repeated request id returns the original result), and every attempt is recorded as a <code>Transaction</code>. Top-ups go through a <strong>Strategy</strong> (<code>PaymentMethod</code>), and an <strong>Observer</strong> notifies users.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><code>Wallet</code> owns a <code>std::mutex</code>; <code>credit</code> / <code>debit</code> assume the caller holds it.</li>
+<li><code>WalletService::transfer</code> locks both wallets via <code>std::scoped_lock</code> → no deadlock for A→B and B→A in parallel.</li>
+<li>Idempotency map <code>requestId → Transaction</code>, guarded by its own mutex.</li>
+<li>Failed transfers (insufficient funds, same wallet, bad amount) are still recorded with status FAILED.</li>
+<li><code>PaymentMethod</code> interface with <code>CardPayment</code> / <code>UpiPayment</code> (Strategy).</li>
+<li><code>WalletObserver</code> interface for notifications (Observer).</li>
+<li>The demo runs 8 threads of crossed transfers and asserts the total money is unchanged.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-cpp">#include &lt;atomic&gt;
+#include &lt;iostream&gt;
+#include &lt;map&gt;
+#include &lt;memory&gt;
+#include &lt;mutex&gt;
+#include &lt;string&gt;
+#include &lt;thread&gt;
+#include &lt;vector&gt;
+
+enum class TxnStatus { SUCCESS, FAILED };
+
+struct Transaction {
+    std::string id, from, to;
+    long amount;
+    TxnStatus status;
+    std::string reason;
+};
+
+class Wallet {
+public:
+    explicit Wallet(std::string id) : id_(std::move(id)) {}
+    const std::string&amp; id() const { return id_; }
+    long balance() const { return balance_; }
+    std::mutex&amp; mtx() { return m_; }
+    void credit(long amt) { balance_ += amt; }            // caller holds the lock
+    bool debit(long amt) {                                // caller holds the lock
+        if (balance_ &lt; amt) return false;
+        balance_ -= amt;
+        return true;
+    }
+private:
+    std::string id_;
+    long balance_ = 0;
+    std::mutex m_;
+};
+
+// Strategy: how money enters the wallet
+struct PaymentMethod {
+    virtual ~PaymentMethod() = default;
+    virtual bool charge(long amt) = 0;
+    virtual std::string name() const = 0;
+};
+struct CardPayment : PaymentMethod {
+    bool charge(long) override { return true; }
+    std::string name() const override { return &quot;card&quot;; }
+};
+struct UpiPayment : PaymentMethod {
+    bool charge(long) override { return true; }
+    std::string name() const override { return &quot;upi&quot;; }
+};
+
+// Observer: who hears about money movement
+struct WalletObserver {
+    virtual ~WalletObserver() = default;
+    virtual void onTransaction(const Transaction&amp; t) = 0;
+};
+struct CountingNotifier : WalletObserver {
+    std::atomic&lt;int&gt; sent{0};
+    void onTransaction(const Transaction&amp; t) override {
+        if (t.status == TxnStatus::SUCCESS) sent += 2;  // one message to each side
+    }
+};
+
+class WalletService {
+public:
+    Wallet&amp; createWallet(const std::string&amp; userId) {
+        std::lock_guard&lt;std::mutex&gt; g(walletsM_);
+        auto&amp; w = wallets_[userId];
+        if (!w) w = std::make_unique&lt;Wallet&gt;(userId);
+        return *w;
+    }
+
+    void subscribe(WalletObserver* o) { observers_.push_back(o); }
+
+    bool addMoney(const std::string&amp; userId, long amt, PaymentMethod&amp; pm) {
+        if (amt &lt;= 0 || !pm.charge(amt)) return false;
+        Wallet&amp; w = get(userId);
+        std::lock_guard&lt;std::mutex&gt; g(w.mtx());
+        w.credit(amt);
+        return true;
+    }
+
+    Transaction transfer(const std::string&amp; fromId, const std::string&amp; toId,
+                         long amt, const std::string&amp; requestId) {
+        {
+            std::lock_guard&lt;std::mutex&gt; g(txnM_);
+            auto it = done_.find(requestId);
+            if (it != done_.end()) return it-&gt;second;   // idempotent retry
+        }
+        Transaction t{requestId, fromId, toId, amt, TxnStatus::FAILED, &quot;&quot;};
+        if (amt &lt;= 0) t.reason = &quot;invalid amount&quot;;
+        else if (fromId == toId) t.reason = &quot;same wallet&quot;;
+        else {
+            Wallet&amp; a = get(fromId);
+            Wallet&amp; b = get(toId);
+            std::scoped_lock lock(a.mtx(), b.mtx());     // deadlock-free for any order
+            if (a.debit(amt)) { b.credit(amt); t.status = TxnStatus::SUCCESS; }
+            else t.reason = &quot;insufficient balance&quot;;
+        }
+        {
+            std::lock_guard&lt;std::mutex&gt; g(txnM_);
+            auto [it, inserted] = done_.emplace(requestId, t);
+            if (!inserted) return it-&gt;second;            // a concurrent duplicate won
+            history_.push_back(t);
+        }
+        for (auto* o : observers_) o-&gt;onTransaction(t);
+        return t;
+    }
+
+    long balance(const std::string&amp; userId) {
+        Wallet&amp; w = get(userId);
+        std::lock_guard&lt;std::mutex&gt; g(w.mtx());
+        return w.balance();
+    }
+
+    size_t historySize() {
+        std::lock_guard&lt;std::mutex&gt; g(txnM_);
+        return history_.size();
+    }
+
+private:
+    Wallet&amp; get(const std::string&amp; userId) {
+        std::lock_guard&lt;std::mutex&gt; g(walletsM_);
+        return *wallets_.at(userId);
+    }
+    std::mutex walletsM_, txnM_;
+    std::map&lt;std::string, std::unique_ptr&lt;Wallet&gt;&gt; wallets_;
+    std::map&lt;std::string, Transaction&gt; done_;
+    std::vector&lt;Transaction&gt; history_;
+    std::vector&lt;WalletObserver*&gt; observers_;
+};
+
+int main() {
+    WalletService svc;
+    CountingNotifier notifier;
+    svc.subscribe(&amp;notifier);
+    svc.createWallet(&quot;alice&quot;);
+    svc.createWallet(&quot;bob&quot;);
+
+    CardPayment card;
+    UpiPayment upi;
+    svc.addMoney(&quot;alice&quot;, 100000, card);   // Rs 1000.00 in paise
+    svc.addMoney(&quot;bob&quot;, 50000, upi);       // Rs 500.00
+
+    // Idempotency: the same request id twice moves money once
+    auto t1 = svc.transfer(&quot;alice&quot;, &quot;bob&quot;, 2500, &quot;req-1&quot;);
+    auto t2 = svc.transfer(&quot;alice&quot;, &quot;bob&quot;, 2500, &quot;req-1&quot;);
+    std::cout &lt;&lt; &quot;req-1 status=&quot; &lt;&lt; (t1.status == TxnStatus::SUCCESS ? &quot;SUCCESS&quot; : &quot;FAILED&quot;)
+              &lt;&lt; &quot; retry same id=&quot; &lt;&lt; (t2.id == t1.id) &lt;&lt; std::endl;
+
+    // Insufficient balance is recorded as FAILED
+    auto t3 = svc.transfer(&quot;bob&quot;, &quot;alice&quot;, 10000000, &quot;req-2&quot;);
+    std::cout &lt;&lt; &quot;req-2 status=FAILED reason=&quot; &lt;&lt; t3.reason &lt;&lt; std::endl;
+
+    // Crossed concurrent transfers: no deadlock, no lost money
+    std::vector&lt;std::thread&gt; ts;
+    for (int i = 0; i &lt; 4; i++) {
+        ts.emplace_back([&amp;svc, i] {
+            for (int k = 0; k &lt; 500; k++)
+                svc.transfer(&quot;alice&quot;, &quot;bob&quot;, 10, &quot;a&quot; + std::to_string(i) + &quot;-&quot; + std::to_string(k));
+        });
+        ts.emplace_back([&amp;svc, i] {
+            for (int k = 0; k &lt; 500; k++)
+                svc.transfer(&quot;bob&quot;, &quot;alice&quot;, 10, &quot;b&quot; + std::to_string(i) + &quot;-&quot; + std::to_string(k));
+        });
+    }
+    for (auto&amp; t : ts) t.join();
+
+    long a = svc.balance(&quot;alice&quot;), b = svc.balance(&quot;bob&quot;);
+    std::cout &lt;&lt; &quot;alice=&quot; &lt;&lt; a &lt;&lt; &quot; bob=&quot; &lt;&lt; b &lt;&lt; &quot; total=&quot; &lt;&lt; a + b
+              &lt;&lt; &quot; history=&quot; &lt;&lt; svc.historySize()
+              &lt;&lt; &quot; notifications=&quot; &lt;&lt; notifier.sent &lt;&lt; std::endl;
+    return (a + b == 150000) ? 0 : 1;   // money is conserved
+}
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Why is <code>std::scoped_lock(a, b)</code> safe even when another thread locks (b, a)?</summary><div class="callout-body"><p>scoped_lock with multiple mutexes uses std::lock's deadlock-avoidance algorithm (try-lock and back off), so the order the arguments are given in doesn't matter. Without it, you'd sort the two wallets by id and lock the smaller id first.</p></div></details>
+<details class="callout question"><summary>Why check the idempotency map both before and after the transfer?</summary><div class="callout-body"><p>The first check returns quickly for a retry of a finished request. The second (emplace) handles a race where two copies of the same request run concurrently: only the first insert is kept and the loser returns the stored result. A production system would reserve the request id first (status PENDING) so the duplicate never moves money.</p></div></details>
+<details class="callout question"><summary>How would this change with a database instead of in-memory wallets?</summary><div class="callout-body"><p>Wrap debit, credit and the transaction insert in one DB transaction. Use <code>SELECT ... FOR UPDATE</code> on both wallet rows in id order (pessimistic) or version columns (optimistic), and put a unique constraint on the idempotency key so duplicates fail at the database.</p></div></details>
+<hr />
+<p><a href="../lld/lld-065-types-of-locking-mechanism.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-067-ride-booking-app-design.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

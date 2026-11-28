@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Traffic Signal System (Code) · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-051-traffic-signal-system-code.html" data-default="0"> Mark as done</label><h1>Traffic Signal System (Code)</h1>
+<p><span class="badge pro">Pro</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 11: Interview Problems (Part-1)</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>This program implements the traffic signal design with a <strong>simulated clock</strong> (<code>tick(seconds)</code>) so it runs instantly and deterministically. Lights use the <strong>State pattern</strong>: each state returns its successor. The controller groups lights into <strong>phases</strong>, asks a <strong>TimingStrategy</strong> for each green duration, supports an <strong>emergency override</strong>, and checks the safety rule (at most one phase not red) on every simulated second.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><code>LightState::next()</code> returns a new state object, and <code>TrafficLight::next()</code> swaps it in: no object deletes itself mid-call.</li>
+<li>Phase change is always green → yellow → red → next phase green; the controller never sets colours directly.</li>
+<li><code>AdaptiveTiming</code> gives <code>base + 2 s per waiting car</code>, capped at 60 s; <code>FixedTiming</code> returns the phase's configured time.</li>
+<li>Emergency: if the requested phase is green, nothing changes; otherwise the current green is cut to yellow immediately and the requested phase goes next.</li>
+<li><code>safe()</code> runs after every simulated second; <code>main()</code> returns 1 if a conflict ever appears.</li>
+<li>No threads needed: the controller is driven by ticks. In a real device a timer thread or interrupt would call <code>tick(1)</code>.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+enum class Color { Red, Yellow, Green };
+
+const char* colorName(Color c) {
+    switch (c) {
+        case Color::Red:    return &quot;RED&quot;;
+        case Color::Yellow: return &quot;YELLOW&quot;;
+        case Color::Green:  return &quot;GREEN&quot;;
+    }
+    return &quot;?&quot;;
+}
+
+// State pattern: each state knows its colour and its successor.
+class LightState {
+public:
+    virtual ~LightState() = default;
+    virtual Color color() const = 0;
+    virtual std::unique_ptr&lt;LightState&gt; next() const = 0;
+};
+
+class RedState : public LightState {
+public:
+    Color color() const override { return Color::Red; }
+    std::unique_ptr&lt;LightState&gt; next() const override;
+};
+class GreenState : public LightState {
+public:
+    Color color() const override { return Color::Green; }
+    std::unique_ptr&lt;LightState&gt; next() const override;
+};
+class YellowState : public LightState {
+public:
+    Color color() const override { return Color::Yellow; }
+    std::unique_ptr&lt;LightState&gt; next() const override { return std::make_unique&lt;RedState&gt;(); }
+};
+std::unique_ptr&lt;LightState&gt; RedState::next() const { return std::make_unique&lt;GreenState&gt;(); }
+std::unique_ptr&lt;LightState&gt; GreenState::next() const { return std::make_unique&lt;YellowState&gt;(); }
+
+class TrafficLight {
+public:
+    explicit TrafficLight(std::string road) : road_(std::move(road)), state_(std::make_unique&lt;RedState&gt;()) {}
+    void next() { state_ = state_-&gt;next(); }
+    Color color() const { return state_-&gt;color(); }
+    const std::string&amp; road() const { return road_; }
+private:
+    std::string road_;
+    std::unique_ptr&lt;LightState&gt; state_;
+};
+
+struct Phase {
+    std::string name;
+    std::vector&lt;TrafficLight*&gt; lights;
+    int greenSeconds;
+    int yellowSeconds;
+    int waitingCars = 0;                           // from road sensors
+};
+
+// Strategy: how long a phase stays green.
+class TimingStrategy {
+public:
+    virtual ~TimingStrategy() = default;
+    virtual int greenTime(const Phase&amp; p) const = 0;
+};
+class FixedTiming : public TimingStrategy {
+public:
+    int greenTime(const Phase&amp; p) const override { return p.greenSeconds; }
+};
+class AdaptiveTiming : public TimingStrategy {
+public:
+    int greenTime(const Phase&amp; p) const override { return std::min(60, p.greenSeconds + 2 * p.waitingCars); }
+};
+
+class TrafficController {
+public:
+    TrafficController(std::vector&lt;Phase&gt; phases, std::unique_ptr&lt;TimingStrategy&gt; timing)
+        : phases_(std::move(phases)), timing_(std::move(timing)) {}
+
+    void setTiming(std::unique_ptr&lt;TimingStrategy&gt; t) { timing_ = std::move(t); }
+    Phase&amp; phase(int i) { return phases_[i]; }
+
+    void start() { turnGreen(0); }
+
+    void tick(int seconds) {
+        for (int s = 0; s &lt; seconds; s++) {
+            now_++;
+            if (--timeLeft_ == 0) advance();
+            if (!safe()) violations_++;
+        }
+    }
+
+    void requestEmergency(int phaseIndex) {
+        log(&quot;emergency request for &quot; + phases_[phaseIndex].name);
+        if (phaseIndex == current_ &amp;&amp; color(current_) == Color::Green) return;  // already green
+        pending_ = phaseIndex;
+        if (color(current_) == Color::Green) setPhase(current_, phases_[current_].yellowSeconds);  // cut green short
+    }
+
+    int violations() const { return violations_; }
+    const std::vector&lt;std::string&gt;&amp; events() const { return events_; }
+
+private:
+    Color color(int i) const { return phases_[i].lights.front()-&gt;color(); }
+
+    void setPhase(int i, int duration) {           // move every light in phase i one state forward
+        for (auto* l : phases_[i].lights) l-&gt;next();
+        timeLeft_ = duration;
+        log(phases_[i].name + &quot; &quot; + colorName(color(i)) + &quot; for &quot; + std::to_string(duration) + &quot;s&quot;);
+    }
+
+    void turnGreen(int i) {
+        current_ = i;
+        setPhase(i, timing_-&gt;greenTime(phases_[i]));
+    }
+
+    void advance() {
+        if (color(current_) == Color::Green) {
+            setPhase(current_, phases_[current_].yellowSeconds);
+        } else {                                   // yellow -&gt; red, then the next phase goes green
+            for (auto* l : phases_[current_].lights) l-&gt;next();
+            log(phases_[current_].name + &quot; RED&quot;);
+            int next = pending_ &gt;= 0 ? pending_ : (current_ + 1) % (int)phases_.size();
+            pending_ = -1;
+            turnGreen(next);
+        }
+    }
+
+    bool safe() const {                            // at most one phase may be non-red
+        int active = 0;
+        for (auto&amp; p : phases_) active += p.lights.front()-&gt;color() != Color::Red;
+        return active &lt;= 1;
+    }
+
+    void log(const std::string&amp; e) { events_.push_back(&quot;t=&quot; + std::to_string(now_) + &quot;  &quot; + e); }
+
+    std::vector&lt;Phase&gt; phases_;
+    std::unique_ptr&lt;TimingStrategy&gt; timing_;
+    int current_ = 0, timeLeft_ = 0, now_ = 0, pending_ = -1, violations_ = 0;
+    std::vector&lt;std::string&gt; events_;
+};
+
+int main() {
+    TrafficLight north(&quot;north&quot;), south(&quot;south&quot;), east(&quot;east&quot;), west(&quot;west&quot;);
+    TrafficController c({{&quot;North-South&quot;, {&amp;north, &amp;south}, 30, 5}, {&quot;East-West&quot;, {&amp;east, &amp;west}, 20, 5}},
+                        std::make_unique&lt;FixedTiming&gt;());
+
+    c.start();                 // t=0  NS green 30s
+    c.tick(60);                // NS yellow at 30, EW green at 35, EW yellow at 55, NS green at 60
+
+    c.phase(1).waitingCars = 10;
+    c.setTiming(std::make_unique&lt;AdaptiveTiming&gt;());
+    c.tick(35);                // NS green 30 -&gt; yellow at 90 -&gt; EW green at 95 for 20 + 2*10 = 40s
+
+    c.tick(10);                // t=105, EW green
+    c.requestEmergency(0);     // ambulance on north-south: EW cut to yellow now
+    c.tick(10);                // EW red at 110, NS green
+
+    for (auto&amp; e : c.events()) std::cout &lt;&lt; e &lt;&lt; &quot;\n&quot;;
+    bool ok = c.violations() == 0 &amp;&amp; north.color() == Color::Green &amp;&amp; east.color() == Color::Red;
+    std::cout &lt;&lt; (ok ? &quot;no conflicting greens, all checks passed&quot; : &quot;CHECK FAILED&quot;) &lt;&lt; &quot;\n&quot;;
+    return ok ? 0 : 1;
+}
+</code></pre>
+<p>Output:</p>
+<pre><code class="language-text">t=0  North-South GREEN for 30s
+t=30  North-South YELLOW for 5s
+t=35  North-South RED
+t=35  East-West GREEN for 20s
+t=55  East-West YELLOW for 5s
+t=60  East-West RED
+t=60  North-South GREEN for 30s
+t=90  North-South YELLOW for 5s
+t=95  North-South RED
+t=95  East-West GREEN for 40s
+t=105  emergency request for North-South
+t=105  East-West YELLOW for 5s
+t=110  East-West RED
+t=110  North-South GREEN for 30s
+no conflicting greens, all checks passed
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How would you add pedestrian crossing signals?</summary><div class="callout-body"><p>Make pedestrian signals observers of the phase changes: show WALK while the parallel vehicle phase is green, flashing DON'T WALK during yellow, DON'T WALK otherwise. A push button can register a request that the timing strategy uses to guarantee a minimum green.</p></div></details>
+<details class="callout question"><summary>How would you add a protected left-turn arrow?</summary><div class="callout-body"><p>Add a separate phase (e.g. North-South left turns) between the existing ones, with its own lights in the arrow state, and extend the safety check with an explicit conflict matrix instead of 'one non-red phase at a time'.</p></div></details>
+<details class="callout question"><summary>What should happen if the controller detects a fault?</summary><div class="callout-body"><p>Fail safe: switch every light to flashing red (all-way stop), log the fault, and alert operators. That's another state (FlashingRedState) the State pattern absorbs without changing the others.</p></div></details>
+<hr />
+<p><a href="../lld/lld-050-traffic-signal-system-design.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-052-vending-machine-design.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

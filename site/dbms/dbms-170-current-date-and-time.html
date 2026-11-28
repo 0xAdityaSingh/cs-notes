@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Current Date and Time · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-170-current-date-and-time.html" data-default="0"> Mark as done</label><h1>Current Date and Time</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 13: Dates and Time</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>MySQL provides functions for the <strong>current</strong> moment: <code>NOW()</code> (date and time), <code>CURDATE()</code> (date only), <code>CURTIME()</code> (time only) and <code>UTC_TIMESTAMP()</code>. They're used for defaults, audit columns and relative filters like "in the last 24 hours". <code>NOW()</code> is fixed for the <strong>whole statement</strong>, while <code>SYSDATE()</code> returns the time at the moment it's evaluated.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><code>NOW()</code> = <code>CURRENT_TIMESTAMP</code> = <code>'YYYY-MM-DD hh:mm:ss'</code> in the session time zone.</li>
+<li><code>CURDATE()</code> = <code>CURRENT_DATE</code> → today's date; <code>CURTIME()</code> → current time.</li>
+<li><code>UTC_TIMESTAMP()</code> → current time in UTC regardless of session settings.</li>
+<li><code>NOW()</code> returns the statement's start time everywhere in the statement; <code>SYSDATE()</code> changes during execution (and is unsafe for replication).</li>
+<li>Column defaults: <code>created_at DATETIME DEFAULT CURRENT_TIMESTAMP</code>, <code>updated_at ... ON UPDATE CURRENT_TIMESTAMP</code>.</li>
+<li>Relative filters: <code>created_at &gt;= NOW() - INTERVAL 24 HOUR</code> (last 24 hours) vs <code>&gt;= CURDATE()</code> (since midnight today).</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-sql">SELECT NOW(), CURDATE(), CURTIME(), UTC_TIMESTAMP();
+
+CREATE TABLE audit_log (
+    id         INT AUTO_INCREMENT PRIMARY KEY,
+    action     VARCHAR(50),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+-- Last 24 hours (rolling window)
+SELECT * FROM audit_log WHERE created_at &gt;= NOW() - INTERVAL 24 HOUR;
+
+-- Today since midnight
+SELECT * FROM audit_log WHERE created_at &gt;= CURDATE();
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Difference between NOW() and CURDATE()?</summary><div class="callout-body"><p>NOW() returns the current date and time; CURDATE() returns only the date. Comparing <code>created_at &gt;= CURDATE()</code> means 'since midnight today', while <code>&gt;= NOW() - INTERVAL 1 DAY</code> means 'the last 24 hours'.</p></div></details>
+<details class="callout question"><summary>NOW() vs SYSDATE()?</summary><div class="callout-body"><p>NOW() is evaluated once and is constant for the whole statement; SYSDATE() returns the actual time each time it's called, so it can differ within one query and breaks statement-based replication.</p></div></details>
+<details class="callout question"><summary>How do you make MySQL fill created_at and updated_at automatically?</summary><div class="callout-body"><p>Declare <code>created_at DATETIME DEFAULT CURRENT_TIMESTAMP</code> and <code>updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP</code>.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-169-calculating-date-differences-datediff-timestampdiff.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-171-latest-2020-login.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

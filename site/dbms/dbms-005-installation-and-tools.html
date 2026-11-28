@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installation and Tools · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-005-installation-and-tools.html" data-default="0"> Mark as done</label><h1>Installation and Tools</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 1: Getting Started</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>To follow the course you need a <strong>MySQL 8 server</strong> and a <strong>client</strong> to send SQL to it. You can install MySQL locally, run it in Docker, or use an online playground. Clients include the <code>mysql</code> command-line tool, <strong>MySQL Workbench</strong>, <strong>DBeaver</strong> or VS Code extensions.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Local install:</strong> official MySQL Installer (Windows), <code>brew install mysql</code> (macOS), <code>apt install mysql-server</code> (Ubuntu).</li>
+<li><strong>Docker:</strong> <code>docker run -e MYSQL_ROOT_PASSWORD=secret -p 3306:3306 mysql:8</code> gives a disposable server.</li>
+<li><strong>CLI client:</strong> <code>mysql -u root -p</code> then run SQL at the <code>mysql&gt;</code> prompt.</li>
+<li><strong>GUI clients:</strong> MySQL Workbench (official), DBeaver, TablePlus, DataGrip.</li>
+<li>Default port <strong>3306</strong>; the root user should only be used for administration.</li>
+<li>Online options (DB Fiddle, SQLFiddle) are fine for quick practice.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-bash"># macOS with Homebrew
+brew install mysql
+brew services start mysql
+mysql -u root
+
+# or Docker
+docker run --name mysql8 -e MYSQL_ROOT_PASSWORD=secret -p 3306:3306 -d mysql:8
+mysql -h 127.0.0.1 -P 3306 -u root -p
+</code></pre>
+<pre><code class="language-sql">SELECT VERSION();          -- check the server version
+CREATE DATABASE practice;
+USE practice;
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is the difference between the MySQL server and a MySQL client?</summary><div class="callout-body"><p>The server (mysqld) stores data and executes SQL; a client (mysql CLI, Workbench, an application driver) connects to it over the network and sends SQL.</p></div></details>
+<details class="callout question"><summary>What is MySQL's default port?</summary><div class="callout-body"><p>3306.</p></div></details>
+<details class="callout question"><summary>Why avoid using the root account for applications?</summary><div class="callout-body"><p>Root has every privilege. If the application is compromised, the attacker controls the whole server. Apps should use a dedicated user with only the privileges they need.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-004-database-systems.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-006-database-table-basics.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

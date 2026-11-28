@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LRU Page Replacement · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-107-lru-page-replacement.html" data-default="0"> Mark as done</label><h1>LRU Page Replacement</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 11: Page Replacement Algorithms and Thrashing</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Least Recently Used (LRU)</strong> evicts the page that <strong>hasn't been used for the longest time</strong>, using the recent past to predict the future (locality). It performs close to optimal and has <strong>no Belady's anomaly</strong>, but exact LRU is expensive to implement in hardware.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Implementations: a <strong>counter/timestamp</strong> per page (search for the minimum), or a <strong>stack / doubly-linked list</strong> (move to top on every access).</li>
+<li>Both need updates on <strong>every memory reference</strong> → too costly without special hardware.</li>
+<li>Real systems use approximations: the <strong>reference bit</strong>, additional reference bits (aging), <strong>second chance / clock</strong>.</li>
+<li>A stack algorithm → no Belady's anomaly.</li>
+<li>Same idea as the <strong>LRU cache</strong> interview problem (hash map + doubly-linked list, O(1)).</li>
+</ul>
+<h2>Example</h2>
+<p>Reference string <code>7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1</code>, 3 frames → <strong>12 page faults</strong> (FIFO: 15, OPT: 9).</p>
+<p><img src="../assets/frames-8c2f9dd5.svg" alt="frames-8c2f9dd5.svg" loading="lazy"></p>
+<p>Purple = page loaded on that reference; <strong>F</strong> = page fault, <strong>H</strong> = hit.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>How does LRU page replacement work?</summary><div class="callout-body"><p>On a fault with no free frame, it evicts the page whose last access is furthest in the past.</p></div></details>
+<details class="callout question"><summary>Why is exact LRU hard to implement?</summary><div class="callout-body"><p>It needs to record the order of every memory access, updating a timestamp or list on each reference, which is too slow without dedicated hardware.</p></div></details>
+<details class="callout question"><summary>How is LRU approximated in practice?</summary><div class="callout-body"><p>With hardware reference bits: aging (shifting reference bits into a history byte) or second-chance / clock algorithms.</p></div></details>
+<hr />
+<p><a href="../os/os-106-optimal-page-replacement.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-108-lfu-and-mfu-page-replacement.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

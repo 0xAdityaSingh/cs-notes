@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creating and Managing Threads · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-034-creating-and-managing-threads.html" data-default="0"> Mark as done</label><h1>Creating and Managing Threads</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 7: Multithreading and Concurrency</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>In C++ a thread is created with <strong><code>std::thread</code></strong>, which starts running a callable immediately. Every <code>std::thread</code> must be either <strong>joined</strong> (wait for it to finish) or <strong>detached</strong> (let it run independently) before it is destroyed, otherwise the program calls <code>std::terminate</code>. For returning results, <strong><code>std::async</code></strong> and <strong><code>std::future</code></strong> are usually simpler than raw threads.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><code>std::thread t(f, args...)</code> starts <code>f(args...)</code> on a new thread; arguments are <strong>copied</strong> unless wrapped in <code>std::ref</code>.</li>
+<li><code>t.join()</code> blocks until the thread finishes; <code>t.detach()</code> releases it (dangerous if it uses stack data that goes out of scope).</li>
+<li>A joinable <code>std::thread</code> destroyed without join/detach calls <strong><code>std::terminate</code></strong>. C++20's <code>std::jthread</code> joins automatically.</li>
+<li><code>std::async(std::launch::async, f)</code> returns a <code>std::future&lt;T&gt;</code>; <code>future.get()</code> waits and returns the result (or rethrows the exception).</li>
+<li><code>std::this_thread::sleep_for</code>, <code>std::this_thread::get_id()</code> and <code>std::thread::hardware_concurrency()</code> are handy utilities.</li>
+<li>Don't create one thread per request in a server; reuse threads with a <strong>thread pool</strong>.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-cpp">#include &lt;future&gt;
+#include &lt;iostream&gt;
+#include &lt;thread&gt;
+#include &lt;vector&gt;
+#include &lt;numeric&gt;
+
+long long partialSum(const std::vector&lt;int&gt;&amp; v, size_t lo, size_t hi) {
+    return std::accumulate(v.begin() + lo, v.begin() + hi, 0LL);
+}
+
+int main() {
+    std::vector&lt;int&gt; data(1000);
+    std::iota(data.begin(), data.end(), 1);          // 1..1000
+
+    // Raw thread: result written through a reference
+    long long firstHalf = 0;
+    std::thread t([&amp;] { firstHalf = partialSum(data, 0, 500); });
+
+    // std::async: result returned through a future
+    std::future&lt;long long&gt; secondHalf =
+        std::async(std::launch::async, partialSum, std::cref(data), 500, 1000);
+
+    t.join();                                        // must join before reading firstHalf
+    long long total = firstHalf + secondHalf.get();
+    std::cout &lt;&lt; &quot;sum = &quot; &lt;&lt; total &lt;&lt; &quot;\n&quot;;          // 500500
+    return total == 500500 ? 0 : 1;
+}
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What happens if a std::thread is destroyed while still joinable?</summary><div class="callout-body"><p>The destructor calls std::terminate, crashing the program. You must call join() or detach() first, or use C++20's std::jthread, which joins in its destructor.</p></div></details>
+<details class="callout question"><summary>join() vs detach()?</summary><div class="callout-body"><p>join() blocks the caller until the thread finishes and is the safe default. detach() lets the thread run on its own; it's risky because the thread may outlive data it references, and you can no longer wait for it.</p></div></details>
+<details class="callout question"><summary>When would you use std::async instead of std::thread?</summary><div class="callout-body"><p>When you want a result or an exception back from the task. std::async returns a future, so you call get() instead of sharing a variable and joining manually.</p></div></details>
+<hr />
+<p><a href="../lld/lld-033-multithreading-and-concurrency.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-035-thread-pools-and-executors.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

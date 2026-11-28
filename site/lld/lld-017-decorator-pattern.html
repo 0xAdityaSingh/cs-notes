@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decorator Pattern · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-017-decorator-pattern.html" data-default="0"> Mark as done</label><h1>Decorator Pattern</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 5: Structural Design Patterns</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>The <strong>Decorator</strong> pattern adds <strong>responsibilities to an object at run time</strong> by wrapping it in decorator objects that share the same interface. Decorators can be <strong>stacked</strong>, each adding a bit of behaviour before or after delegating to the wrapped object, which avoids an explosion of subclasses.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Participants: <strong>Component</strong> (interface), <strong>ConcreteComponent</strong> (base object), <strong>Decorator</strong> (implements Component and holds a Component), <strong>ConcreteDecorators</strong>.</li>
+<li>Same interface in and out, so clients can't tell a decorated object from a plain one.</li>
+<li>Combine features freely: <code>Milk(Sugar(Espresso))</code> instead of <code>EspressoWithMilkAndSugar</code> subclasses.</li>
+<li>Favours <strong>composition over inheritance</strong>; follows the Open/Closed Principle.</li>
+<li>Real examples: Java I/O streams (<code>BufferedInputStream(FileInputStream)</code>), middleware chains, logging/caching wrappers.</li>
+<li>Order of wrapping can matter (e.g. compress then encrypt vs encrypt then compress).</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Problem:</strong> a coffee shop has many add-ons; making a subclass for every combination doesn't scale.</p>
+<pre class="mermaid">classDiagram
+    class Beverage {
+        &lt;&lt;interface&gt;&gt;
+        +cost() double
+        +description() string
+    }
+    class Espresso
+    class AddOn {
+        &lt;&lt;abstract&gt;&gt;
+        #Beverage inner
+    }
+    class Milk
+    class Sugar
+    Beverage &lt;|.. Espresso
+    Beverage &lt;|.. AddOn
+    AddOn &lt;|-- Milk
+    AddOn &lt;|-- Sugar
+    AddOn o--&gt; Beverage : wraps
+</pre>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+
+class Beverage {
+public:
+    virtual double cost() const = 0;
+    virtual std::string description() const = 0;
+    virtual ~Beverage() = default;
+};
+
+class Espresso : public Beverage {
+public:
+    double cost() const override { return 100; }
+    std::string description() const override { return &quot;Espresso&quot;; }
+};
+
+// Base decorator: same interface, holds the wrapped beverage
+class AddOn : public Beverage {
+protected:
+    std::unique_ptr&lt;Beverage&gt; inner;
+public:
+    explicit AddOn(std::unique_ptr&lt;Beverage&gt; b) : inner(std::move(b)) {}
+};
+
+class Milk : public AddOn {
+public:
+    using AddOn::AddOn;
+    double cost() const override { return inner-&gt;cost() + 30; }
+    std::string description() const override { return inner-&gt;description() + &quot; + Milk&quot;; }
+};
+
+class Sugar : public AddOn {
+public:
+    using AddOn::AddOn;
+    double cost() const override { return inner-&gt;cost() + 10; }
+    std::string description() const override { return inner-&gt;description() + &quot; + Sugar&quot;; }
+};
+
+int main() {
+    std::unique_ptr&lt;Beverage&gt; order =
+        std::make_unique&lt;Sugar&gt;(std::make_unique&lt;Milk&gt;(std::make_unique&lt;Espresso&gt;()));
+    std::cout &lt;&lt; order-&gt;description() &lt;&lt; &quot; = Rs &quot; &lt;&lt; order-&gt;cost() &lt;&lt; std::endl;
+    // Espresso + Milk + Sugar = Rs 140
+}
+</code></pre>
+<p><strong>When to use:</strong> adding optional, combinable behaviour to individual objects without changing their class.<br />
+<strong>Pitfalls:</strong> many tiny wrapper objects make debugging harder; code that checks the concrete type breaks once an object is wrapped.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Why use Decorator instead of subclassing?</summary><div class="callout-body"><p>Subclassing fixes behaviour at compile time and needs a class for every combination of features. Decorators add behaviour at run time and can be combined freely, so n features need n decorators instead of 2^n subclasses.</p></div></details>
+<details class="callout question"><summary>How does a decorator differ from an adapter?</summary><div class="callout-body"><p>A decorator keeps the same interface as the object it wraps and adds behaviour. An adapter changes the interface to a different one the client expects, without adding behaviour.</p></div></details>
+<details class="callout question"><summary>Decorator vs Proxy, since both wrap an object with the same interface?</summary><div class="callout-body"><p>Intent differs. A decorator adds responsibilities and is usually stacked and composed by the client. A proxy controls access to the real object (lazy creation, permissions, remote calls, caching) and usually manages the real object's lifecycle itself.</p></div></details>
+<hr />
+<p><a href="../lld/lld-016-adapter-pattern.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-018-facade-pattern.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

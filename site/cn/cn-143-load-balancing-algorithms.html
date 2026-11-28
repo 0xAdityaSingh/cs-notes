@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Load Balancing Algorithms · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-143-load-balancing-algorithms.html" data-default="0"> Mark as done</label><h1>Load Balancing Algorithms</h1>
+<p><span class="badge topic">Computer Networks</span> <span class="badge topic">Module 14: Network Performance</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A <strong>load balancing algorithm</strong> decides <strong>which backend</strong> gets the next request. <strong>Static</strong> algorithms (round robin, weighted round robin, hashing) ignore current load. <strong>Dynamic</strong> algorithms (least connections, least response time, power of two choices) use live server state to avoid sending work to busy servers.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Round robin:</strong> cycle through servers in order. Simple; assumes equal servers and equal requests.</li>
+<li><strong>Weighted round robin:</strong> servers with higher weight get proportionally more requests.</li>
+<li><strong>Least connections:</strong> send to the server with the fewest active connections. Good for long or uneven requests.</li>
+<li><strong>Least response time:</strong> combine active connections and measured latency.</li>
+<li><strong>IP hash / consistent hashing:</strong> the same client or key goes to the same server; consistent hashing moves only ~1/N of keys when servers change.</li>
+<li><strong>Random / power of two choices:</strong> pick two servers at random and send to the less loaded one. Near-optimal and cheap.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Smooth weighted round robin</strong> (nginx) with weights A = 5, B = 1, C = 1 spreads A's turns out instead of sending five in a row:</p>
+<table>
+<thead>
+<tr>
+<th>Request</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Server</td>
+<td>A</td>
+<td>A</td>
+<td>B</td>
+<td>A</td>
+<td>C</td>
+<td>A</td>
+<td>A</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Consistent hashing:</strong> servers and keys are placed on a hash ring, and each key goes to the next server clockwise.</p>
+<pre class="mermaid">flowchart LR
+    K1([&quot;key: user42&quot;]) --&gt;|next clockwise| SA[Server A]
+    K2([&quot;key: user7&quot;]) --&gt;|next clockwise| SB[Server B]
+    K3([&quot;key: user99&quot;]) --&gt;|next clockwise| SC[Server C]
+    SA --- SB --- SC --- SA
+</pre>
+<p>If Server B is removed, only the keys that mapped to B move (to C); A's keys stay put.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Round robin vs least connections?</summary><div class="callout-body"><p>Round robin cycles through servers regardless of load, which is fine for uniform requests. Least connections sends each request to the server with the fewest active connections, which handles uneven request durations better.</p></div></details>
+<details class="callout question"><summary>Why use consistent hashing for load balancing?</summary><div class="callout-body"><p>It maps keys to servers so that when a server is added or removed, only about 1/N of keys move. That's important for caches and sticky routing, where remapping everything would cause a storm of misses.</p></div></details>
+<details class="callout question"><summary>What is 'power of two choices'?</summary><div class="callout-body"><p>Pick two servers at random and send the request to the one with fewer active requests. It avoids herding on one 'least loaded' server and gets close to optimal balance with very little state.</p></div></details>
+<hr />
+<p><a href="../cn/cn-142-l4-vs-l7-load-balancers.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-144-cdn-caching-and-lifestyle.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

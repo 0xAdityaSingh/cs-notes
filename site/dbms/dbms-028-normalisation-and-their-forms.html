@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Normalisation and their Forms · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-028-normalisation-and-their-forms.html" data-default="0"> Mark as done</label><h1>Normalisation and their Forms</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 4: Database Design</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Normalization</strong> decomposes tables step by step to remove redundancy and anomalies, guided by <strong>functional dependencies</strong> (FDs): <code>X → Y</code> means a value of X determines exactly one value of Y. Each <strong>normal form</strong> removes one kind of problematic dependency: <strong>1NF</strong> (atomic values), <strong>2NF</strong> (no partial dependency), <strong>3NF</strong> (no transitive dependency), <strong>BCNF</strong> (every determinant is a candidate key).</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>1NF:</strong> each cell holds a single atomic value; no repeating groups.</li>
+<li><strong>2NF:</strong> 1NF + no non-key attribute depends on only <em>part</em> of a composite key.</li>
+<li><strong>3NF:</strong> 2NF + no non-key attribute depends on another non-key attribute (no transitive dependency).</li>
+<li><strong>BCNF:</strong> for every non-trivial FD <code>X → Y</code>, X is a super key (stricter than 3NF).</li>
+<li><strong>4NF</strong> removes multivalued dependencies; <strong>5NF</strong> join dependencies (rare in practice).</li>
+<li>Decompositions must be <strong>lossless</strong> (join gives back the original) and ideally <strong>dependency-preserving</strong>.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Unnormalized</strong> <code>enrollment(student_id, student_name, course_id, course_name, instructor, instructor_phone)</code> with key (student_id, course_id).</p>
+<p>Functional dependencies:</p>
+<ul>
+<li><code>student_id → student_name</code>  (partial: depends on part of the key) → violates <strong>2NF</strong></li>
+<li><code>course_id → course_name, instructor</code> (partial) → violates <strong>2NF</strong></li>
+<li><code>instructor → instructor_phone</code> (transitive through course) → violates <strong>3NF</strong></li>
+</ul>
+<p><strong>After normalizing to 3NF:</strong></p>
+<pre class="mermaid">erDiagram
+    STUDENT ||--o{ ENROLLMENT : has
+    COURSE ||--o{ ENROLLMENT : has
+    INSTRUCTOR ||--o{ COURSE : teaches
+    STUDENT {
+        int student_id PK
+        string student_name
+    }
+    COURSE {
+        int course_id PK
+        string course_name
+        int instructor_id FK
+    }
+    INSTRUCTOR {
+        int instructor_id PK
+        string phone
+    }
+    ENROLLMENT {
+        int student_id PK
+        int course_id PK
+    }
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Explain 1NF, 2NF and 3NF.</summary><div class="callout-body"><p>1NF: atomic values, no repeating groups. 2NF: in 1NF and every non-key attribute depends on the whole primary key (no partial dependency). 3NF: in 2NF and no non-key attribute depends on another non-key attribute (no transitive dependency).</p></div></details>
+<details class="callout question"><summary>What is the difference between 3NF and BCNF?</summary><div class="callout-body"><p>3NF allows a dependency X → A if A is a prime attribute (part of some candidate key); BCNF requires the left side X of every non-trivial dependency to be a super key, with no exception.</p></div></details>
+<details class="callout question"><summary>Is a relation with a single-column primary key automatically in 2NF?</summary><div class="callout-body"><p>Yes, if it's in 1NF: partial dependencies are only possible when the key has more than one column.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-027-everything-about-keys.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-029-design-based-on-requirements.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

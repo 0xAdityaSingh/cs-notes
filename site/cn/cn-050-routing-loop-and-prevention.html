@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Routing Loop and Prevention · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-050-routing-loop-and-prevention.html" data-default="0"> Mark as done</label><h1>Routing Loop and Prevention</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 6: Network Layer: Routing</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Distance vector routers trust what neighbours tell them without knowing the topology, so when a link fails they can keep believing in a route that actually loops back through themselves. Two routers then bounce packets between each other while their advertised costs slowly climb, the <strong>count-to-infinity</strong> problem. Several mechanisms <strong>prevent or limit</strong> these <strong>routing loops</strong>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Count to infinity:</strong> after a failure, routers keep increasing each other's cost by 1 per exchange until reaching "infinity" (16 in RIP).</li>
+<li><strong>Maximum metric (defining infinity):</strong> RIP caps hop count at 16, so the counting stops eventually.</li>
+<li><strong>Split horizon:</strong> never advertise a route back out of the interface you learned it from.</li>
+<li><strong>Poison reverse:</strong> advertise it back, but with an infinite metric, explicitly telling the neighbour "not through me".</li>
+<li><strong>Route poisoning:</strong> when a route fails, advertise it immediately with an infinite metric.</li>
+<li><strong>Triggered updates:</strong> send changes immediately instead of waiting for the 30 s timer; <strong>hold-down timers</strong> ignore worse news about a recently failed route for a while.</li>
+<li>IP's <strong>TTL</strong> field stops individual looping packets from circulating forever.</li>
+</ul>
+<h2>Example</h2>
+<p>Chain A — B — C. The link B — C fails. Without split horizon, A still advertises "C is 2 hops away from me":</p>
+<pre class="mermaid">sequenceDiagram
+    participant A
+    participant B
+    Note over B: Link B-C fails, B's route to C = unreachable
+    A-&gt;&gt;B: I can reach C in 2 hops
+    Note over B: B: then C is 3 hops via A
+    B-&gt;&gt;A: I can reach C in 3 hops
+    Note over A: A: then C is 4 hops via B
+    A-&gt;&gt;B: C in 4 hops
+    Note over A,B: ...counts up to 16 = unreachable (RIP)
+</pre>
+<p>With <strong>split horizon</strong>, A never advertises the route to C back to B (it learned it from B), so B correctly concludes C is unreachable.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is the count-to-infinity problem?</summary><div class="callout-body"><p>After a link failure in distance vector routing, routers keep learning the dead route from each other, each time adding 1 to the metric, so the cost rises slowly towards infinity while packets loop between them.</p></div></details>
+<details class="callout question"><summary>Split horizon vs poison reverse?</summary><div class="callout-body"><p>Split horizon simply doesn't advertise a route back out the interface it was learned on. Poison reverse does advertise it back, but with an infinite metric, which explicitly kills any alternative path through the sender.</p></div></details>
+<details class="callout question"><summary>Why does RIP use 16 as infinity?</summary><div class="callout-body"><p>A small maximum metric bounds count-to-infinity: the routers stop counting at 16 and declare the destination unreachable. The trade-off is that networks can be at most 15 hops wide.</p></div></details>
+<hr />
+<p><a href="../cn/cn-049-distance-vector-routing-and-rip.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-051-link-state-routing-and-ospf.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

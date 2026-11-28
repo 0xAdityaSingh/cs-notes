@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Threads vs Processes · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-029-threads-vs-processes.html" data-default="0"> Mark as done</label><h1>Threads vs Processes</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 5: Threads and Multithreading in Operating System</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Processes</strong> are independent programs with their own address spaces; <strong>threads</strong> are execution paths that share one address space inside a process. Choose processes for <strong>isolation and fault tolerance</strong>, threads for <strong>speed and easy data sharing</strong>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Memory: processes have separate address spaces; threads share one.</li>
+<li>Creation and context switching: threads are much cheaper.</li>
+<li>Communication: processes need <strong>IPC</strong> (pipes, sockets, shared memory); threads just share variables.</li>
+<li>Fault isolation: a crashing process doesn't take down others; a crashing thread kills its process.</li>
+<li>Security: processes give stronger separation (e.g. Chrome runs each site in its own process).</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Process</th>
+<th>Thread</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Address space</td>
+<td>Own</td>
+<td>Shared within process</td>
+</tr>
+<tr>
+<td>Creation cost</td>
+<td>High</td>
+<td>Low</td>
+</tr>
+<tr>
+<td>Context switch</td>
+<td>Expensive (page tables, TLB)</td>
+<td>Cheaper</td>
+</tr>
+<tr>
+<td>Communication</td>
+<td>IPC</td>
+<td>Shared memory directly</td>
+</tr>
+<tr>
+<td>Failure impact</td>
+<td>Isolated</td>
+<td>Whole process</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>When would you use processes instead of threads?</summary><div class="callout-body"><p>When you need isolation, so that a crash or security breach in one task can't affect others, or to run different programs. Examples: browser tab sandboxes, worker processes in servers.</p></div></details>
+<details class="callout question"><summary>Why is a thread context switch faster than a process switch?</summary><div class="callout-body"><p>Threads of the same process share the address space, so there's no need to switch page tables or flush the TLB.</p></div></details>
+<details class="callout question"><summary>How do threads communicate compared with processes?</summary><div class="callout-body"><p>Threads read and write shared memory directly (with synchronization). Processes must use IPC mechanisms provided by the OS.</p></div></details>
+<hr />
+<p><a href="../os/os-028-threads-in-operating-system.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-030-what-memory-is-shared-between-threads.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letter Combinations of a Phone Number · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="problems/043-letter-combinations-of-a-phone-number.html" data-default="0"> Mark as done</label><h1>Letter Combinations of a Phone Number</h1>
+<p><span class="badge pro">Pro</span> <span class="badge topic">Recursion &amp; Backtracking</span> <span class="badge topic">Strings</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Given a string of digits <code>2-9</code>, return all possible letter combinations they could represent on a phone keypad (<code>2 → abc</code>, <code>3 → def</code>, ..., <code>9 → wxyz</code>). Return them in any order.</p></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>digits = "23"</code><br />
+<strong>Output:</strong> <code>["ad","ae","af","bd","be","bf","cd","ce","cf"]</code></p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>digits = "2"</code><br />
+<strong>Output:</strong> <code>["a","b","c"]</code></p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>digits = ""</code><br />
+<strong>Output:</strong> <code>[]</code><br />
+<strong>Explanation:</strong> No digits, no combinations.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>0 &lt;= digits.length &lt;= 4</code></li>
+<li><code>digits[i]</code> is in <code>'2'..'9'</code></li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Build the answer digit by digit: every combination so far gets extended by each letter of the next digit.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p><strong>Backtracking</strong> does this without storing intermediate lists: append a letter, recurse on the next digit, then remove the letter.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>if digits is empty: return []
+result = [&quot;&quot;]
+for d in digits:
+    next = []
+    for prefix in result:
+        for letter in keypad[d]: next.append(prefix + letter)
+    result = next
+return result
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(4^n · n)</code> · <strong>Space:</strong> <code>O(4^n · n), keeps every partial list</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    vector&lt;string&gt; letterCombinations(string digits) {
+        if (digits.empty()) return {};
+        const string keypad[] = {&quot;&quot;, &quot;&quot;, &quot;abc&quot;, &quot;def&quot;, &quot;ghi&quot;, &quot;jkl&quot;, &quot;mno&quot;, &quot;pqrs&quot;, &quot;tuv&quot;, &quot;wxyz&quot;};
+        vector&lt;string&gt; result = {&quot;&quot;};
+        for (char d : digits) {
+            vector&lt;string&gt; next;  // rebuilds the whole list each digit
+            for (const string&amp; prefix : result)
+                for (char letter : keypad[d - '0']) next.push_back(prefix + letter);
+            result = next;
+        }
+        return result;
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>solve(i, path):
+    if i == digits.length: result.append(path); return
+    for letter in keypad[digits[i]]:
+        path.push(letter)
+        solve(i + 1, path)
+        path.pop()
+if digits is empty: return []
+solve(0, &quot;&quot;)
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(4^n · n)</code> · <strong>Space:</strong> <code>O(n) recursion + output</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+    const string keypad[10] = {&quot;&quot;, &quot;&quot;, &quot;abc&quot;, &quot;def&quot;, &quot;ghi&quot;, &quot;jkl&quot;, &quot;mno&quot;, &quot;pqrs&quot;, &quot;tuv&quot;, &quot;wxyz&quot;};
+    void solve(int i, const string&amp; digits, string&amp; path, vector&lt;string&gt;&amp; result) {
+        if (i == (int)digits.size()) { result.push_back(path); return; }
+        for (char letter : keypad[digits[i] - '0']) {
+            path.push_back(letter);
+            solve(i + 1, digits, path, result);
+            path.pop_back();  // undo and try the next letter
+        }
+    }
+public:
+    vector&lt;string&gt; letterCombinations(string digits) {
+        vector&lt;string&gt; result;
+        if (digits.empty()) return result;
+        string path;
+        solve(0, digits, path, result);
+        return result;
+    }
+};
+</code></pre></div></details>
+<hr />
+<p><a href="../problems/042-preorder-traversal.html">← Prev</a> · <a href="../problems/00-index.html">All Problems</a> · <a href="../problems/044-trie-implementation-and-advanced-operations.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Track Continuous Periods of Task Failures and Successes · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-186-track-continuous-periods-of-task-failures-and-successes.html" data-default="0"> Mark as done</label><h1>Track Continuous Periods of Task Failures and Successes</h1>
+<p><span class="badge pro">Pro</span> <span class="badge topic">SQL Practice</span> <span class="badge topic">Module 14: Window Functions</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>A scheduler writes one row per day to <code>task_log</code> with the day's overall result, <code>'ok'</code> or <code>'fail'</code>. Report every <strong>continuous period</strong> where the result stayed the same: its <code>state</code>, <code>start_date</code> and <code>end_date</code>, ordered by <code>start_date</code>.</p></div></div>
+<h2>Tables</h2>
+<p><strong>task_log</strong></p>
+<table>
+<thead>
+<tr>
+<th>column</th>
+<th>type</th>
+<th>notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>log_date</td>
+<td>DATE</td>
+<td>primary key, one row per day, no missing days</td>
+</tr>
+<tr>
+<td>result</td>
+<td>VARCHAR</td>
+<td><code>'ok'</code> or <code>'fail'</code></td>
+</tr>
+</tbody>
+</table>
+<h2>Example</h2>
+<p><strong>Input:</strong> task_log</p>
+<table>
+<thead>
+<tr>
+<th>log_date</th>
+<th>result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2024-01-01</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>2024-01-02</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>2024-01-03</td>
+<td>fail</td>
+</tr>
+<tr>
+<td>2024-01-04</td>
+<td>fail</td>
+</tr>
+<tr>
+<td>2024-01-05</td>
+<td>fail</td>
+</tr>
+<tr>
+<td>2024-01-06</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>2024-01-07</td>
+<td>fail</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Output:</strong></p>
+<table>
+<thead>
+<tr>
+<th>state</th>
+<th>start_date</th>
+<th>end_date</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ok</td>
+<td>2024-01-01</td>
+<td>2024-01-02</td>
+</tr>
+<tr>
+<td>fail</td>
+<td>2024-01-03</td>
+<td>2024-01-05</td>
+</tr>
+<tr>
+<td>ok</td>
+<td>2024-01-06</td>
+<td>2024-01-06</td>
+</tr>
+<tr>
+<td>fail</td>
+<td>2024-01-07</td>
+<td>2024-01-07</td>
+</tr>
+</tbody>
+</table>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>This is a gaps-and-islands problem: a new island starts whenever <code>result</code> differs from the previous day's.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Either subtract <code>ROW_NUMBER() OVER (PARTITION BY result ORDER BY log_date)</code> from the overall <code>ROW_NUMBER()</code> to get a group key, or flag changes with <code>LAG</code> and take a running <code>SUM</code> of the flags.</p></div></details>
+<h2>Approach</h2>
+<details class="callout note"><summary>Approach</summary><div class="callout-body"><ol>
+<li><code>ROW_NUMBER() OVER (ORDER BY log_date)</code> numbers all days; <code>ROW_NUMBER() OVER (PARTITION BY result ORDER BY log_date)</code> numbers days within each state.</li>
+<li>Their difference stays constant within a run of the same state and changes when the run is interrupted.</li>
+<li>Group by (result, difference) and take <code>MIN</code>/<code>MAX</code> of the date.</li>
+</ol></div></details>
+<h2>Solution</h2>
+<details class="callout success"><summary>SQL (MySQL)</summary><div class="callout-body"><pre><code class="language-sql">WITH numbered AS (
+    SELECT log_date, result,
+           ROW_NUMBER() OVER (ORDER BY log_date)
+         - ROW_NUMBER() OVER (PARTITION BY result ORDER BY log_date) AS grp
+    FROM task_log
+)
+SELECT result AS state, MIN(log_date) AS start_date, MAX(log_date) AS end_date
+FROM numbered
+GROUP BY result, grp
+ORDER BY start_date;
+</code></pre></div></details>
+<hr />
+<p><a href="../dbms/dbms-185-follow-up-game-activity.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-187-find-the-largest-window-between-user-visits.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

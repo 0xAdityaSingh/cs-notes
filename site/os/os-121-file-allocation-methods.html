@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>File Allocation Methods · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-121-file-allocation-methods.html" data-default="0"> Mark as done</label><h1>File Allocation Methods</h1>
+<p><span class="badge topic">Operating Systems</span> <span class="badge topic">Module 12: File System in Operating System</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>File allocation methods</strong> decide <strong>which disk blocks</strong> hold a file's data and how the OS finds them again. The three classic methods are <strong>contiguous</strong>, <strong>linked</strong> and <strong>indexed</strong> allocation. They trade off speed of sequential and random access, fragmentation, and ease of growing files.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Contiguous:</strong> each file occupies consecutive blocks; directory stores (start, length).</li>
+<li><strong>Linked:</strong> each block contains a pointer to the next; directory stores (start, end).</li>
+<li><strong>Indexed:</strong> an index block lists all the file's block addresses; directory stores the index block.</li>
+<li>Goals: good disk utilisation, fast sequential and direct access, easy file growth.</li>
+<li>Real file systems mix them: <strong>FAT</strong> is linked allocation with the pointers kept in a table; ext2/3 is multilevel indexed; ext4 and NTFS use <strong>extents</strong> (contiguous runs).</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Contiguous</th>
+<th>Linked</th>
+<th>Indexed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sequential access</td>
+<td>Excellent</td>
+<td>Good</td>
+<td>Good</td>
+</tr>
+<tr>
+<td>Direct access</td>
+<td>Excellent</td>
+<td>Poor (follow pointers)</td>
+<td>Good</td>
+</tr>
+<tr>
+<td>External fragmentation</td>
+<td>Yes</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td>File growth</td>
+<td>Hard</td>
+<td>Easy</td>
+<td>Easy (until the index is full)</td>
+</tr>
+<tr>
+<td>Overhead</td>
+<td>None</td>
+<td>Pointer per block</td>
+<td>Index block per file</td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What are the three main file allocation methods?</summary><div class="callout-body"><p>Contiguous allocation, linked allocation and indexed allocation.</p></div></details>
+<details class="callout question"><summary>Which allocation method gives the best direct access?</summary><div class="callout-body"><p>Contiguous: block i is at start + i, computed directly. Indexed is also good (one index lookup); linked is poor.</p></div></details>
+<details class="callout question"><summary>What does FAT stand for and which method does it use?</summary><div class="callout-body"><p>File Allocation Table. It's a variant of linked allocation where the next-block pointers are kept in a table at the start of the volume (cached in memory), which makes random access much faster than following pointers on disk.</p></div></details>
+<hr />
+<p><a href="../os/os-120-directory-structure-in-operating-system.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-122-contiguous-linked-and-indexed-file-allocation.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

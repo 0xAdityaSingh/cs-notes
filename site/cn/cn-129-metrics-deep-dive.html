@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metrics Deep Dive · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-129-metrics-deep-dive.html" data-default="0"> Mark as done</label><h1>Metrics Deep Dive</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 14: Network Performance</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Each performance metric answers a different question. <strong>Bandwidth</strong> is how much the link <em>could</em> carry. <strong>Throughput</strong> is how much it actually carries. <strong>Goodput</strong> is the useful application data delivered. <strong>Latency</strong> is how long one bit takes to arrive, <strong>RTT</strong> is the round trip, <strong>jitter</strong> is how much latency varies, and <strong>packet loss</strong> is the fraction of packets that never arrive.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Bandwidth:</strong> maximum capacity of a link, in bits per second (e.g. 1 Gbps).</li>
+<li><strong>Throughput:</strong> measured delivery rate; always at most the bottleneck bandwidth.</li>
+<li><strong>Goodput:</strong> throughput minus headers, retransmissions and protocol overhead.</li>
+<li><strong>Latency / RTT:</strong> one-way delay vs round-trip time; <code>ping</code> reports RTT.</li>
+<li><strong>Jitter:</strong> variation in delay between packets; hurts voice, video and gaming more than average latency does.</li>
+<li><strong>Packet loss:</strong> causes retransmissions (TCP slows down) or glitches (UDP media).</li>
+<li>Use <strong>percentiles</strong> (p50, p95, p99), not just averages: the tail is what users feel.</li>
+</ul>
+<h2>Example</h2>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Unit</th>
+<th>Question it answers</th>
+<th>Typical tool</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bandwidth</td>
+<td>bps</td>
+<td>How big is the pipe?</td>
+<td>Link spec</td>
+</tr>
+<tr>
+<td>Throughput</td>
+<td>bps</td>
+<td>How much is flowing now?</td>
+<td><code>iperf3</code></td>
+</tr>
+<tr>
+<td>Goodput</td>
+<td>bps</td>
+<td>How much useful data arrives?</td>
+<td>App metrics</td>
+</tr>
+<tr>
+<td>Latency / RTT</td>
+<td>ms</td>
+<td>How long does a trip take?</td>
+<td><code>ping</code></td>
+</tr>
+<tr>
+<td>Jitter</td>
+<td>ms</td>
+<td>How steady is the delay?</td>
+<td><code>ping</code>, VoIP stats</td>
+</tr>
+<tr>
+<td>Packet loss</td>
+<td>%</td>
+<td>How many packets vanish?</td>
+<td><code>ping</code>, <code>mtr</code></td>
+</tr>
+</tbody>
+</table>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Difference between bandwidth and throughput?</summary><div class="callout-body"><p>Bandwidth is the maximum capacity of a link; throughput is the rate actually achieved, which is reduced by the bottleneck link, congestion, loss, protocol limits and overhead.</p></div></details>
+<details class="callout question"><summary>What is jitter and why does it matter?</summary><div class="callout-body"><p>Jitter is the variation in packet delay. Real-time audio and video need packets at a steady pace; high jitter forces bigger playout buffers (more delay) or causes glitches.</p></div></details>
+<details class="callout question"><summary>Why report p99 latency instead of the average?</summary><div class="callout-body"><p>Averages hide outliers. A small fraction of very slow requests can dominate user experience, especially when one page load makes many requests, so tail percentiles show the real worst-case behaviour.</p></div></details>
+<hr />
+<p><a href="../cn/cn-128-introduction-to-network-performance.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-130-data-transfer-and-bottlenecks-bdp.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

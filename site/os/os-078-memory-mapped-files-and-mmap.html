@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory-Mapped Files and mmap · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-078-memory-mapped-files-and-mmap.html" data-default="0"> Mark as done</label><h1>Memory-Mapped Files and mmap</h1>
+<p><span class="badge pro">Pro</span> <span class="badge topic">Operating Systems</span> <span class="badge topic">Module 8: System Calls and Inter-Process Communication</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>Memory-mapped files</strong> let a process map a <strong>file directly into its address space</strong> with <code>mmap()</code>. Reading or writing that memory reads or writes the file: the OS loads pages <strong>on demand</strong> through page faults and writes dirty pages back. With <code>MAP_SHARED</code>, several processes mapping the same file share the same pages.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><code>mmap(addr, len, prot, flags, fd, offset)</code> returns a pointer to the mapped region.</li>
+<li><code>MAP_SHARED</code>: changes are visible to others and written to the file. <code>MAP_PRIVATE</code>: copy-on-write, changes stay private.</li>
+<li><code>MAP_ANONYMOUS</code>: memory not backed by a file (used by <code>malloc</code> for large blocks).</li>
+<li>Avoids <code>read()</code>/<code>write()</code> copies between kernel and user buffers; good for large files and random access.</li>
+<li><code>msync()</code> forces dirty pages to disk; <code>munmap()</code> removes the mapping.</li>
+<li>Used for shared libraries, databases (LMDB, older MongoDB) and fast file I/O.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-c">int fd = open(&quot;data.bin&quot;, O_RDWR);
+struct stat st; fstat(fd, &amp;st);
+char* p = mmap(NULL, st.st_size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+p[0] = 'X';                  // writes to the file through memory
+msync(p, st.st_size, MS_SYNC);
+munmap(p, st.st_size);
+</code></pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>What is a memory-mapped file?</summary><div class="callout-body"><p>A file mapped into a process's virtual address space so that memory accesses to that region translate into file reads and writes, with paging handled by the OS.</p></div></details>
+<details class="callout question"><summary>MAP_SHARED vs MAP_PRIVATE?</summary><div class="callout-body"><p>With MAP_SHARED, writes go to the underlying file and are visible to other processes mapping it. With MAP_PRIVATE, writes trigger copy-on-write and stay private to the process.</p></div></details>
+<details class="callout question"><summary>When is mmap better than read/write?</summary><div class="callout-body"><p>For large files, random access, or sharing data between processes: it avoids extra copies and lets the OS page data in lazily.</p></div></details>
+<hr />
+<p><a href="../os/os-077-shared-memory.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-079-signals-in-operating-systems.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ride Booking App Code · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-068-ride-booking-app-code.html" data-default="0"> Mark as done</label><h1>Ride Booking App Code</h1>
+<p><span class="badge pro">Pro</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 13: Interview Problems (Part-3)</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>A complete, runnable C++17 implementation of the <a href="../lld/lld-067-ride-booking-app-design.html">Ride Booking App</a>. Matching is a <strong>Strategy</strong> (<code>NearestDriverStrategy</code>), fare calculation is a <strong>Strategy</strong> with per-vehicle rates and a surge multiplier, the ride moves through a guarded <strong>state machine</strong>, and drivers are claimed atomically so one driver can't get two rides.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><code>MatchingStrategy</code> interface; <code>NearestDriverStrategy</code> picks the closest AVAILABLE driver of the requested vehicle type.</li>
+<li><code>FareStrategy</code> interface; <code>StandardFare</code> = base + per-km × distance, × surge, in integer paise.</li>
+<li><code>Ride::transition</code> only allows legal moves (e.g. no COMPLETED before IN_PROGRESS).</li>
+<li><code>RideService::requestRide</code> holds one mutex while matching and claiming, so concurrent requests can't double-book a driver.</li>
+<li>Completing a ride frees the driver and moves them to the drop location.</li>
+<li>The demo books rides, runs concurrent requests and checks no driver is double-booked.</li>
+</ul>
+<h2>Example</h2>
+<pre><code class="language-cpp">#include &lt;cmath&gt;
+#include &lt;iomanip&gt;
+#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;mutex&gt;
+#include &lt;optional&gt;
+#include &lt;string&gt;
+#include &lt;thread&gt;
+#include &lt;vector&gt;
+
+struct Location {
+    double x, y;  // km on a flat grid, enough for the demo
+    double distanceTo(const Location&amp; o) const { return std::hypot(x - o.x, y - o.y); }
+};
+
+enum class VehicleType { BIKE, SEDAN };
+enum class DriverStatus { AVAILABLE, ON_TRIP };
+enum class RideStatus { REQUESTED, ACCEPTED, IN_PROGRESS, COMPLETED, CANCELLED };
+
+const char* name(RideStatus s) {
+    switch (s) {
+        case RideStatus::REQUESTED: return &quot;REQUESTED&quot;;
+        case RideStatus::ACCEPTED: return &quot;ACCEPTED&quot;;
+        case RideStatus::IN_PROGRESS: return &quot;IN_PROGRESS&quot;;
+        case RideStatus::COMPLETED: return &quot;COMPLETED&quot;;
+        default: return &quot;CANCELLED&quot;;
+    }
+}
+
+struct Driver {
+    std::string id;
+    VehicleType type;
+    Location loc;
+    DriverStatus status = DriverStatus::AVAILABLE;
+};
+
+struct Ride {
+    int id;
+    std::string rider;
+    Driver* driver = nullptr;
+    Location pickup, drop;
+    VehicleType type;
+    RideStatus status = RideStatus::REQUESTED;
+    long fare = 0;  // paise
+
+    bool transition(RideStatus next) {
+        bool ok =
+            (status == RideStatus::REQUESTED &amp;&amp; (next == RideStatus::ACCEPTED || next == RideStatus::CANCELLED)) ||
+            (status == RideStatus::ACCEPTED &amp;&amp; (next == RideStatus::IN_PROGRESS || next == RideStatus::CANCELLED)) ||
+            (status == RideStatus::IN_PROGRESS &amp;&amp; next == RideStatus::COMPLETED);
+        if (ok) status = next;
+        return ok;
+    }
+};
+
+// Strategy: who gets the ride
+struct MatchingStrategy {
+    virtual ~MatchingStrategy() = default;
+    virtual Driver* match(const Ride&amp; r, std::vector&lt;Driver&gt;&amp; drivers) = 0;
+};
+struct NearestDriverStrategy : MatchingStrategy {
+    Driver* match(const Ride&amp; r, std::vector&lt;Driver&gt;&amp; drivers) override {
+        Driver* best = nullptr;
+        for (auto&amp; d : drivers) {
+            if (d.status != DriverStatus::AVAILABLE || d.type != r.type) continue;
+            if (!best || d.loc.distanceTo(r.pickup) &lt; best-&gt;loc.distanceTo(r.pickup)) best = &amp;d;
+        }
+        return best;
+    }
+};
+
+// Strategy: how much it costs
+struct FareStrategy {
+    virtual ~FareStrategy() = default;
+    virtual long calculate(const Ride&amp; r) = 0;
+};
+struct StandardFare : FareStrategy {
+    double surge = 1.0;
+    long calculate(const Ride&amp; r) override {
+        long base = r.type == VehicleType::BIKE ? 2000 : 5000;    // paise
+        long perKm = r.type == VehicleType::BIKE ? 800 : 1500;
+        double km = r.pickup.distanceTo(r.drop);
+        return std::lround((base + perKm * km) * surge);
+    }
+};
+
+class RideService {
+public:
+    RideService(std::unique_ptr&lt;MatchingStrategy&gt; m, std::unique_ptr&lt;FareStrategy&gt; f)
+        : matcher_(std::move(m)), fare_(std::move(f)) {}
+
+    void addDriver(Driver d) { drivers_.push_back(std::move(d)); }
+
+    std::optional&lt;int&gt; requestRide(const std::string&amp; rider, Location from, Location to, VehicleType type) {
+        std::lock_guard&lt;std::mutex&gt; g(m_);  // match + claim atomically
+        Ride r{static_cast&lt;int&gt;(rides_.size()) + 1, rider, nullptr, from, to, type};
+        Driver* d = matcher_-&gt;match(r, drivers_);
+        if (!d) return std::nullopt;
+        d-&gt;status = DriverStatus::ON_TRIP;
+        r.driver = d;
+        r.transition(RideStatus::ACCEPTED);
+        rides_.push_back(r);
+        return r.id;
+    }
+
+    bool startRide(int id) {
+        std::lock_guard&lt;std::mutex&gt; g(m_);
+        return rides_[id - 1].transition(RideStatus::IN_PROGRESS);
+    }
+
+    long completeRide(int id) {
+        std::lock_guard&lt;std::mutex&gt; g(m_);
+        Ride&amp; r = rides_[id - 1];
+        if (!r.transition(RideStatus::COMPLETED)) return -1;
+        r.fare = fare_-&gt;calculate(r);
+        r.driver-&gt;status = DriverStatus::AVAILABLE;
+        r.driver-&gt;loc = r.drop;
+        return r.fare;
+    }
+
+    const Ride&amp; ride(int id) {
+        std::lock_guard&lt;std::mutex&gt; g(m_);
+        return rides_[id - 1];
+    }
+
+private:
+    std::mutex m_;
+    std::vector&lt;Driver&gt; drivers_;   // fixed after setup, so pointers stay valid
+    std::vector&lt;Ride&gt; rides_;
+    std::unique_ptr&lt;MatchingStrategy&gt; matcher_;
+    std::unique_ptr&lt;FareStrategy&gt; fare_;
+};
+
+int main() {
+    RideService svc(std::make_unique&lt;NearestDriverStrategy&gt;(), std::make_unique&lt;StandardFare&gt;());
+    svc.addDriver({&quot;d1&quot;, VehicleType::SEDAN, {0, 0}});
+    svc.addDriver({&quot;d2&quot;, VehicleType::SEDAN, {5, 5}});
+    svc.addDriver({&quot;d3&quot;, VehicleType::BIKE, {1, 1}});
+    svc.addDriver({&quot;d4&quot;, VehicleType::SEDAN, {9, 9}});
+
+    auto id = svc.requestRide(&quot;riya&quot;, {4, 4}, {7, 8}, VehicleType::SEDAN);
+    std::cout &lt;&lt; &quot;ride &quot; &lt;&lt; *id &lt;&lt; &quot; driver=&quot; &lt;&lt; svc.ride(*id).driver-&gt;id
+              &lt;&lt; &quot; status=&quot; &lt;&lt; name(svc.ride(*id).status) &lt;&lt; std::endl;      // d2 is nearest
+    std::cout &lt;&lt; &quot;complete before start allowed? &quot; &lt;&lt; (svc.completeRide(*id) &gt;= 0) &lt;&lt; std::endl;
+    svc.startRide(*id);
+    long fare = svc.completeRide(*id);
+    std::cout &lt;&lt; &quot;fare=Rs &quot; &lt;&lt; fare / 100 &lt;&lt; &quot;.&quot; &lt;&lt; std::setw(2) &lt;&lt; std::setfill('0') &lt;&lt; fare % 100 &lt;&lt; std::setfill(' ')
+              &lt;&lt; &quot; status=&quot; &lt;&lt; name(svc.ride(*id).status) &lt;&lt; std::endl;      // 5 km sedan
+
+    // Concurrent requests: 3 sedan drivers, 6 riders -&gt; exactly 3 rides, no double-booking
+    std::vector&lt;std::thread&gt; ts;
+    std::mutex outM;
+    std::vector&lt;std::string&gt; assigned;
+    for (int i = 0; i &lt; 6; i++) {
+        ts.emplace_back([&amp;, i] {
+            auto rid = svc.requestRide(&quot;r&quot; + std::to_string(i), {double(i), 0}, {double(i), 3}, VehicleType::SEDAN);
+            if (rid) {
+                std::lock_guard&lt;std::mutex&gt; g(outM);
+                assigned.push_back(svc.ride(*rid).driver-&gt;id);
+            }
+        });
+    }
+    for (auto&amp; t : ts) t.join();
+    std::cout &lt;&lt; &quot;concurrent rides booked=&quot; &lt;&lt; assigned.size() &lt;&lt; &quot; (3 sedan drivers)&quot; &lt;&lt; std::endl;
+    bool unique = true;
+    for (size_t i = 0; i &lt; assigned.size(); i++)
+        for (size_t j = i + 1; j &lt; assigned.size(); j++)
+            if (assigned[i] == assigned[j]) unique = false;
+    std::cout &lt;&lt; &quot;no driver double-booked: &quot; &lt;&lt; unique &lt;&lt; std::endl;
+    return (assigned.size() == 3 &amp;&amp; unique &amp;&amp; fare == 12500) ? 0 : 1;
+}
+</code></pre>
+<p>The first ride's sedan fare: base Rs 50 + Rs 15/km × 5 km = <strong>Rs 125.00</strong> (12500 paise), with surge 1.0.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Why put matching behind a MatchingStrategy interface?</summary><div class="callout-body"><p>Matching rules change often (nearest, best rated, lowest ETA, pooled rides) and may differ by city. With Strategy, RideService depends only on the interface, so a new rule is a new class swapped in through the constructor without editing the service (Open/Closed Principle).</p></div></details>
+<details class="callout question"><summary>How does the code prevent a driver from being assigned twice?</summary><div class="callout-body"><p>Matching and claiming (setting status to ON_TRIP) happen under one mutex, so no other request can see the driver as AVAILABLE in between. At scale you'd replace the global mutex with a per-driver atomic compare-and-set or a conditional database update.</p></div></details>
+<details class="callout question"><summary>Why guard ride state transitions?</summary><div class="callout-body"><p>Invalid jumps like completing a ride that never started would charge riders wrongly or leave drivers stuck. Centralising the allowed transitions in one method (or a State pattern) makes illegal states unrepresentable through the API.</p></div></details>
+<hr />
+<p><a href="../lld/lld-067-ride-booking-app-design.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-069-music-streaming-platform-design.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

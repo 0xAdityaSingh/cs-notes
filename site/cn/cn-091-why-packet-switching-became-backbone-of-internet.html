@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why Packet Switching became backbone of Internet · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-091-why-packet-switching-became-backbone-of-internet.html" data-default="0"> Mark as done</label><h1>Why Packet Switching became backbone of Internet</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 10: Switching Techniques</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Packet switching became the Internet's backbone because data traffic is <strong>bursty</strong>: users send in short bursts with long idle gaps. Sharing links on demand lets the network carry <strong>many times more users</strong> than reserving circuits, and the datagram model makes the network <strong>simple, robust and easy to grow</strong>. Reliability and ordering moved to the end hosts (the <strong>end-to-end principle</strong>).</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><strong>Efficiency:</strong> statistical multiplexing fills idle capacity with other users' packets.</li>
+<li><strong>Robustness:</strong> no per-connection state in the core; traffic routes around failures (a design goal of ARPANET).</li>
+<li><strong>Scalability:</strong> routers only need forwarding tables, not per-call state; new networks plug in easily.</li>
+<li><strong>Flexibility:</strong> any application (web, video, games, voice) runs over the same packet service.</li>
+<li><strong>Cost:</strong> cheap shared infrastructure instead of dedicated circuits.</li>
+<li>Downsides (jitter, loss) are handled with TCP, buffering, QoS and over-provisioning.</li>
+</ul>
+<h2>Example</h2>
+<p><strong>Classic numerical:</strong> a 1 Mbps link; each user needs 100 kbps but is active only <strong>10%</strong> of the time.</p>
+<ul>
+<li>Circuit switching: 1 Mbps / 100 kbps = <strong>10 users</strong>.</li>
+<li>Packet switching with <strong>35 users</strong>: the chance that more than 10 are active at once is about <strong>0.0004</strong>.</li>
+</ul>
+<p>So packet switching supports 3.5× as many users with almost the same experience.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Why did the Internet choose packet switching over circuit switching?</summary><div class="callout-body"><p>Data traffic is bursty, so sharing links on demand is far more efficient than reserving circuits. Packet switching is also simpler and more robust, since there's no per-connection state in the core and traffic can route around failures.</p></div></details>
+<details class="callout question"><summary>What is the end-to-end principle?</summary><div class="callout-body"><p>Functions like reliability and ordering should be implemented at the end hosts rather than inside the network, keeping the core simple. TCP provides reliability over the best-effort IP datagram service.</p></div></details>
+<details class="callout question"><summary>When is circuit switching still better?</summary><div class="callout-body"><p>For constant-rate, delay-sensitive traffic that needs guaranteed bandwidth and fixed latency, such as traditional telephony or some industrial and real-time links.</p></div></details>
+<hr />
+<p><a href="../cn/cn-090-message-switching.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-092-comparisons-between-all-3.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

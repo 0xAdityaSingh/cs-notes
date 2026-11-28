@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dynamic Host Configuration Protocol (DHCP) · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-081-dynamic-host-configuration-protocol-dhcp.html" data-default="0"> Mark as done</label><h1>Dynamic Host Configuration Protocol (DHCP)</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 9: NAT and Internet Edge Networking</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><strong>DHCP (Dynamic Host Configuration Protocol)</strong> automatically gives devices an <strong>IP address</strong> and other network settings (subnet mask, default gateway, DNS servers) when they join a network. Addresses are <strong>leased</strong> for a limited time and must be renewed. The exchange is the four-step <strong>DORA</strong>: Discover, Offer, Request, Acknowledge.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li>Runs over <strong>UDP</strong>: server port <strong>67</strong>, client port <strong>68</strong>.</li>
+<li><strong>Discover</strong> is broadcast (the client has no IP yet: source 0.0.0.0, destination 255.255.255.255).</li>
+<li>Lease renewal at <strong>50% (T1)</strong> of the lease with the same server, rebinding at <strong>87.5% (T2)</strong> with any server.</li>
+<li><strong>DHCP relay agent</strong> (ip helper) forwards broadcasts to a server on another subnet.</li>
+<li><strong>Reservations</strong> give a device the same IP every time (based on its MAC address).</li>
+<li>Security: rogue DHCP servers can hijack traffic → <strong>DHCP snooping</strong> on switches.</li>
+</ul>
+<h2>Example</h2>
+<pre class="mermaid">sequenceDiagram
+    participant C as New laptop (0.0.0.0)
+    participant S as DHCP server
+    C-&gt;&gt;S: DHCPDISCOVER (broadcast)
+    S--&gt;&gt;C: DHCPOFFER 192.168.1.50, mask, gateway, DNS, lease 24h
+    C-&gt;&gt;S: DHCPREQUEST for 192.168.1.50 (broadcast)
+    S--&gt;&gt;C: DHCPACK (lease confirmed)
+    Note over C: Uses 192.168.1.50, renews at 12h (T1)
+</pre>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Explain the DHCP DORA process.</summary><div class="callout-body"><p>Discover: the client broadcasts to find servers. Offer: a server offers an IP and settings. Request: the client broadcasts which offer it accepts. Acknowledge: the server confirms the lease.</p></div></details>
+<details class="callout question"><summary>Why is DHCPREQUEST broadcast even though the client knows the server?</summary><div class="callout-body"><p>So that all DHCP servers that made offers learn which one was accepted, and the others can release their offered addresses.</p></div></details>
+<details class="callout question"><summary>How does DHCP work across subnets?</summary><div class="callout-body"><p>Broadcasts don't cross routers, so a DHCP relay agent on the router forwards the client's broadcast as unicast to the DHCP server and relays the replies back.</p></div></details>
+<hr />
+<p><a href="../cn/cn-080-dnssec.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-082-what-is-switching-and-why.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

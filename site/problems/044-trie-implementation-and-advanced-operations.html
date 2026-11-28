@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trie Implementation and Advanced Operations · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="problems/044-trie-implementation-and-advanced-operations.html" data-default="0"> Mark as done</label><h1>Trie Implementation and Advanced Operations</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">Tries</span> <span class="badge topic">Strings</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Implement a Trie that supports <strong>duplicates</strong> and deletion:</p>
+<ul>
+<li><code>insert(word)</code>: insert <code>word</code> (it may be inserted more than once).</li>
+<li><code>countWordsEqualTo(word)</code>: how many times <code>word</code> is in the trie.</li>
+<li><code>countWordsStartingWith(prefix)</code>: how many stored words start with <code>prefix</code>.</li>
+<li><code>erase(word)</code>: remove one occurrence of <code>word</code> (it's guaranteed to exist).</li>
+</ul></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>insert("apple")</code>, <code>insert("apple")</code>, <code>countWordsEqualTo("apple")</code>, <code>countWordsStartingWith("app")</code><br />
+<strong>Output:</strong> <code>2, 2</code></p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> then <code>erase("apple")</code>, <code>countWordsEqualTo("apple")</code>, <code>countWordsStartingWith("app")</code><br />
+<strong>Output:</strong> <code>1, 1</code></p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> then <code>erase("apple")</code>, <code>countWordsStartingWith("app")</code><br />
+<strong>Output:</strong> <code>0</code></p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= word.length, prefix.length &lt;= 2000</code></li>
+<li>Lowercase English letters only.</li>
+<li>At most <code>3 * 10^4</code> calls.</li>
+<li><code>erase</code> is only called on words that exist.</li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>A hash map of word counts handles <code>insert</code>, <code>erase</code> and <code>countWordsEqualTo</code>, but prefix counts need a scan.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>In each trie node store <code>endCount</code> (words ending here) and <code>prefixCount</code> (words passing through). Insert increments both along the path; erase decrements them.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>counts = hash map word -&gt; count
+insert(w):  counts[w] += 1
+countWordsEqualTo(w): return counts[w]
+countWordsStartingWith(p): sum counts[w] for every w starting with p
+erase(w):   counts[w] -= 1
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>prefix query O(N·L), others O(L)</code> · <strong>Space:</strong> <code>O(N·L)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Trie {
+    unordered_map&lt;string, int&gt; counts;
+public:
+    void insert(string word) { counts[word]++; }
+    int countWordsEqualTo(string word) {
+        auto it = counts.find(word);
+        return it == counts.end() ? 0 : it-&gt;second;
+    }
+    int countWordsStartingWith(string prefix) {
+        int total = 0;
+        for (auto&amp; [w, c] : counts)  // scans every distinct word
+            if (w.compare(0, prefix.size(), prefix) == 0) total += c;
+        return total;
+    }
+    void erase(string word) {
+        if (--counts[word] == 0) counts.erase(word);
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>node: children[26], endCount, prefixCount
+insert(w):  walk/create nodes for w, prefixCount += 1 on each; endCount += 1 at the end
+countWordsEqualTo(w): walk w; return node ? node.endCount : 0
+countWordsStartingWith(p): walk p; return node ? node.prefixCount : 0
+erase(w):   walk w, prefixCount -= 1 on each; endCount -= 1 at the end
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(L) per operation</code> · <strong>Space:</strong> <code>O(total characters inserted)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">/*
+class Node {
+public:
+    int val;
+    vector&lt;Node*&gt; neighbors;
+    Node(int v) : val(v) {}
+};
+*/
+class Trie {
+    struct TrieNode {
+        TrieNode* children[26] = {};
+        int endCount = 0, prefixCount = 0;
+    };
+    TrieNode* root = new TrieNode();
+
+    TrieNode* walk(const string&amp; s) {
+        TrieNode* cur = root;
+        for (char c : s) {
+            cur = cur-&gt;children[c - 'a'];
+            if (!cur) return nullptr;
+        }
+        return cur;
+    }
+public:
+    void insert(string word) {
+        TrieNode* cur = root;
+        for (char c : word) {
+            if (!cur-&gt;children[c - 'a']) cur-&gt;children[c - 'a'] = new TrieNode();
+            cur = cur-&gt;children[c - 'a'];
+            cur-&gt;prefixCount++;  // one more word passes through here
+        }
+        cur-&gt;endCount++;
+    }
+    int countWordsEqualTo(string word) {
+        TrieNode* node = walk(word);
+        return node ? node-&gt;endCount : 0;
+    }
+    int countWordsStartingWith(string prefix) {
+        TrieNode* node = walk(prefix);
+        return node ? node-&gt;prefixCount : 0;
+    }
+    void erase(string word) {
+        TrieNode* cur = root;
+        for (char c : word) {
+            cur = cur-&gt;children[c - 'a'];
+            cur-&gt;prefixCount--;
+        }
+        cur-&gt;endCount--;
+    }
+};
+</code></pre></div></details>
+<hr />
+<p><a href="../problems/043-letter-combinations-of-a-phone-number.html">← Prev</a> · <a href="../problems/00-index.html">All Problems</a> · <a href="../problems/045-construct-a-bt-from-preorder-and-inorder.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

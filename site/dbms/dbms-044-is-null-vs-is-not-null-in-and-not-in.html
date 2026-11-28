@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IS NULL vs. IS NOT NULL, IN, and NOT IN · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-044-is-null-vs-is-not-null-in-and-not-in.html" data-default="0"> Mark as done</label><h1>IS NULL vs. IS NOT NULL, IN, and NOT IN</h1>
+<p><span class="badge basic">Basic</span> <span class="badge topic">DBMS</span> <span class="badge topic">Module 6: Querying Essentials</span></p>
+<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p><code>IS NULL</code> / <code>IS NOT NULL</code> test for missing values, since <code>= NULL</code> never matches. <code>IN</code> / <code>NOT IN</code> test membership in a list or subquery. <code>NOT IN</code> hides a notorious trap: if the list contains a NULL, <strong>no rows are returned</strong>.</p></div></div>
+<h2>Key Points</h2>
+<ul>
+<li><code>WHERE manager_id IS NULL</code> finds rows with no manager; <code>= NULL</code> finds nothing.</li>
+<li><code>IN (1, 2, 3)</code> = <code>= 1 OR = 2 OR = 3</code>; a NULL in an IN list is harmless (it just never matches).</li>
+<li><code>x NOT IN (1, NULL)</code> = <code>x &lt;&gt; 1 AND x &lt;&gt; NULL</code> → <code>... AND UNKNOWN</code> → never TRUE.</li>
+<li><code>NOT IN (subquery)</code> breaks the same way if the subquery returns any NULL; use <code>NOT EXISTS</code> or filter NULLs out.</li>
+<li><code>NOT IN</code> also skips rows where <code>x</code> itself is NULL.</li>
+<li>MySQL's <code>IFNULL(col, v)</code> / standard <code>COALESCE(col, v)</code> replace NULLs with a default.</li>
+</ul>
+<h2>Example</h2>
+<p>Examples on this page use this <code>employees</code> table:</p>
+<table>
+<thead>
+<tr>
+<th>id</th>
+<th>name</th>
+<th>dept</th>
+<th>salary</th>
+<th>manager_id</th>
+<th>email</th>
+<th>hired</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Asha</td>
+<td>Eng</td>
+<td>90000</td>
+<td>NULL</td>
+<td>asha@corp.com</td>
+<td>2019-03-01</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Ben</td>
+<td>Eng</td>
+<td>75000</td>
+<td>1</td>
+<td>ben@corp.com</td>
+<td>2020-07-15</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Chen</td>
+<td>Sales</td>
+<td>60000</td>
+<td>NULL</td>
+<td>chen@corp.com</td>
+<td>2018-01-10</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Dia</td>
+<td>Sales</td>
+<td>52000</td>
+<td>3</td>
+<td>NULL</td>
+<td>2021-05-20</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Eli</td>
+<td>HR</td>
+<td>48000</td>
+<td>NULL</td>
+<td>eli@mail.org</td>
+<td>2022-09-01</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Fay</td>
+<td>Eng</td>
+<td>NULL</td>
+<td>1</td>
+<td>fay@corp.com</td>
+<td>2023-02-11</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sql">SELECT name, manager_id
+FROM employees
+WHERE manager_id IS NULL;
+</code></pre>
+<p>Result:</p>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>manager_id</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Asha</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>Chen</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>Eli</td>
+<td>NULL</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sql">SELECT name, manager_id
+FROM employees
+WHERE manager_id NOT IN (1, NULL);
+</code></pre>
+<p>Result:</p>
+<p><em>(empty result: no rows returned)</em></p>
+<p>The second query returns <strong>nothing</strong>: for Dia (manager 3), <code>3 &lt;&gt; NULL</code> is UNKNOWN, which makes the whole <code>AND</code> chain UNKNOWN. The intended query is <code>WHERE manager_id &lt;&gt; 1 OR manager_id IS NULL</code>.</p>
+<h2>Interview Questions</h2>
+<details class="callout question"><summary>Why does <code>WHERE col = NULL</code> return no rows?</summary><div class="callout-body"><p>Comparing anything with NULL yields UNKNOWN, never TRUE. Use <code>col IS NULL</code>.</p></div></details>
+<details class="callout question"><summary>Why can <code>NOT IN (subquery)</code> return an empty result unexpectedly?</summary><div class="callout-body"><p>If the subquery returns a NULL, <code>x NOT IN (...)</code> expands to <code>... AND x &lt;&gt; NULL</code>, which is never TRUE. Use NOT EXISTS, or add <code>WHERE col IS NOT NULL</code> inside the subquery.</p></div></details>
+<details class="callout question"><summary>How do you include NULL rows when filtering with NOT IN?</summary><div class="callout-body"><p>Add an explicit OR: <code>WHERE status NOT IN ('a', 'b') OR status IS NULL</code>.</p></div></details>
+<hr />
+<p><a href="../dbms/dbms-043-filtering-essentials.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-045-between-and-not-between.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

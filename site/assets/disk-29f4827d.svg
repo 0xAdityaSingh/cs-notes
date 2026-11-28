@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 310" width="620" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<line x1="50.0" y1="26" x2="570.0" y2="26" stroke="#94a3b8"/>
+<line x1="50.0" y1="22" x2="50.0" y2="30" stroke="#94a3b8"/>
+<text x="50.0" y="18" font-size="11" fill="#94a3b8" text-anchor="middle">0</text>
+<line x1="180.6532663316583" y1="22" x2="180.6532663316583" y2="30" stroke="#94a3b8"/>
+<text x="180.6532663316583" y="18" font-size="11" fill="#94a3b8" text-anchor="middle">50</text>
+<line x1="311.3065326633166" y1="22" x2="311.3065326633166" y2="30" stroke="#94a3b8"/>
+<text x="311.3065326633166" y="18" font-size="11" fill="#94a3b8" text-anchor="middle">100</text>
+<line x1="441.95979899497485" y1="22" x2="441.95979899497485" y2="30" stroke="#94a3b8"/>
+<text x="441.95979899497485" y="18" font-size="11" fill="#94a3b8" text-anchor="middle">150</text>
+<line x1="570.0" y1="22" x2="570.0" y2="30" stroke="#94a3b8"/>
+<text x="570.0" y="18" font-size="11" fill="#94a3b8" text-anchor="middle">199</text>
+<polyline points="188.4924623115578,40 219.84924623115577,70 225.0753768844221,100 146.68341708542715,130 86.58291457286433,160 306.08040201005025,190 368.79396984924625,220 374.02010050251255,250 528.1909547738694,280" fill="none" stroke="#8b5cf6" stroke-width="2"/>
+<circle cx="188.4924623115578" cy="40" r="5" fill="#0ea5e9"/>
+<text x="178.4924623115578" y="44" font-size="12" font-weight="600" fill="#0ea5e9" text-anchor="end">53 (head)</text>
+<circle cx="219.84924623115577" cy="70" r="5" fill="#8b5cf6"/>
+<text x="229.84924623115577" y="74" font-size="12" font-weight="600" fill="#8b5cf6" text-anchor="start">65</text>
+<circle cx="225.0753768844221" cy="100" r="5" fill="#8b5cf6"/>
+<text x="235.0753768844221" y="104" font-size="12" font-weight="600" fill="#8b5cf6" text-anchor="start">67</text>
+<circle cx="146.68341708542715" cy="130" r="5" fill="#8b5cf6"/>
+<text x="156.68341708542715" y="134" font-size="12" font-weight="600" fill="#8b5cf6" text-anchor="start">37</text>
+<circle cx="86.58291457286433" cy="160" r="5" fill="#8b5cf6"/>
+<text x="76.58291457286433" y="164" font-size="12" font-weight="600" fill="#8b5cf6" text-anchor="end">14</text>
+<circle cx="306.08040201005025" cy="190" r="5" fill="#8b5cf6"/>
+<text x="316.08040201005025" y="194" font-size="12" font-weight="600" fill="#8b5cf6" text-anchor="start">98</text>
+<circle cx="368.79396984924625" cy="220" r="5" fill="#8b5cf6"/>
+<text x="378.79396984924625" y="224" font-size="12" font-weight="600" fill="#8b5cf6" text-anchor="start">122</text>
+<circle cx="374.02010050251255" cy="250" r="5" fill="#8b5cf6"/>
+<text x="384.02010050251255" y="254" font-size="12" font-weight="600" fill="#8b5cf6" text-anchor="start">124</text>
+<circle cx="528.1909547738694" cy="280" r="5" fill="#8b5cf6"/>
+<text x="538.1909547738694" y="284" font-size="12" font-weight="600" fill="#8b5cf6" text-anchor="start">183</text>
+</svg>

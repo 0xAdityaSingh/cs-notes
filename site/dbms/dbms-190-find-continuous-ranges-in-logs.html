@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find Continuous Ranges in Logs · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-190-find-continuous-ranges-in-logs.html" data-default="0"> Mark as done</label><h1>Find Continuous Ranges in Logs</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">SQL Practice</span> <span class="badge topic">Module 14: Window Functions</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>The <code>logs</code> table holds IDs of log entries that were kept; some IDs in between were deleted. Report the <strong>continuous ranges</strong> of IDs as <code>start_id</code> and <code>end_id</code>, ordered by <code>start_id</code>.</p></div></div>
+<h2>Tables</h2>
+<p><strong>logs</strong></p>
+<table>
+<thead>
+<tr>
+<th>column</th>
+<th>type</th>
+<th>notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>log_id</td>
+<td>INT</td>
+<td>primary key</td>
+</tr>
+</tbody>
+</table>
+<h2>Example</h2>
+<p><strong>Input:</strong> logs</p>
+<table>
+<thead>
+<tr>
+<th>log_id</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+</tr>
+<tr>
+<td>2</td>
+</tr>
+<tr>
+<td>3</td>
+</tr>
+<tr>
+<td>7</td>
+</tr>
+<tr>
+<td>8</td>
+</tr>
+<tr>
+<td>10</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Output:</strong></p>
+<table>
+<thead>
+<tr>
+<th>start_id</th>
+<th>end_id</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>3</td>
+</tr>
+<tr>
+<td>7</td>
+<td>8</td>
+</tr>
+<tr>
+<td>10</td>
+<td>10</td>
+</tr>
+</tbody>
+</table>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>In a run of consecutive IDs, <code>log_id - ROW_NUMBER() OVER (ORDER BY log_id)</code> is the same for every row.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Group by that difference and take <code>MIN</code> and <code>MAX</code>.</p></div></details>
+<h2>Approach</h2>
+<details class="callout note"><summary>Approach</summary><div class="callout-body"><p>Number the IDs in order with <code>ROW_NUMBER()</code>. Within a consecutive run both the ID and the row number go up by 1, so their difference is constant; a gap in IDs changes it. Grouping by the difference gives one group per range.</p></div></details>
+<h2>Solution</h2>
+<details class="callout success"><summary>SQL (MySQL)</summary><div class="callout-body"><pre><code class="language-sql">SELECT MIN(log_id) AS start_id, MAX(log_id) AS end_id
+FROM (
+    SELECT log_id, log_id - ROW_NUMBER() OVER (ORDER BY log_id) AS grp
+    FROM logs
+) t
+GROUP BY grp
+ORDER BY start_id;
+</code></pre></div></details>
+<hr />
+<p><a href="../dbms/dbms-189-top-ratings-in-feb-2020.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-191-most-experienced-employees-in-each-project.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>

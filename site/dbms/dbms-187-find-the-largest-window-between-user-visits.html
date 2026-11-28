@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find the Largest Window Between User Visits · CS Notes</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head><body data-root="../">
+<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
+<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
+<main><label class="mark-done"><input type="checkbox" class="done" data-page="dbms/dbms-187-find-the-largest-window-between-user-visits.html" data-default="0"> Mark as done</label><h1>Find the Largest Window Between User Visits</h1>
+<p><span class="badge core">Core</span> <span class="badge topic">SQL Practice</span> <span class="badge topic">Module 14: Window Functions</span></p>
+<div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>For each user in <code>visits</code>, find the <strong>largest number of days between two consecutive visits</strong>. Treat <strong>2024-12-31</strong> as a final "visit" for everyone, so the gap after the last real visit counts too. Return <code>user_id</code> and <code>biggest_window</code>, ordered by <code>user_id</code>.</p></div></div>
+<h2>Tables</h2>
+<p><strong>visits</strong></p>
+<table>
+<thead>
+<tr>
+<th>column</th>
+<th>type</th>
+<th>notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>user_id</td>
+<td>INT</td>
+<td></td>
+</tr>
+<tr>
+<td>visit_date</td>
+<td>DATE</td>
+<td>a user may visit several times a day</td>
+</tr>
+</tbody>
+</table>
+<h2>Example</h2>
+<p><strong>Input:</strong> visits</p>
+<table>
+<thead>
+<tr>
+<th>user_id</th>
+<th>visit_date</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>2024-11-28</td>
+</tr>
+<tr>
+<td>1</td>
+<td>2024-10-20</td>
+</tr>
+<tr>
+<td>1</td>
+<td>2024-12-03</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2024-10-05</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2024-12-09</td>
+</tr>
+<tr>
+<td>3</td>
+<td>2024-11-11</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Output:</strong></p>
+<table>
+<thead>
+<tr>
+<th>user_id</th>
+<th>biggest_window</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>39</td>
+</tr>
+<tr>
+<td>2</td>
+<td>65</td>
+</tr>
+<tr>
+<td>3</td>
+<td>50</td>
+</tr>
+</tbody>
+</table>
+<p>User 1: gaps 39 (Oct 20 → Nov 28), 5, then 28 to Dec 31 → 39.</p>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p><code>LEAD(visit_date, 1, '2024-12-31')</code> per user gives the next visit, defaulting to the cut-off date.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Take the day difference for each row, then <code>MAX</code> per user.</p></div></details>
+<h2>Approach</h2>
+<details class="callout note"><summary>Approach</summary><div class="callout-body"><ol>
+<li>For every visit, <code>LEAD</code> the next visit date for the same user, using 2024-12-31 as the default.</li>
+<li>Compute the difference in days.</li>
+<li>Group by user and take the maximum.</li>
+</ol></div></details>
+<h2>Solution</h2>
+<details class="callout success"><summary>SQL (MySQL)</summary><div class="callout-body"><pre><code class="language-sql">SELECT user_id, MAX(gap) AS biggest_window
+FROM (
+    SELECT user_id,
+           DATEDIFF(LEAD(visit_date, 1, '2024-12-31') OVER (PARTITION BY user_id ORDER BY visit_date),
+                    visit_date) AS gap
+    FROM visits
+) g
+GROUP BY user_id
+ORDER BY user_id;
+</code></pre></div></details>
+<hr />
+<p><a href="../dbms/dbms-186-track-continuous-periods-of-task-failures-and-successes.html">← Prev</a> · <a href="../dbms/00-dbms-index.html">DBMS</a> · <a href="../dbms/dbms-188-top-3-salaries-per-department.html">Next →</a></p></main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+</script>
+</body></html>
