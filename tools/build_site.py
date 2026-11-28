@@ -108,6 +108,7 @@ BLURB = {
     'oops': 'Classes, inheritance, polymorphism, interfaces, generics and object lifecycle, in Java with C++ alongside.',
 }
 NAME = dict(SECTIONS)
+TOTAL = sum(1 for p in pages.values() if p['meta'].get('order') or p['meta'].get('number'))
 FONTS = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap'
 
 
@@ -155,7 +156,7 @@ def shell(title, rel, section, main, kind='page'):
 </header>
 {main}
 <div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
-  <input class="palette-input" placeholder="Search 699 pages…" autocomplete="off" spellcheck="false">
+  <input class="palette-input" placeholder="Search {TOTAL} pages…" autocomplete="off" spellcheck="false">
   <ul class="palette-list" role="listbox"></ul>
   <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
 </div></div>
@@ -233,7 +234,7 @@ def home_page():
         f'<a class="subject" href="{f}/{INDEX[f]}.html" style="--c:{COLORS[f]}"><div class="subject-head"><h2>{n}</h2>'
         f'<span class="progress-count" data-section="{f}"></span></div><p>{BLURB[f]}</p><div class="map" data-section="{f}"></div></a>'
         for f, n in SECTIONS)
-    total = sum(len(ordered(f)) for f, _ in SECTIONS)
+    total = TOTAL
     main = f"""<main class="home">
   <section class="home-hero">
     <h1>Every topic for the interview, on one page.</h1>
@@ -268,4 +269,4 @@ data = {'sections': [{'key': f, 'name': n, 'color': COLORS[f], 'index': f'{f}/{I
         'defaults': [p['path'] for p in pages.values() if p['meta'].get('status', 'todo') != 'todo']}
 open(os.path.join(OUT, 'assets', 'data.js'), 'w').write('window.NOTES = ' + json.dumps(data, separators=(',', ':')) + ';\n')
 open(os.path.join(OUT, '.nojekyll'), 'w').close()  # serve files as-is, no Jekyll processing
-print(f'built {sum(len(ordered(f)) for f, _ in SECTIONS) + len(SECTIONS) + 1} pages into {OUT}')
+print(f'built {TOTAL} topic pages + {len(SECTIONS)} course pages + home into {OUT}')
