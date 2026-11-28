@@ -13,12 +13,14 @@ Interview-prep notes, written as an Obsidian vault and also built as a static HT
 
 ## Read it
 
-- **In a browser:** open `site/index.html` (clone the repo or download it as a ZIP). Diagrams and code highlighting load from a CDN, so you need to be online. "Mark as done" progress is saved in your browser.
+- **Online:** https://0xadityasingh.github.io/cs-notes/ (GitHub Pages, served from `docs/`).
+- **Offline:** open `docs/index.html` from a clone. Diagrams and code highlighting load from a CDN, so you need to be online for those. "Mark as done" progress is saved in your browser.
 - **In Obsidian:** open this folder as a vault and start from `Home.md`.
 
 ## Rebuild the site after editing notes
 
 ```bash
 pip install markdown
-python3 tools/build_site.py
+python3 tools/build_site.py   # writes docs/
+git add -A && git commit -m "Update notes" && git push   # Pages redeploys automatically
 ```

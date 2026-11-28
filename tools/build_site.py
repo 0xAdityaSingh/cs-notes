@@ -1,4 +1,4 @@
-# Builds a static HTML site from the Obsidian vault into site/.
+# Builds a static HTML site from the Obsidian vault into docs/ (served by GitHub Pages).
 # Usage: python3 tools/build_site.py   (needs: pip install markdown)
 # Handles callouts (collapsible), [[wikilinks]], ![[image.svg]] embeds, ![[*.base]] progress tables,
 # Mermaid diagrams, code highlighting, search and a per-page "done" checkbox stored in the browser.
@@ -6,7 +6,7 @@ import html, json, os, re, shutil
 import markdown
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, 'site')
+OUT = os.path.join(ROOT, 'docs')  # docs/ so GitHub Pages can serve it
 SECTIONS = [  # folder, title (order = navigation order)
     ('problems', 'DSA Problems'), ('os', 'Operating Systems'), ('cn', 'Computer Networks'),
     ('lld', 'Low-Level Design'), ('dbms', 'DBMS'), ('oops', 'OOPs'),
@@ -171,4 +171,5 @@ sections_js = {folder: [p['path'] for p in pages.values() if p['section'] == fol
 defaults = [p['path'] for p in pages.values() if p['meta'].get('status', 'todo') != 'todo']
 open(os.path.join(OUT, 'assets', 'search-index.js'), 'w').write(
     f'window.SEARCH = {json.dumps(search)};\nwindow.SECTIONS = {json.dumps(sections_js)};\nwindow.DONE_DEFAULTS = {json.dumps(defaults)};\n')
+open(os.path.join(OUT, '.nojekyll'), 'w').close()  # serve files as-is, no Jekyll processing
 print(f'built {len(pages) + 1} pages into {OUT}')
