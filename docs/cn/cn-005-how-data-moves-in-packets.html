@@ -1,15 +1,25 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How data moves in packets · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../assets/style.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
-</head><body data-root="../">
-<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
-<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
-<main><label class="mark-done"><input type="checkbox" class="done" data-page="cn/cn-005-how-data-moves-in-packets.html" data-default="0"> Mark as done</label><h1>How data moves in packets</h1>
-<p><span class="badge basic">Basic</span> <span class="badge topic">Computer Networks</span> <span class="badge topic">Module 1: CN Foundations</span></p>
-<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Data isn't sent across a network as one big stream. It's split into small chunks called <strong>packets</strong>, each carrying a <strong>header</strong> (source, destination, sequence and control info) plus a piece of the <strong>payload</strong>. Packets travel independently through routers, may take different paths, and are <strong>reassembled</strong> at the destination.</p></div></div>
+</head><body class="page" data-root="../" data-section="cn" style="--c:#2f6bff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff" aria-current="true">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="Computer Networks contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../cn/00-cn-index.html">Computer Networks</a><span>/</span>Module 1 · CN Foundations</p>
+  <h1>How data moves in packets</h1>
+  <div class="meta"><span class="diff basic">Basic</span><label class="done-toggle"><input type="checkbox" class="done" data-page="cn/cn-005-how-data-moves-in-packets.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Data isn't sent across a network as one big stream. It's split into small chunks called <strong>packets</strong>, each carrying a <strong>header</strong> (source, destination, sequence and control info) plus a piece of the <strong>payload</strong>. Packets travel independently through routers, may take different paths, and are <strong>reassembled</strong> at the destination.</p></div></div>
 <h2>Key Points</h2>
 <ul>
 <li><strong>Packet switching:</strong> links are shared; each packet is forwarded hop by hop using its destination address.</li>
@@ -36,16 +46,24 @@
 <h2>Interview Questions</h2>
 <details class="callout question"><summary>Why is data split into packets?</summary><div class="callout-body"><p>So that links can be shared fairly among many users, lost data can be retransmitted in small pieces, routers can forward data with limited buffers, and packets can take different paths around failures.</p></div></details>
 <details class="callout question"><summary>What does a packet header contain?</summary><div class="callout-body"><p>Control information such as source and destination addresses, sequence numbers, length, protocol type, TTL and error-detection fields.</p></div></details>
-<details class="callout question"><summary>Difference between transmission delay and propagation delay?</summary><div class="callout-body"><p>Transmission delay is the time to put all the packet's bits on the link (packet size / bandwidth). Propagation delay is the time for a bit to travel from one end of the link to the other (distance / propagation speed).</p></div></details>
-<hr />
-<p><a href="../cn/cn-004-clients-servers-and-peers.html">← Prev</a> · <a href="../cn/00-cn-index.html">Computer Networks</a> · <a href="../cn/cn-006-why-do-we-need-layered-architecture.html">Next →</a></p></main>
-<script src="../assets/search-index.js"></script>
+<details class="callout question"><summary>Difference between transmission delay and propagation delay?</summary><div class="callout-body"><p>Transmission delay is the time to put all the packet's bits on the link (packet size / bandwidth). Propagation delay is the time for a bit to travel from one end of the link to the other (distance / propagation speed).</p></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../cn/cn-004-clients-servers-and-peers.html"><small>Previous</small><span>Clients, Servers and Peers</span></a><a class="pn next" href="../cn/cn-006-why-do-we-need-layered-architecture.html"><small>Next</small><span>Why do we need layered Architecture</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 699 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
 <script src="../assets/app.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
-<script>hljs.highlightAll();</script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
 <script type="module">
 import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
-mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
 </script>
 </body></html>

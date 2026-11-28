@@ -1,15 +1,25 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Locks and Synchronization Mechanism · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../assets/style.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
-</head><body data-root="../">
-<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
-<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
-<main><label class="mark-done"><input type="checkbox" class="done" data-page="lld/lld-037-locks-and-synchronization-mechanism.html" data-default="0"> Mark as done</label><h1>Locks and Synchronization Mechanism</h1>
-<p><span class="badge core">Core</span> <span class="badge topic">Low-Level Design</span> <span class="badge topic">Module 7: Multithreading and Concurrency</span></p>
-<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>C++ offers a toolbox of synchronisation primitives. <strong>Mutexes</strong> give exclusive access, <strong>RAII lock guards</strong> make sure they're released, <strong>shared mutexes</strong> allow many readers or one writer, <strong>condition variables</strong> let threads wait for a state change, and <strong>atomics</strong> handle simple values without locks. Picking the lightest tool that preserves your invariants is the skill. OS-level details: <a href="../os/os-046-locks-mutexes-and-types-of-locks.html">Locks and Mutexes</a>, <a href="../os/os-047-semaphores.html">Semaphores</a>, <a href="../os/os-050-condition-variables-in-os.html">Condition Variables</a>.</p></div></div>
+</head><body class="page" data-root="../" data-section="lld" style="--c:#e2702a">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a" aria-current="true">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="Low-Level Design contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../lld/00-lld-index.html">Low-Level Design</a><span>/</span>Module 7 · Multithreading and Concurrency</p>
+  <h1>Locks and Synchronization Mechanism</h1>
+  <div class="meta"><span class="diff core">Core</span><label class="done-toggle"><input type="checkbox" class="done" data-page="lld/lld-037-locks-and-synchronization-mechanism.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>C++ offers a toolbox of synchronisation primitives. <strong>Mutexes</strong> give exclusive access, <strong>RAII lock guards</strong> make sure they're released, <strong>shared mutexes</strong> allow many readers or one writer, <strong>condition variables</strong> let threads wait for a state change, and <strong>atomics</strong> handle simple values without locks. Picking the lightest tool that preserves your invariants is the skill. OS-level details: <a href="../os/os-046-locks-mutexes-and-types-of-locks.html">Locks and Mutexes</a>, <a href="../os/os-047-semaphores.html">Semaphores</a>, <a href="../os/os-050-condition-variables-in-os.html">Condition Variables</a>.</p></div></div>
 <h2>Key Points</h2>
 <ul>
 <li><code>std::mutex</code> + <code>std::lock_guard</code> (simple scope lock) or <code>std::unique_lock</code> (can unlock early, needed by condition variables).</li>
@@ -64,16 +74,24 @@ int main() {
 <h2>Interview Questions</h2>
 <details class="callout question"><summary>lock_guard vs unique_lock?</summary><div class="callout-body"><p>lock_guard locks in its constructor and unlocks in its destructor, nothing else. unique_lock can be unlocked and relocked, deferred, moved, and is required by condition_variable::wait.</p></div></details>
 <details class="callout question"><summary>When would you use a shared_mutex?</summary><div class="callout-body"><p>When reads vastly outnumber writes, e.g. a configuration cache or routing table. Many readers can hold the shared lock at once, while writers take an exclusive lock.</p></div></details>
-<details class="callout question"><summary>Why must condition_variable::wait use a predicate?</summary><div class="callout-body"><p>Wakeups can be spurious, and another thread may consume the condition before this one reacquires the lock. Re-checking a predicate in a loop (or using the predicate overload) guarantees the condition actually holds.</p></div></details>
-<hr />
-<p><a href="../lld/lld-036-thread-safety-and-synchronization.html">← Prev</a> · <a href="../lld/00-lld-index.html">Low-Level Design</a> · <a href="../lld/lld-038-deadlock-and-prevention-techniques.html">Next →</a></p></main>
-<script src="../assets/search-index.js"></script>
+<details class="callout question"><summary>Why must condition_variable::wait use a predicate?</summary><div class="callout-body"><p>Wakeups can be spurious, and another thread may consume the condition before this one reacquires the lock. Re-checking a predicate in a loop (or using the predicate overload) guarantees the condition actually holds.</p></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../lld/lld-036-thread-safety-and-synchronization.html"><small>Previous</small><span>Thread Safety and Synchronization</span></a><a class="pn next" href="../lld/lld-038-deadlock-and-prevention-techniques.html"><small>Next</small><span>Deadlock and Prevention Techniques</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 699 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
 <script src="../assets/app.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
-<script>hljs.highlightAll();</script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
 <script type="module">
 import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
-mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
 </script>
 </body></html>

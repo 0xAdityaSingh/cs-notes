@@ -1,20 +1,39 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Home · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="assets/style.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
-</head><body data-root="">
-<header><a class="brand" href="index.html">CS Notes</a><nav><a href="problems/00-index.html">DSA Problems</a><a href="os/00-os-index.html">Operating Systems</a><a href="cn/00-cn-index.html">Computer Networks</a><a href="lld/00-lld-index.html">Low-Level Design</a><a href="dbms/00-dbms-index.html">DBMS</a><a href="oops/00-oops-index.html">OOPs</a></nav>
-<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
-<main><h1>CS Notes</h1><p>Interview prep notes: DSA problems plus Operating Systems, Computer Networks, Low-Level Design, DBMS and OOPs. Progress is saved in this browser.</p><div class="cards"><a class="card" href="problems/00-index.html"><h2>DSA Problems</h2><p>50 pages</p><p class="progress-summary" data-section="problems"></p></a><a class="card" href="os/00-os-index.html"><h2>Operating Systems</h2><p>156 pages</p><p class="progress-summary" data-section="os"></p></a><a class="card" href="cn/00-cn-index.html"><h2>Computer Networks</h2><p>144 pages</p><p class="progress-summary" data-section="cn"></p></a><a class="card" href="lld/00-lld-index.html"><h2>Low-Level Design</h2><p>71 pages</p><p class="progress-summary" data-section="lld"></p></a><a class="card" href="dbms/00-dbms-index.html"><h2>DBMS</h2><p>239 pages</p><p class="progress-summary" data-section="dbms"></p></a><a class="card" href="oops/00-oops-index.html"><h2>OOPs</h2><p>33 pages</p><p class="progress-summary" data-section="oops"></p></a></div></main>
-<script src="assets/search-index.js"></script>
+</head><body class="home-page" data-root="" data-section="" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="problems/00-index.html" style="--c:#7c5cff">DSA Problems</a><a href="os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<main class="home">
+  <section class="home-hero">
+    <h1>Every topic for the interview, on one page.</h1>
+    <p class="lede">693 pages across six subjects. Each square below is one page, and it fills in when you mark it done.</p>
+    <p class="progress-line"><strong class="progress-count" data-section="*"></strong> done overall</p>
+  </section>
+  <section class="subjects"><a class="subject" href="problems/00-index.html" style="--c:#7c5cff"><div class="subject-head"><h2>DSA Problems</h2><span class="progress-count" data-section="problems"></span></div><p>Coding problems with examples, hints, and brute-force and optimal C++ solutions.</p><div class="map" data-section="problems"></div></a><a class="subject" href="os/00-os-index.html" style="--c:#0e9f9a"><div class="subject-head"><h2>Operating Systems</h2><span class="progress-count" data-section="os"></span></div><p>Processes, scheduling, synchronization, deadlocks, memory, file systems, I/O and virtualization.</p><div class="map" data-section="os"></div></a><a class="subject" href="cn/00-cn-index.html" style="--c:#2f6bff"><div class="subject-head"><h2>Computer Networks</h2><span class="progress-count" data-section="cn"></span></div><p>From the OSI model to TCP, DNS, TLS, Wi-Fi, rate limiting and load balancing.</p><div class="map" data-section="cn"></div></a><a class="subject" href="lld/00-lld-index.html" style="--c:#e2702a"><div class="subject-head"><h2>Low-Level Design</h2><span class="progress-count" data-section="lld"></span></div><p>SOLID, UML, all 23 design patterns, concurrency, and 13 interview problems in C++.</p><div class="map" data-section="lld"></div></a><a class="subject" href="dbms/00-dbms-index.html" style="--c:#2a9d5c"><div class="subject-head"><h2>DBMS</h2><span class="progress-count" data-section="dbms"></span></div><p>SQL from SELECT to window functions, schema design, indexing, transactions and recovery, plus 91 practice problems.</p><div class="map" data-section="dbms"></div></a><a class="subject" href="oops/00-oops-index.html" style="--c:#d23f97"><div class="subject-head"><h2>OOPs</h2><span class="progress-count" data-section="oops"></span></div><p>Classes, inheritance, polymorphism, interfaces, generics and object lifecycle, in Java with C++ alongside.</p><div class="map" data-section="oops"></div></a></section>
+</main>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 699 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="assets/data.js"></script>
 <script src="assets/app.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
-<script>hljs.highlightAll();</script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
 <script type="module">
 import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
-mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
 </script>
 </body></html>

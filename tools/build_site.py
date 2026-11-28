@@ -1,7 +1,7 @@
 # Builds a static HTML site from the Obsidian vault into docs/ (served by GitHub Pages).
 # Usage: python3 tools/build_site.py   (needs: pip install markdown)
-# Handles callouts (collapsible), [[wikilinks]], ![[image.svg]] embeds, ![[*.base]] progress tables,
-# Mermaid diagrams, code highlighting, search and a per-page "done" checkbox stored in the browser.
+# Handles callouts (collapsible), [[wikilinks]], ![[image.svg]] embeds, Mermaid and code highlighting.
+# Pages: home (syllabus map), one course page per section, one page per topic; search + progress live in app.js.
 import html, json, os, re, shutil
 import markdown
 
@@ -77,28 +77,11 @@ def render_md(md):
     return text
 
 
-def progress_table(section, rel):
-    rows = sorted((p for p in pages.values() if p['section'] == section and (p['meta'].get('order') or p['meta'].get('number'))),
-                  key=lambda p: int(p['meta'].get('order') or p['meta'].get('number')))
-    has_kind = any('kind' in p['meta'] for p in rows)
-    head = '<tr><th>#</th><th>Title</th>' + ('<th>Type</th>' if has_kind else '') + '<th>Difficulty</th><th>' + ('Topics' if section == 'problems' else 'Module') + '</th><th>Done</th></tr>'
-    body = []
-    for p in rows:
-        m = p['meta']; diff = m.get('difficulty', '')
-        extra = ', '.join(m['topics']) if section == 'problems' and isinstance(m.get('topics'), list) else html.escape(m.get('module_name', ''))
-        body.append(
-            f'<tr><td>{m.get("order") or m.get("number")}</td><td><a href="{rel}{p["path"]}">{html.escape(m.get("title", ""))}</a></td>'
-            + (f'<td>{m.get("kind", "")}</td>' if has_kind else '')
-            + (f'<td><span class="badge {diff.lower()}">{diff}</span></td>' if diff else '<td></td>')
-            + f'<td>{extra}</td><td><input type="checkbox" class="done" data-page="{p["path"]}" data-default="{int(m.get("status", "todo") != "todo")}"></td></tr>')
-    return f'<p class="progress-summary" data-section="{section}"></p><div class="table-wrap"><table class="progress">{head}{"".join(body)}</table></div>'
-
-
 def link_wikis(html_text, rel, section):
     def fix(seg):
         def embed(m):
             target = m[1].strip()
-            if target.endswith('.base'): return progress_table(section, rel)
+            if target.endswith('.base'): return ''  # course pages render their own progress view
             return f'<img src="{rel}assets/{target}" alt="{html.escape(target)}" loading="lazy">'
         seg = re.sub(r'!\[\[([^\]]+)\]\]', embed, seg)
         def link(m):
@@ -115,30 +98,151 @@ def mermaid(html_text):
     return re.sub(r'<pre><code class="language-mermaid">(.*?)</code></pre>', r'<pre class="mermaid">\1</pre>', html_text, flags=re.S)
 
 
-def page_html(title, content, rel, page_path=None):
-    nav = ''.join(f'<a href="{rel}{folder}/{INDEX[folder]}.html">{name}</a>' for folder, name in SECTIONS)
-    done = (f'<label class="mark-done"><input type="checkbox" class="done" data-page="{page_path}" data-default="0"> Mark as done</label>'
-            if page_path else '')
-    return f'''<!doctype html>
+COLORS = {'problems': '#7c5cff', 'os': '#0e9f9a', 'cn': '#2f6bff', 'lld': '#e2702a', 'dbms': '#2a9d5c', 'oops': '#d23f97'}
+BLURB = {
+    'problems': 'Coding problems with examples, hints, and brute-force and optimal C++ solutions.',
+    'os': 'Processes, scheduling, synchronization, deadlocks, memory, file systems, I/O and virtualization.',
+    'cn': 'From the OSI model to TCP, DNS, TLS, Wi-Fi, rate limiting and load balancing.',
+    'lld': 'SOLID, UML, all 23 design patterns, concurrency, and 13 interview problems in C++.',
+    'dbms': 'SQL from SELECT to window functions, schema design, indexing, transactions and recovery, plus 91 practice problems.',
+    'oops': 'Classes, inheritance, polymorphism, interfaces, generics and object lifecycle, in Java with C++ alongside.',
+}
+NAME = dict(SECTIONS)
+FONTS = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap'
+
+
+def ordered(section):
+    items = [p for p in pages.values() if p['section'] == section and (p['meta'].get('order') or p['meta'].get('number'))]
+    return sorted(items, key=lambda p: int(p['meta'].get('order') or p['meta'].get('number')))
+
+
+def groups(section):
+    """[(module label, [pages])] in course order."""
+    out = []
+    for p in ordered(section):
+        m = p['meta']
+        label = f"Module {m['module']} · {m.get('module_name', '')}" if m.get('module') else 'All problems'
+        if not out or out[-1][0] != label: out.append((label, []))
+        out[-1][1].append(p)
+    return out
+
+
+def clean_body(body):
+    body = re.sub(r'\n---\n[^\n]*\[\[[^\]]*index[^\]]*\]\][^\n]*\n?\Z', '\n', body)  # old Prev/Next footer
+    body = re.sub(r'\A\s*# [^\n]*\n', '', body)                                      # title (rendered in header)
+    body = re.sub(r'\A\s*<span class="badge[^\n]*\n', '', body)                      # badge row (rendered as meta)
+    return body
+
+
+def shell(title, rel, section, main, kind='page'):
+    color = COLORS.get(section, '#7c5cff')
+    tabs = ''.join(f'<a href="{rel}{f}/{INDEX[f]}.html" style="--c:{COLORS[f]}"{" aria-current=\"true\"" if f == section else ""}>{n}</a>'
+                   for f, n in SECTIONS)
+    return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)} · CS Notes</title>
+<script>try{{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="{FONTS}">
 <link rel="stylesheet" href="{rel}assets/style.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
-</head><body data-root="{rel}">
-<header><a class="brand" href="{rel}index.html">CS Notes</a><nav>{nav}</nav>
-<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
-<main>{done}{content}</main>
-<script src="{rel}assets/search-index.js"></script>
+</head><body class="{kind}" data-root="{rel}" data-section="{section or ''}" style="--c:{color}">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="{rel}index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects">{tabs}</nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+{main}
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 699 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="{rel}assets/data.js"></script>
 <script src="{rel}assets/app.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
-<script>hljs.highlightAll();</script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){{hljs.highlightElement(b)}});</script>
 <script type="module">
 import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
-mermaid.initialize({{ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" }});
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({{ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" }});
 </script>
-</body></html>'''
+</body></html>"""
+
+
+def topic_page(p):
+    rel, m, section = '../', p['meta'], p['section']
+    content = mermaid(link_wikis(render_md(clean_body(p['body'])), rel, section))
+    seq = ordered(section); i = seq.index(p)
+    num = m.get('order') or m.get('number')
+    where = f"Module {m['module']} · {html.escape(m.get('module_name', ''))}" if m.get('module') else f"Problem {num}"
+    diff = m.get('difficulty', '')
+    tags = []
+    if diff: tags.append(f'<span class="diff {diff.lower()}">{diff}</span>')
+    if m.get('kind') == 'practice': tags.append('<span class="tag">Practice</span>')
+    if section == 'problems' and isinstance(m.get('topics'), list): tags += [f'<span class="tag">{html.escape(t)}</span>' for t in m['topics']]
+    def card(q, label):
+        if not q: return '<span></span>'
+        return f'<a class="pn {label.lower()}" href="{rel}{q["path"]}"><small>{label}</small><span>{html.escape(q["meta"].get("title", ""))}</span></a>'
+    main = f"""<div class="shell">
+<aside class="sidebar" aria-label="{NAME[section]} contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="{rel}{section}/{INDEX[section]}.html">{NAME[section]}</a><span>/</span>{where}</p>
+  <h1>{html.escape(m.get('title', ''))}</h1>
+  <div class="meta">{''.join(tags)}<label class="done-toggle"><input type="checkbox" class="done" data-page="{p['path']}"><span>Mark as done</span></label></div>
+  <article class="prose">{content}</article>
+  <nav class="prevnext" aria-label="Previous and next">{card(seq[i - 1] if i else None, 'Previous')}{card(seq[i + 1] if i + 1 < len(seq) else None, 'Next')}</nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>"""
+    return shell(m.get('title', ''), rel, section, main)
+
+
+def course_page(section):
+    rel = '../'
+    items = ordered(section)
+    lessons = sum(1 for p in items if p['meta'].get('kind') != 'practice')
+    practice = len(items) - lessons
+    count = f"{lessons} lessons · {practice} practice" if practice else f"{len(items)} {'problems' if section == 'problems' else 'topics'}"
+    mods = []
+    for label, ps in groups(section):
+        rows = ''.join(
+            f'<li><a href="{rel}{p["path"]}"><span class="num">{p["meta"].get("order") or p["meta"].get("number")}</span>'
+            f'<span class="t">{html.escape(p["meta"].get("title", ""))}</span>'
+            + ('<span class="tag">Practice</span>' if p['meta'].get('kind') == 'practice' else '')
+            + (f'<span class="diff {p["meta"]["difficulty"].lower()}">{p["meta"]["difficulty"]}</span>' if p['meta'].get('difficulty') else '<span></span>')
+            + f'</a><input type="checkbox" class="done" data-page="{p["path"]}" aria-label="Done"></li>' for p in ps)
+        mods.append(f'<section class="module"><h2>{html.escape(label)}<span class="mod-count" data-pages="{",".join(p["path"] for p in ps)}"></span></h2><ol class="rows">{rows}</ol></section>')
+    main = f"""<main class="course">
+  <section class="course-hero">
+    <p class="eyebrow">{count}</p>
+    <h1>{NAME[section]}</h1>
+    <p class="lede">{BLURB[section]}</p>
+    <p class="progress-line"><strong class="progress-count" data-section="{section}"></strong> done · each square is one page</p>
+    <div class="map" data-section="{section}" data-grouped="1"></div>
+  </section>
+  {''.join(mods)}
+</main>"""
+    return shell(NAME[section], rel, section, main, 'course-page')
+
+
+def home_page():
+    blocks = ''.join(
+        f'<a class="subject" href="{f}/{INDEX[f]}.html" style="--c:{COLORS[f]}"><div class="subject-head"><h2>{n}</h2>'
+        f'<span class="progress-count" data-section="{f}"></span></div><p>{BLURB[f]}</p><div class="map" data-section="{f}"></div></a>'
+        for f, n in SECTIONS)
+    total = sum(len(ordered(f)) for f, _ in SECTIONS)
+    main = f"""<main class="home">
+  <section class="home-hero">
+    <h1>Every topic for the interview, on one page.</h1>
+    <p class="lede">{total} pages across six subjects. Each square below is one page, and it fills in when you mark it done.</p>
+    <p class="progress-line"><strong class="progress-count" data-section="*"></strong> done overall</p>
+  </section>
+  <section class="subjects">{blocks}</section>
+</main>"""
+    return shell('Home', '', None, main, 'home-page')
 
 
 # ---- build ----
@@ -150,26 +254,18 @@ tools = os.path.dirname(os.path.abspath(__file__))
 for f in ('style.css', 'app.js'):
     shutil.copy(os.path.join(tools, f), os.path.join(OUT, 'assets', f))
 
-search = []
-for stem, p in pages.items():
-    rel = '../'
-    content = mermaid(link_wikis(render_md(p['body']), rel, p['section']))
-    title = p['meta'].get('title') or (re.search(r'^# (.+)$', p['body'], re.M) or [None, stem])[1]
-    is_topic = bool(p['meta'].get('order') or p['meta'].get('number'))
-    os.makedirs(os.path.join(OUT, p['section']), exist_ok=True)
-    open(os.path.join(OUT, p['path']), 'w').write(page_html(title, content, rel, p['path'] if is_topic else None))
-    search.append({'t': title, 'u': p['path'], 's': dict(SECTIONS)[p['section']]})
+for folder, _ in SECTIONS:
+    os.makedirs(os.path.join(OUT, folder), exist_ok=True)
+    for p in ordered(folder):
+        open(os.path.join(OUT, p['path']), 'w').write(topic_page(p))
+    open(os.path.join(OUT, folder, INDEX[folder] + '.html'), 'w').write(course_page(folder))
+open(os.path.join(OUT, 'index.html'), 'w').write(home_page())
 
-cards = ''.join(
-    f'<a class="card" href="{folder}/{INDEX[folder]}.html"><h2>{name}</h2>'
-    f'<p>{sum(1 for p in pages.values() if p["section"] == folder and (p["meta"].get("order") or p["meta"].get("number")))} pages</p>'
-    f'<p class="progress-summary" data-section="{folder}"></p></a>' for folder, name in SECTIONS)
-home = f'<h1>CS Notes</h1><p>Interview prep notes: DSA problems plus Operating Systems, Computer Networks, Low-Level Design, DBMS and OOPs. Progress is saved in this browser.</p><div class="cards">{cards}</div>'
-open(os.path.join(OUT, 'index.html'), 'w').write(page_html('Home', home, ''))
-
-sections_js = {folder: [p['path'] for p in pages.values() if p['section'] == folder and (p['meta'].get('order') or p['meta'].get('number'))] for folder, _ in SECTIONS}
-defaults = [p['path'] for p in pages.values() if p['meta'].get('status', 'todo') != 'todo']
-open(os.path.join(OUT, 'assets', 'search-index.js'), 'w').write(
-    f'window.SEARCH = {json.dumps(search)};\nwindow.SECTIONS = {json.dumps(sections_js)};\nwindow.DONE_DEFAULTS = {json.dumps(defaults)};\n')
+data = {'sections': [{'key': f, 'name': n, 'color': COLORS[f], 'index': f'{f}/{INDEX[f]}.html',
+                      'groups': [{'name': label, 'items': [{'u': p['path'], 't': p['meta'].get('title', ''),
+                                                            'd': p['meta'].get('difficulty', ''), 'k': p['meta'].get('kind', '')} for p in ps]}
+                                 for label, ps in groups(f)]} for f, n in SECTIONS],
+        'defaults': [p['path'] for p in pages.values() if p['meta'].get('status', 'todo') != 'todo']}
+open(os.path.join(OUT, 'assets', 'data.js'), 'w').write('window.NOTES = ' + json.dumps(data, separators=(',', ':')) + ';\n')
 open(os.path.join(OUT, '.nojekyll'), 'w').close()  # serve files as-is, no Jekyll processing
-print(f'built {len(pages) + 1} pages into {OUT}')
+print(f'built {sum(len(ordered(f)) for f, _ in SECTIONS) + len(SECTIONS) + 1} pages into {OUT}')

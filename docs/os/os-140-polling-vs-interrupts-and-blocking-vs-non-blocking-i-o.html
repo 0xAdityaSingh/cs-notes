@@ -1,15 +1,25 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Polling vs Interrupts and Blocking vs Non-Blocking I/O · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../assets/style.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
-</head><body data-root="../">
-<header><a class="brand" href="../index.html">CS Notes</a><nav><a href="../problems/00-index.html">DSA Problems</a><a href="../os/00-os-index.html">Operating Systems</a><a href="../cn/00-cn-index.html">Computer Networks</a><a href="../lld/00-lld-index.html">Low-Level Design</a><a href="../dbms/00-dbms-index.html">DBMS</a><a href="../oops/00-oops-index.html">OOPs</a></nav>
-<div class="search"><input id="q" type="search" placeholder="Search pages…" autocomplete="off"><div id="results"></div></div></header>
-<main><label class="mark-done"><input type="checkbox" class="done" data-page="os/os-140-polling-vs-interrupts-and-blocking-vs-non-blocking-i-o.html" data-default="0"> Mark as done</label><h1>Polling vs Interrupts and Blocking vs Non-Blocking I/O</h1>
-<p><span class="badge topic">Operating Systems</span> <span class="badge topic">Module 13: Storage Management, Disk Scheduling, and I/O Systems</span></p>
-<div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Two separate choices shape I/O. <strong>Polling vs interrupts</strong> is about how the CPU <strong>learns that a device is ready</strong>: by repeatedly checking a status register, or by being notified. <strong>Blocking vs non-blocking</strong> is about what a <strong>system call does when data isn't ready</strong>: put the caller to sleep, or return immediately so it can do something else.</p></div></div>
+</head><body class="page" data-root="../" data-section="os" style="--c:#0e9f9a">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a" aria-current="true">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="Operating Systems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../os/00-os-index.html">Operating Systems</a><span>/</span>Module 13 · Storage Management, Disk Scheduling, and I/O Systems</p>
+  <h1>Polling vs Interrupts and Blocking vs Non-Blocking I/O</h1>
+  <div class="meta"><label class="done-toggle"><input type="checkbox" class="done" data-page="os/os-140-polling-vs-interrupts-and-blocking-vs-non-blocking-i-o.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Concept</div><div class="callout-body"><p>Two separate choices shape I/O. <strong>Polling vs interrupts</strong> is about how the CPU <strong>learns that a device is ready</strong>: by repeatedly checking a status register, or by being notified. <strong>Blocking vs non-blocking</strong> is about what a <strong>system call does when data isn't ready</strong>: put the caller to sleep, or return immediately so it can do something else.</p></div></div>
 <h2>Key Points</h2>
 <ul>
 <li><strong>Polling (busy waiting):</strong> low latency when the device is fast or the event is imminent; wastes CPU otherwise.</li>
@@ -84,16 +94,24 @@
 <h2>Interview Questions</h2>
 <details class="callout question"><summary>When is polling better than interrupts?</summary><div class="callout-body"><p>When the device is very fast or events are very frequent, so the overhead of taking an interrupt per event exceeds the cost of briefly busy-waiting (e.g. high-throughput NVMe or network devices).</p></div></details>
 <details class="callout question"><summary>Blocking vs non-blocking I/O?</summary><div class="callout-body"><p>Blocking I/O suspends the calling thread until the operation completes. Non-blocking I/O returns immediately with whatever is available (or EAGAIN), letting the thread do other work and retry later.</p></div></details>
-<details class="callout question"><summary>Non-blocking vs asynchronous I/O?</summary><div class="callout-body"><p>Non-blocking calls return immediately but the program must later retry or wait for readiness (epoll) and then perform the I/O itself. Asynchronous I/O submits the whole operation, and the kernel notifies the program when it has completed.</p></div></details>
-<hr />
-<p><a href="../os/os-139-dma-in-operating-system.html">← Prev</a> · <a href="../os/00-os-index.html">Operating Systems</a> · <a href="../os/os-141-spooling-vs-buffering-in-operating-system.html">Next →</a></p></main>
-<script src="../assets/search-index.js"></script>
+<details class="callout question"><summary>Non-blocking vs asynchronous I/O?</summary><div class="callout-body"><p>Non-blocking calls return immediately but the program must later retry or wait for readiness (epoll) and then perform the I/O itself. Asynchronous I/O submits the whole operation, and the kernel notifies the program when it has completed.</p></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../os/os-139-dma-in-operating-system.html"><small>Previous</small><span>DMA in Operating System</span></a><a class="pn next" href="../os/os-141-spooling-vs-buffering-in-operating-system.html"><small>Next</small><span>Spooling vs Buffering in Operating System</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 699 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
 <script src="../assets/app.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
-<script>hljs.highlightAll();</script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
 <script type="module">
 import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
-mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
 </script>
 </body></html>
