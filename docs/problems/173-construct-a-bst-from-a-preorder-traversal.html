@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Construct a BST from a Preorder Traversal · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 173</p>
+  <h1>Construct a BST from a Preorder Traversal</h1>
+  <div class="meta"><span class="diff core">Core</span><span class="tag">Binary Search Trees</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/173-construct-a-bst-from-a-preorder-traversal.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Given an array <code>preorder</code> of <strong>distinct</strong> values that is the preorder traversal of a binary search tree, build the BST and return its <code>root</code>.</p></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>preorder = [8, 5, 1, 7, 10, 12]</code><br />
+<strong>Output:</strong> <code>[8, 5, 10, 1, 7, null, 12]</code><br />
+<img src="../assets/tree-9015d4ed.svg" alt="tree-9015d4ed.svg" loading="lazy"></p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>preorder = [1, 3]</code><br />
+<strong>Output:</strong> <code>[1, null, 3]</code><br />
+<strong>Explanation:</strong> 3 is larger than 1, so it goes right.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>preorder = [4]</code><br />
+<strong>Output:</strong> <code>[4]</code><br />
+<strong>Explanation:</strong> A single node.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= preorder.length &lt;= 100</code></li>
+<li><code>1 &lt;= preorder[i] &lt;= 10^8</code></li>
+<li>All values are distinct.</li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>The first value is the root. Inserting every later value into the BST one by one works, but each insert walks a path from the root.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Build recursively with an <strong>upper bound</strong>: a node can take the next preorder value only if it's smaller than the bound. Each value is consumed exactly once, giving O(n).</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>root = new node(preorder[0])
+for each later value v:
+    insert v into the BST starting from root
+return root
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n²) worst case (sorted input)</code> · <strong>Space:</strong> <code>O(n)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">/*
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+*/
+class Solution {
+    TreeNode* insert(TreeNode* node, int v) {
+        if (!node) return new TreeNode(v);
+        if (v &lt; node-&gt;val) node-&gt;left = insert(node-&gt;left, v);
+        else node-&gt;right = insert(node-&gt;right, v);
+        return node;
+    }
+public:
+    TreeNode* bstFromPreorder(vector&lt;int&gt;&amp; preorder) {
+        TreeNode* root = nullptr;
+        for (int v : preorder) root = insert(root, v);  // one root-to-leaf walk per value
+        return root;
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>i = 0
+build(bound):
+    if i == n or preorder[i] &gt; bound: return null
+    node = new node(preorder[i]); i += 1
+    node.left = build(node.val)
+    node.right = build(bound)
+    return node
+return build(+infinity)
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n)</code> · <strong>Space:</strong> <code>O(h) recursion</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">/*
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+*/
+class Solution {
+    int i = 0;
+    TreeNode* build(vector&lt;int&gt;&amp; pre, int bound) {
+        if (i == (int)pre.size() || pre[i] &gt; bound) return nullptr;
+        TreeNode* node = new TreeNode(pre[i++]);
+        node-&gt;left = build(pre, node-&gt;val);   // left subtree: values below this node
+        node-&gt;right = build(pre, bound);      // right subtree: up to the parent's bound
+        return node;
+    }
+public:
+    TreeNode* bstFromPreorder(vector&lt;int&gt;&amp; preorder) {
+        i = 0;
+        return build(preorder, INT_MAX);
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/172-kmp-algorithm-or-lps-array.html"><small>Previous</small><span>KMP Algorithm or LPS Array</span></a><a class="pn next" href="../problems/174-fractional-knapsack.html"><small>Next</small><span>Fractional Knapsack</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 843 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

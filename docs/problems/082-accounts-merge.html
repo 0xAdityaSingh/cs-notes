@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accounts Merge · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 82</p>
+  <h1>Accounts Merge</h1>
+  <div class="meta"><span class="diff core">Core</span><span class="tag">Graphs</span><span class="tag">Disjoint Set Union</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/082-accounts-merge.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Each <code>accounts[i]</code> is a list where the first element is a <strong>name</strong> and the rest are <strong>emails</strong> of that account. Two accounts belong to the same person if they share <strong>at least one email</strong> (accounts with the same name may still be different people).</p>
+<p>Merge the accounts and return them as <code>[name, emails in sorted order...]</code>. The accounts can be returned in any order.</p></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>accounts = [["John","johnsmith@mail.com","john_newyork@mail.com"], ["John","johnsmith@mail.com","john00@mail.com"], ["Mary","mary@mail.com"], ["John","johnnybravo@mail.com"]]</code><br />
+<strong>Output:</strong> <code>[["John","john00@mail.com","john_newyork@mail.com","johnsmith@mail.com"], ["Mary","mary@mail.com"], ["John","johnnybravo@mail.com"]]</code><br />
+<strong>Explanation:</strong> The first two accounts share <code>johnsmith@mail.com</code>. The last John shares nothing, so stays separate.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>accounts = [["A","a@x","b@x"], ["A","c@x"], ["A","b@x","c@x"]]</code><br />
+<strong>Output:</strong> <code>[["A","a@x","b@x","c@x"]]</code><br />
+<strong>Explanation:</strong> Account 3 links account 1 (via <code>b@x</code>) and account 2 (via <code>c@x</code>), so all three merge.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>accounts = [["Bob","bob@x.com"]]</code><br />
+<strong>Output:</strong> <code>[["Bob","bob@x.com"]]</code><br />
+<strong>Explanation:</strong> A single account is returned as is.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= accounts.length &lt;= 1000</code></li>
+<li><code>2 &lt;= accounts[i].length &lt;= 10</code></li>
+<li>Emails are lowercase with letters, digits, <code>_</code>, <code>.</code> and <code>@</code>.</li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Think of accounts as nodes, with an edge between two accounts that share an email. Each connected component is one person.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Use <strong>Disjoint Set Union</strong>: map each email to the first account that contained it; when a later account has the same email, union the two accounts. Then group emails by their account's root.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>groups = list of (name, set of emails), one per account
+repeat until nothing changes:
+    for every pair i &lt; j:
+        if groups[i] and groups[j] share an email:
+            add groups[j]'s emails to groups[i], delete groups[j]
+            restart the scan
+return each group as [name, sorted emails]
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n² · k) per merge round, O(n³ · k) worst case</code> · <strong>Space:</strong> <code>O(n · k)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    vector&lt;vector&lt;string&gt;&gt; accountsMerge(vector&lt;vector&lt;string&gt;&gt;&amp; accounts) {
+        vector&lt;pair&lt;string, set&lt;string&gt;&gt;&gt; g;
+        for (auto&amp; a : accounts) g.push_back({a[0], set&lt;string&gt;(a.begin() + 1, a.end())});
+        bool changed = true;
+        while (changed) {
+            changed = false;
+            for (size_t i = 0; i &lt; g.size() &amp;&amp; !changed; i++)
+                for (size_t j = i + 1; j &lt; g.size() &amp;&amp; !changed; j++) {
+                    bool share = false;
+                    for (auto&amp; e : g[j].second) if (g[i].second.count(e)) { share = true; break; }
+                    if (share) {  // merge j into i and rescan from the start
+                        g[i].second.insert(g[j].second.begin(), g[j].second.end());
+                        g.erase(g.begin() + j);
+                        changed = true;
+                    }
+                }
+        }
+        vector&lt;vector&lt;string&gt;&gt; res;
+        for (auto&amp; [name, emails] : g) {
+            vector&lt;string&gt; row = {name};
+            row.insert(row.end(), emails.begin(), emails.end());  // set is already sorted
+            res.push_back(row);
+        }
+        return res;
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>parent[i] = i for every account
+owner = map email -&gt; first account index containing it
+for each account i, for each email e:
+    if e in owner: union(i, owner[e]) else owner[e] = i
+bucket = map root account -&gt; list of emails
+for (e, i) in owner: bucket[find(i)].append(e)
+return [accounts[root][0]] + sorted(emails) for each bucket
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(N·α(n) + N log N), N = total emails</code> · <strong>Space:</strong> <code>O(N)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+    vector&lt;int&gt; parent;
+    int find(int x) { return parent[x] == x ? x : parent[x] = find(parent[x]); }
+public:
+    vector&lt;vector&lt;string&gt;&gt; accountsMerge(vector&lt;vector&lt;string&gt;&gt;&amp; accounts) {
+        int n = accounts.size();
+        parent.resize(n);
+        iota(parent.begin(), parent.end(), 0);
+        unordered_map&lt;string, int&gt; owner;  // email -&gt; first account that had it
+        for (int i = 0; i &lt; n; i++)
+            for (size_t j = 1; j &lt; accounts[i].size(); j++) {
+                auto it = owner.find(accounts[i][j]);
+                if (it == owner.end()) owner[accounts[i][j]] = i;
+                else parent[find(i)] = find(it-&gt;second);  // shared email: same person
+            }
+        unordered_map&lt;int, vector&lt;string&gt;&gt; bucket;
+        for (auto&amp; [email, i] : owner) bucket[find(i)].push_back(email);
+        vector&lt;vector&lt;string&gt;&gt; res;
+        for (auto&amp; [root, emails] : bucket) {
+            sort(emails.begin(), emails.end());
+            vector&lt;string&gt; row = {accounts[root][0]};
+            row.insert(row.end(), emails.begin(), emails.end());
+            res.push_back(row);
+        }
+        return res;
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/081-remove-nth-node-from-the-back-of-the-ll.html"><small>Previous</small><span>Remove Nth Node from the Back of the LL</span></a><a class="pn next" href="../problems/083-majority-element-i.html"><small>Next</small><span>Majority Element-I</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 843 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

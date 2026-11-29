@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Implement Stack using Queue · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 155</p>
+  <h1>Implement Stack using Queue</h1>
+  <div class="meta"><span class="diff core">Core</span><span class="tag">Stack &amp; Queues</span><span class="tag">Design</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/155-implement-stack-using-queue.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Implement a <strong>LIFO stack</strong> using only standard <strong>queue</strong> operations (push to back, pop from front, front, size, empty):</p>
+<ul>
+<li><code>push(x)</code>, <code>pop()</code> (removes and returns the top), <code>top()</code>, <code>empty()</code>.</li>
+<li>You may assume <code>pop</code> and <code>top</code> are only called on a non-empty stack.</li>
+</ul></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>push(1)</code>, <code>push(2)</code>, <code>top()</code>, <code>pop()</code>, <code>empty()</code><br />
+<strong>Output:</strong> <code>2, 2, false</code></p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>push(1)</code>, <code>pop()</code>, <code>empty()</code><br />
+<strong>Output:</strong> <code>1, true</code></p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>push(3)</code>, <code>push(4)</code>, <code>push(5)</code>, <code>pop()</code>, <code>top()</code><br />
+<strong>Output:</strong> <code>5, 4</code></p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= x &lt;= 9</code></li>
+<li>At most 100 calls.</li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>With two queues, push into one queue; to pop, move all but the last element to the other queue. Pop then costs O(n).</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>With a single queue, after pushing <code>x</code>, rotate the queue <code>size - 1</code> times (pop front, push back) so <code>x</code> ends up at the front. Now <code>pop</code> and <code>top</code> are O(1).</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>q1, q2 = queues
+push(x): q1.push(x)
+pop():   move all but the last element of q1 into q2
+         v = q1.front; q1.pop(); swap(q1, q2); return v
+top():   v = pop(); q1.push(v); return v
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>push O(1), pop/top O(n)</code> · <strong>Space:</strong> <code>O(n)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class MyStack {
+    queue&lt;int&gt; q1, q2;
+public:
+    void push(int x) { q1.push(x); }
+    int pop() {
+        while (q1.size() &gt; 1) { q2.push(q1.front()); q1.pop(); }  // move everything except the newest
+        int v = q1.front(); q1.pop();
+        swap(q1, q2);
+        return v;
+    }
+    int top() {
+        int v = pop();
+        q1.push(v);  // put it back as the newest
+        return v;
+    }
+    bool empty() { return q1.empty(); }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>q = queue
+push(x): q.push(x); repeat q.size - 1 times: q.push(q.front); q.pop()
+pop():   v = q.front; q.pop(); return v
+top():   q.front
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>push O(n), pop/top O(1)</code> · <strong>Space:</strong> <code>O(n)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class MyStack {
+    queue&lt;int&gt; q;
+public:
+    void push(int x) {
+        q.push(x);
+        for (size_t i = 1; i &lt; q.size(); i++) { q.push(q.front()); q.pop(); }  // rotate x to the front
+    }
+    int pop() { int v = q.front(); q.pop(); return v; }
+    int top() { return q.front(); }
+    bool empty() { return q.empty(); }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/154-book-allocation-problem.html"><small>Previous</small><span>Book Allocation Problem</span></a><a class="pn next" href="../problems/156-z-function.html"><small>Next</small><span>Z Function</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 843 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

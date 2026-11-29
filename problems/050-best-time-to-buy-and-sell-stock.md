@@ -101,4 +101,4 @@ status: todo
 > ```
 
 ---
-[[049-string-to-integer-atoi|← Prev]] · [[00-index|All Problems]]
+[[049-string-to-integer-atoi|← Prev]] · [[00-index|All Problems]] · [[051-lru-cache|Next →]]

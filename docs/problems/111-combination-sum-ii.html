@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Combination Sum II · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 111</p>
+  <h1>Combination Sum II</h1>
+  <div class="meta"><span class="diff core">Core</span><span class="tag">Recursion &amp; Backtracking</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/111-combination-sum-ii.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Given an array <code>candidates</code> (which may contain <strong>duplicates</strong>) and an integer <code>target</code>, return all <strong>unique</strong> combinations where the chosen numbers sum to <code>target</code>.</p>
+<ul>
+<li>Each number may be used <strong>at most once</strong>.</li>
+<li>The answer must not contain duplicate combinations. Return each combination in non-decreasing order.</li>
+</ul></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>candidates = [10, 1, 2, 7, 6, 1, 5]</code>, <code>target = 8</code><br />
+<strong>Output:</strong> <code>[[1, 1, 6], [1, 2, 5], [1, 7], [2, 6]]</code><br />
+<strong>Explanation:</strong> The two <code>1</code>s can be used together, but <code>[1, 7]</code> appears only once.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>candidates = [2, 5, 2, 1, 2]</code>, <code>target = 5</code><br />
+<strong>Output:</strong> <code>[[1, 2, 2], [5]]</code></p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>candidates = [3]</code>, <code>target = 2</code><br />
+<strong>Output:</strong> <code>[]</code><br />
+<strong>Explanation:</strong> No combination reaches 2.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= candidates.length &lt;= 100</code></li>
+<li><code>1 &lt;= candidates[i] &lt;= 50</code></li>
+<li><code>1 &lt;= target &lt;= 30</code></li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Generating every subset works, but equal numbers produce the same combination many times. How can you make duplicates impossible instead of filtering them?</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p><strong>Sort</strong> first. While backtracking, at each depth skip a candidate equal to the previous one at the <strong>same</strong> depth (<code>i &gt; start &amp;&amp; c[i] == c[i-1]</code>), and stop once a candidate exceeds the remaining target.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>results = empty set
+for every subset mask of candidates:
+    if sum of chosen == target:
+        add sorted(chosen) to results
+return results as a list
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(2^n · n log n)</code> · <strong>Space:</strong> <code>O(2^n · n) for the set</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    vector&lt;vector&lt;int&gt;&gt; combinationSum2(vector&lt;int&gt;&amp; candidates, int target) {
+        int n = candidates.size();
+        set&lt;vector&lt;int&gt;&gt; found;  // set removes repeated combinations
+        // ponytail: bitmask enumeration, only viable for small n
+        for (long long mask = 0; mask &lt; (1LL &lt;&lt; n); mask++) {
+            vector&lt;int&gt; pick; int sum = 0;
+            for (int i = 0; i &lt; n; i++)
+                if (mask &gt;&gt; i &amp; 1) { pick.push_back(candidates[i]); sum += candidates[i]; }
+            if (sum == target) { sort(pick.begin(), pick.end()); found.insert(pick); }
+        }
+        return vector&lt;vector&lt;int&gt;&gt;(found.begin(), found.end());
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>sort candidates
+solve(start, remaining, path):
+    if remaining == 0: save path; return
+    for i from start to n-1:
+        if i &gt; start and c[i] == c[i-1]: continue   // same value at this depth
+        if c[i] &gt; remaining: break
+        path.push(c[i]); solve(i + 1, remaining - c[i], path); path.pop()
+solve(0, target, [])
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(2^n · k)</code> · <strong>Space:</strong> <code>O(n) recursion</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+    void solve(int start, int remaining, vector&lt;int&gt;&amp; c, vector&lt;int&gt;&amp; path, vector&lt;vector&lt;int&gt;&gt;&amp; out) {
+        if (remaining == 0) { out.push_back(path); return; }
+        for (int i = start; i &lt; (int)c.size(); i++) {
+            if (i &gt; start &amp;&amp; c[i] == c[i - 1]) continue;  // skip duplicate choice at this depth
+            if (c[i] &gt; remaining) break;                  // sorted: the rest are bigger
+            path.push_back(c[i]);
+            solve(i + 1, remaining - c[i], c, path, out);
+            path.pop_back();
+        }
+    }
+public:
+    vector&lt;vector&lt;int&gt;&gt; combinationSum2(vector&lt;int&gt;&amp; candidates, int target) {
+        sort(candidates.begin(), candidates.end());
+        vector&lt;vector&lt;int&gt;&gt; out; vector&lt;int&gt; path;
+        solve(0, target, candidates, path, out);
+        return out;
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/110-segregate-odd-and-even-nodes-in-linked-list.html"><small>Previous</small><span>Segregate Odd and Even Nodes in Linked List</span></a><a class="pn next" href="../problems/112-search-in-rotated-sorted-array-ii.html"><small>Next</small><span>Search in Rotated Sorted Array - II</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 843 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

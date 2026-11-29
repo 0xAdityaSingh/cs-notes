@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Largest BST in Binary Tree · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 142</p>
+  <h1>Largest BST in Binary Tree</h1>
+  <div class="meta"><span class="diff pro">Pro</span><span class="tag">Binary Search Trees</span><span class="tag">Binary Trees</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/142-largest-bst-in-binary-tree.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Given the <code>root</code> of a binary tree, return the <strong>number of nodes</strong> in the largest subtree that is a valid <strong>binary search tree</strong>.</p>
+<ul>
+<li>A subtree means a node together with <strong>all</strong> of its descendants.</li>
+<li>A BST here has strictly smaller values in the left subtree and strictly larger values in the right subtree, at every node.</li>
+</ul></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>root = [5, 2, 4, 1, 3]</code><br />
+<strong>Output:</strong> <code>3</code><br />
+<strong>Explanation:</strong> The subtree rooted at 2 (<code>2, 1, 3</code>) is a BST. The whole tree isn't, because 4 is in 5's right subtree.<br />
+<img src="../assets/tree-db7ca3f0.svg" alt="tree-db7ca3f0.svg" loading="lazy"></p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>root = [10, 5, 15, 1, 8, null, 7]</code><br />
+<strong>Output:</strong> <code>3</code><br />
+<strong>Explanation:</strong> The subtree <code>5, 1, 8</code> is a BST; 15's right child 7 breaks the right side.<br />
+<img src="../assets/tree-762eb6a8.svg" alt="tree-762eb6a8.svg" loading="lazy"></p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>root = [7]</code><br />
+<strong>Output:</strong> <code>1</code><br />
+<strong>Explanation:</strong> A single node is a BST.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= number of nodes &lt;= 10^5</code></li>
+<li><code>-10^4 &lt;= Node.val &lt;= 10^4</code></li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>You can check whether each node's subtree is a BST and count it, but that re-walks the same nodes many times.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Go <strong>bottom-up</strong>: each subtree reports (is BST, min, max, size). A node forms a BST when both children do and <code>left.max &lt; node.val &lt; right.min</code>.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>isBST(node, lo, hi): null → true; check lo &lt; val &lt; hi and recurse
+count(node): null → 0; else 1 + count(left) + count(right)
+largest(node):
+    if node is null: return 0
+    if isBST(node, -inf, +inf): return count(node)
+    return max(largest(node.left), largest(node.right))
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n²)</code> · <strong>Space:</strong> <code>O(h) recursion</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">/*
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+*/
+class Solution {
+    bool isBST(TreeNode* node, long long lo, long long hi) {
+        if (!node) return true;
+        if (node-&gt;val &lt;= lo || node-&gt;val &gt;= hi) return false;
+        return isBST(node-&gt;left, lo, node-&gt;val) &amp;&amp; isBST(node-&gt;right, node-&gt;val, hi);
+    }
+    int count(TreeNode* node) { return node ? 1 + count(node-&gt;left) + count(node-&gt;right) : 0; }
+public:
+    int largestBST(TreeNode* root) {
+        if (!root) return 0;
+        if (isBST(root, LLONG_MIN, LLONG_MAX)) return count(root);  // re-checks every subtree from scratch
+        return max(largestBST(root-&gt;left), largestBST(root-&gt;right));
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>info(node) returns (minVal, maxVal, size), size = -1 if not a BST
+    null → (+inf, -inf, 0)
+    L = info(left), R = info(right)
+    if L.size &gt;= 0 and R.size &gt;= 0 and L.max &lt; val &lt; R.min:
+        size = L.size + R.size + 1, best = max(best, size)
+        return (min(L.min, val), max(R.max, val), size)
+    return (-inf, +inf, -1)
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n)</code> · <strong>Space:</strong> <code>O(h) recursion</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">/*
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+*/
+class Solution {
+    int best = 0;
+    // returns {min, max, size}; size = -1 means &quot;not a BST&quot;
+    array&lt;long long, 3&gt; info(TreeNode* node) {
+        if (!node) return {LLONG_MAX, LLONG_MIN, 0};
+        auto L = info(node-&gt;left), R = info(node-&gt;right);
+        if (L[2] &gt;= 0 &amp;&amp; R[2] &gt;= 0 &amp;&amp; L[1] &lt; node-&gt;val &amp;&amp; node-&gt;val &lt; R[0]) {
+            long long size = L[2] + R[2] + 1;
+            best = max(best, (int)size);
+            return {min&lt;long long&gt;(L[0], node-&gt;val), max&lt;long long&gt;(R[1], node-&gt;val), size};
+        }
+        return {LLONG_MIN, LLONG_MAX, -1};
+    }
+public:
+    int largestBST(TreeNode* root) {
+        best = 0;
+        info(root);
+        return best;
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/141-rabin-karp-algorithm.html"><small>Previous</small><span>Rabin Karp Algorithm</span></a><a class="pn next" href="../problems/143-bridges-in-graph.html"><small>Next</small><span>Bridges in Graph</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 843 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

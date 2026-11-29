@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roman to Integer · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 87</p>
+  <h1>Roman to Integer</h1>
+  <div class="meta"><span class="diff basic">Basic</span><span class="tag">Strings</span><span class="tag">Hashing</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/087-roman-to-integer.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Convert a Roman numeral string <code>s</code> to an integer. Symbols: <code>I=1, V=5, X=10, L=50, C=100, D=500, M=1000</code>.</p>
+<ul>
+<li>Normally symbols go from largest to smallest and are added.</li>
+<li>Subtractive pairs: <code>IV=4, IX=9, XL=40, XC=90, CD=400, CM=900</code>.</li>
+</ul></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>s = "III"</code><br />
+<strong>Output:</strong> <code>3</code><br />
+<strong>Explanation:</strong> <code>1 + 1 + 1</code>.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>s = "LVIII"</code><br />
+<strong>Output:</strong> <code>58</code><br />
+<strong>Explanation:</strong> <code>L = 50, V = 5, III = 3</code>.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>s = "MCMXCIV"</code><br />
+<strong>Output:</strong> <code>1994</code><br />
+<strong>Explanation:</strong> <code>M = 1000, CM = 900, XC = 90, IV = 4</code>.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= s.length &lt;= 15</code></li>
+<li><code>s</code> is a valid Roman numeral in the range <code>[1, 3999]</code>.</li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>List all 13 tokens (<code>M, CM, D, CD, C, XC, L, XL, X, IX, V, IV, I</code>) and greedily match the two-character ones first.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Simpler: scan once. If a symbol is <strong>smaller than the next</strong> symbol, subtract it; otherwise add it.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>tokens = [(M,1000),(CM,900),(D,500),(CD,400),(C,100),(XC,90),(L,50),(XL,40),(X,10),(IX,9),(V,5),(IV,4),(I,1)]
+i = 0, total = 0
+while i &lt; len(s):
+    for (tok, val) in tokens:
+        if s starts with tok at i: total += val, i += len(tok), break
+return total
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n · 13)</code> · <strong>Space:</strong> <code>O(1)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    int romanToInt(string s) {
+        const vector&lt;pair&lt;string, int&gt;&gt; tokens = {{&quot;M&quot;,1000},{&quot;CM&quot;,900},{&quot;D&quot;,500},{&quot;CD&quot;,400},{&quot;C&quot;,100},{&quot;XC&quot;,90},
+                                                  {&quot;L&quot;,50},{&quot;XL&quot;,40},{&quot;X&quot;,10},{&quot;IX&quot;,9},{&quot;V&quot;,5},{&quot;IV&quot;,4},{&quot;I&quot;,1}};
+        int total = 0;
+        size_t i = 0;
+        while (i &lt; s.size()) {
+            for (auto&amp; [tok, val] : tokens)
+                if (s.compare(i, tok.size(), tok) == 0) { total += val; i += tok.size(); break; }  // try every token
+        }
+        return total;
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>value = {I:1, V:5, X:10, L:50, C:100, D:500, M:1000}
+total = 0
+for i from 0 to n-1:
+    if i + 1 &lt; n and value[s[i]] &lt; value[s[i+1]]: total -= value[s[i]]
+    else: total += value[s[i]]
+return total
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n)</code> · <strong>Space:</strong> <code>O(1)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+    static int value(char c) {
+        switch (c) {
+            case 'I': return 1;   case 'V': return 5;   case 'X': return 10;  case 'L': return 50;
+            case 'C': return 100; case 'D': return 500; default: return 1000;  // 'M'
+        }
+    }
+public:
+    int romanToInt(string s) {
+        int total = 0;
+        for (size_t i = 0; i &lt; s.size(); i++) {
+            int v = value(s[i]);
+            if (i + 1 &lt; s.size() &amp;&amp; v &lt; value(s[i + 1])) total -= v;  // subtractive pair
+            else total += v;
+        }
+        return total;
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/086-partition-equal-subset-sum.html"><small>Previous</small><span>Partition Equal Subset Sum</span></a><a class="pn next" href="../problems/088-lowest-common-ancestor-in-bt.html"><small>Next</small><span>Lowest Common Ancestor in BT</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 843 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

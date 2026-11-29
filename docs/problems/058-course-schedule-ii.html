@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course Schedule II · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 58</p>
+  <h1>Course Schedule II</h1>
+  <div class="meta"><span class="diff pro">Pro</span><span class="tag">Graphs</span><span class="tag">Topological Sort</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/058-course-schedule-ii.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>There are <code>numCourses</code> courses labelled <code>0</code> to <code>numCourses - 1</code>. <code>prerequisites[i] = [a, b]</code> means you must take course <code>b</code> before course <code>a</code>.</p>
+<p>Return <strong>any</strong> order in which you can take all the courses. If it's impossible (the prerequisites contain a cycle), return an <strong>empty</strong> array.</p></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>numCourses = 2</code>, <code>prerequisites = [[1, 0]]</code><br />
+<strong>Output:</strong> <code>[0, 1]</code></p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>numCourses = 4</code>, <code>prerequisites = [[1, 0], [2, 0], [3, 1], [3, 2]]</code><br />
+<strong>Output:</strong> <code>[0, 1, 2, 3]</code> or <code>[0, 2, 1, 3]</code><br />
+<strong>Explanation:</strong> Course 3 needs both 1 and 2, which both need 0.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>numCourses = 2</code>, <code>prerequisites = [[1, 0], [0, 1]]</code><br />
+<strong>Output:</strong> <code>[]</code><br />
+<strong>Explanation:</strong> 0 and 1 depend on each other.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= numCourses &lt;= 2000</code></li>
+<li><code>0 &lt;= prerequisites.length &lt;= numCourses * (numCourses - 1)</code></li>
+<li>All pairs are distinct.</li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>A course can be taken once all of its prerequisites are taken. Repeatedly pick any such course.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>That's a <strong>topological sort</strong>. With Kahn's algorithm, keep a queue of courses whose in-degree is 0; taking a course lowers its dependents' in-degrees. If fewer than <code>numCourses</code> courses get taken, there's a cycle.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>taken = set(), order = []
+repeat numCourses times:
+    find any course not taken whose prerequisites are all taken (scan every course and edge)
+    if none: return []            // cycle
+    take it: append to order
+return order
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(V · (V + E))</code> · <strong>Space:</strong> <code>O(V + E)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    vector&lt;int&gt; findOrder(int numCourses, vector&lt;vector&lt;int&gt;&gt;&amp; prerequisites) {
+        vector&lt;bool&gt; taken(numCourses, false);
+        vector&lt;int&gt; order;
+        for (int round = 0; round &lt; numCourses; round++) {
+            int pick = -1;
+            for (int c = 0; c &lt; numCourses &amp;&amp; pick == -1; c++) {
+                if (taken[c]) continue;
+                bool ready = true;
+                for (auto&amp; p : prerequisites)  // rescan every edge for every candidate
+                    if (p[0] == c &amp;&amp; !taken[p[1]]) { ready = false; break; }
+                if (ready) pick = c;
+            }
+            if (pick == -1) return {};
+            taken[pick] = true;
+            order.push_back(pick);
+        }
+        return order;
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>build graph b -&gt; a and indegree[]
+queue = all courses with indegree 0
+order = []
+while queue not empty:
+    c = pop front, append c to order
+    for each next in graph[c]:
+        indegree[next] -= 1
+        if indegree[next] == 0: push next
+return order if order.size == numCourses else []
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(V + E)</code> · <strong>Space:</strong> <code>O(V + E)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    vector&lt;int&gt; findOrder(int numCourses, vector&lt;vector&lt;int&gt;&gt;&amp; prerequisites) {
+        vector&lt;vector&lt;int&gt;&gt; g(numCourses);
+        vector&lt;int&gt; indegree(numCourses, 0), order;
+        for (auto&amp; p : prerequisites) { g[p[1]].push_back(p[0]); indegree[p[0]]++; }
+        queue&lt;int&gt; q;
+        for (int c = 0; c &lt; numCourses; c++) if (indegree[c] == 0) q.push(c);
+        while (!q.empty()) {
+            int c = q.front(); q.pop();
+            order.push_back(c);
+            for (int next : g[c]) if (--indegree[next] == 0) q.push(next);
+        }
+        if ((int)order.size() != numCourses) return {};  // cycle left some courses blocked
+        return order;
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/057-sliding-window-maximum.html"><small>Previous</small><span>Sliding Window Maximum</span></a><a class="pn next" href="../problems/059-find-the-duplicate-number.html"><small>Next</small><span>Find the Duplicate Number</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 843 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

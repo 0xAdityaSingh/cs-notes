@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bridges in Graph · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 143</p>
+  <h1>Bridges in Graph</h1>
+  <div class="meta"><span class="diff pro">Pro</span><span class="tag">Graphs</span><span class="tag">DFS</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/143-bridges-in-graph.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>A network has <code>n</code> servers numbered <code>0</code> to <code>n - 1</code> and undirected <code>connections</code>. A connection is <strong>critical</strong> (a <strong>bridge</strong>) if removing it disconnects some servers that were previously connected.</p>
+<p>Return all critical connections, in any order.</p></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>n = 4</code>, <code>connections = [[0,1], [1,2], [2,0], [1,3]]</code><br />
+<strong>Output:</strong> <code>[[1,3]]</code><br />
+<strong>Explanation:</strong> Edges of the triangle 0-1-2 lie on a cycle; only 1-3 is a bridge.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>n = 2</code>, <code>connections = [[0,1]]</code><br />
+<strong>Output:</strong> <code>[[0,1]]</code></p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>n = 3</code>, <code>connections = [[0,1], [1,2], [2,0]]</code><br />
+<strong>Output:</strong> <code>[]</code><br />
+<strong>Explanation:</strong> Every edge is on a cycle.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>2 &lt;= n &lt;= 10^5</code></li>
+<li><code>n - 1 &lt;= connections.length &lt;= 10^5</code></li>
+<li>The graph is connected; no repeated edges.</li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>An edge is a bridge exactly when it isn't on any cycle. Removing each edge and checking connectivity works, but costs O(E·(V + E)).</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p><strong>Tarjan's algorithm:</strong> in one DFS, record each node's discovery time <code>tin</code> and <code>low</code> (earliest <code>tin</code> reachable using back edges). Edge <code>u-v</code> (v a child) is a bridge if <code>low[v] &gt; tin[u]</code>.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>for each edge e:
+    build the graph without e
+    if a BFS from 0 doesn't reach every node: e is a bridge
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(E·(V + E))</code> · <strong>Space:</strong> <code>O(V + E)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    vector&lt;vector&lt;int&gt;&gt; criticalConnections(int n, vector&lt;vector&lt;int&gt;&gt;&amp; connections) {
+        vector&lt;vector&lt;int&gt;&gt; result;
+        for (size_t skip = 0; skip &lt; connections.size(); skip++) {
+            vector&lt;vector&lt;int&gt;&gt; g(n);
+            for (size_t e = 0; e &lt; connections.size(); e++) {
+                if (e == skip) continue;  // remove this edge
+                g[connections[e][0]].push_back(connections[e][1]);
+                g[connections[e][1]].push_back(connections[e][0]);
+            }
+            vector&lt;bool&gt; seen(n, false);
+            queue&lt;int&gt; q; q.push(0); seen[0] = true;
+            int reached = 1;
+            while (!q.empty()) {
+                int u = q.front(); q.pop();
+                for (int v : g[u]) if (!seen[v]) { seen[v] = true; reached++; q.push(v); }
+            }
+            if (reached &lt; n) result.push_back(connections[skip]);
+        }
+        return result;
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>timer = 0
+dfs(u, parent):
+    tin[u] = low[u] = timer++
+    for v in adj[u]:
+        if v == parent: continue
+        if v unvisited:
+            dfs(v, u)
+            low[u] = min(low[u], low[v])
+            if low[v] &gt; tin[u]: add bridge (u, v)
+        else:
+            low[u] = min(low[u], tin[v])     // back edge
+dfs(0, -1)
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(V + E)</code> · <strong>Space:</strong> <code>O(V + E)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+    vector&lt;vector&lt;int&gt;&gt; g, result;
+    vector&lt;int&gt; tin, low;
+    int timer = 0;
+    void dfs(int u, int parent) {
+        tin[u] = low[u] = timer++;
+        for (int v : g[u]) {
+            if (v == parent) continue;
+            if (tin[v] == -1) {
+                dfs(v, u);
+                low[u] = min(low[u], low[v]);
+                if (low[v] &gt; tin[u]) result.push_back({u, v});  // v's subtree can't reach above u
+            } else {
+                low[u] = min(low[u], tin[v]);  // back edge
+            }
+        }
+    }
+public:
+    vector&lt;vector&lt;int&gt;&gt; criticalConnections(int n, vector&lt;vector&lt;int&gt;&gt;&amp; connections) {
+        g.assign(n, {}); tin.assign(n, -1); low.assign(n, 0); result.clear(); timer = 0;
+        for (auto&amp; e : connections) { g[e[0]].push_back(e[1]); g[e[1]].push_back(e[0]); }
+        dfs(0, -1);
+        return result;
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/142-largest-bst-in-binary-tree.html"><small>Previous</small><span>Largest BST in Binary Tree</span></a><a class="pn next" href="../problems/144-implement-stack-using-arrays.html"><small>Next</small><span>Implement Stack using Arrays</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 843 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

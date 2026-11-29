@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dijkstra&#x27;s Algorithm · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 109</p>
+  <h1>Dijkstra&#x27;s Algorithm</h1>
+  <div class="meta"><span class="diff core">Core</span><span class="tag">Graphs</span><span class="tag">Shortest Path</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/109-dijkstras-algorithm.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Given a weighted, undirected graph with <code>V</code> vertices (<code>0</code> to <code>V - 1</code>) as an adjacency list, where <code>adj[u]</code> holds pairs <code>(v, w)</code> for an edge <code>u - v</code> of weight <code>w</code>, and a source <code>S</code>, return the <strong>shortest distance from <code>S</code> to every vertex</strong>.</p>
+<ul>
+<li>All weights are non-negative.</li>
+<li>Use <code>-1</code> for vertices that can't be reached.</li>
+</ul></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>V = 3</code>, edges <code>0-1 (1)</code>, <code>0-2 (6)</code>, <code>1-2 (3)</code>, <code>S = 0</code><br />
+<strong>Output:</strong> <code>[0, 1, 4]</code><br />
+<strong>Explanation:</strong> <code>0 → 1 → 2</code> costs <code>1 + 3 = 4</code>, cheaper than the direct edge of 6.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>V = 2</code>, edges <code>0-1 (9)</code>, <code>S = 1</code><br />
+<strong>Output:</strong> <code>[9, 0]</code></p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>V = 3</code>, edges <code>0-1 (5)</code>, <code>S = 0</code><br />
+<strong>Output:</strong> <code>[0, 5, -1]</code><br />
+<strong>Explanation:</strong> Vertex 2 is isolated.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= V &lt;= 10^4</code></li>
+<li><code>0 &lt;= w &lt;= 1000</code></li>
+<li>No negative weights.</li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Repeatedly pick the unvisited vertex with the smallest known distance, mark it final, and relax its edges. Finding that vertex by scanning an array costs O(V) each time.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Keep candidates in a <strong>min-heap</strong> of <code>(distance, vertex)</code>. Skip entries whose distance is stale (larger than the best already recorded).</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>dist = [inf] * V, dist[S] = 0, done = [false] * V
+repeat V times:
+    u = unvisited vertex with smallest dist (linear scan)
+    if dist[u] is inf: break
+    done[u] = true
+    for (v, w) in adj[u]:
+        dist[v] = min(dist[v], dist[u] + w)
+replace inf with -1
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(V² + E)</code> · <strong>Space:</strong> <code>O(V)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    vector&lt;int&gt; dijkstra(int V, vector&lt;vector&lt;pair&lt;int, int&gt;&gt;&gt;&amp; adj, int S) {
+        const int INF = INT_MAX;
+        vector&lt;int&gt; dist(V, INF);
+        vector&lt;bool&gt; done(V, false);
+        dist[S] = 0;
+        for (int iter = 0; iter &lt; V; iter++) {
+            int u = -1;
+            for (int i = 0; i &lt; V; i++)  // closest unfinished vertex, by linear scan
+                if (!done[i] &amp;&amp; (u &lt; 0 || dist[i] &lt; dist[u])) u = i;
+            if (u &lt; 0 || dist[u] == INF) break;
+            done[u] = true;
+            for (auto [v, w] : adj[u])
+                if (dist[u] + w &lt; dist[v]) dist[v] = dist[u] + w;
+        }
+        for (int&amp; d : dist) if (d == INF) d = -1;
+        return dist;
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>dist = [inf] * V, dist[S] = 0
+heap = min-heap with (0, S)
+while heap not empty:
+    (d, u) = pop min
+    if d &gt; dist[u]: continue          // stale entry
+    for (v, w) in adj[u]:
+        if d + w &lt; dist[v]: dist[v] = d + w; push (dist[v], v)
+replace inf with -1
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O((V + E) log V)</code> · <strong>Space:</strong> <code>O(V + E)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    vector&lt;int&gt; dijkstra(int V, vector&lt;vector&lt;pair&lt;int, int&gt;&gt;&gt;&amp; adj, int S) {
+        vector&lt;int&gt; dist(V, INT_MAX);
+        priority_queue&lt;pair&lt;int, int&gt;, vector&lt;pair&lt;int, int&gt;&gt;, greater&lt;&gt;&gt; pq;  // (distance, vertex)
+        dist[S] = 0;
+        pq.push({0, S});
+        while (!pq.empty()) {
+            auto [d, u] = pq.top(); pq.pop();
+            if (d &gt; dist[u]) continue;  // an older, longer entry for u
+            for (auto [v, w] : adj[u])
+                if (d + w &lt; dist[v]) { dist[v] = d + w; pq.push({dist[v], v}); }
+        }
+        for (int&amp; x : dist) if (x == INT_MAX) x = -1;
+        return dist;
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/108-longest-increasing-path-in-a-matrix.html"><small>Previous</small><span>Longest Increasing Path in a Matrix</span></a><a class="pn next" href="../problems/110-segregate-odd-and-even-nodes-in-linked-list.html"><small>Next</small><span>Segregate Odd and Even Nodes in Linked List</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 843 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minimum Window Substring · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 67</p>
+  <h1>Minimum Window Substring</h1>
+  <div class="meta"><span class="diff pro">Pro</span><span class="tag">Strings</span><span class="tag">Sliding Window</span><span class="tag">Hashing</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/067-minimum-window-substring.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Given strings <code>s</code> and <code>t</code>, return the <strong>shortest substring of <code>s</code></strong> that contains every character of <code>t</code> (including duplicates). If there is no such substring, return <code>""</code>. The answer is unique for the given inputs.</p></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>s = "ADOBECODEBANC"</code>, <code>t = "ABC"</code><br />
+<strong>Output:</strong> <code>"BANC"</code><br />
+<strong>Explanation:</strong> The smallest window holding A, B and C.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>s = "a"</code>, <code>t = "a"</code><br />
+<strong>Output:</strong> <code>"a"</code></p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>s = "a"</code>, <code>t = "aa"</code><br />
+<strong>Output:</strong> <code>""</code><br />
+<strong>Explanation:</strong> <code>t</code> needs two a's but <code>s</code> has only one.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= s.length, t.length &lt;= 10^5</code></li>
+<li><code>s</code> and <code>t</code> contain uppercase and lowercase English letters.</li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Checking every substring is O(n²) windows. Once a window <code>[l, r]</code> is valid, every longer window starting at <code>l</code> is valid too, so there's no point growing it.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Use a <strong>sliding window</strong>: grow <code>r</code> until all of <code>t</code> is covered, then shrink <code>l</code> as far as possible while it stays valid, recording the best window. Track how many required characters are still missing.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>need = counts of t
+best = &quot;&quot;
+for l from 0 to n-1:
+    have = empty counts
+    for r from l to n-1:
+        have[s[r]] += 1
+        if have covers need:
+            if r - l + 1 &lt; best.length or best empty: best = s[l..r]
+            break                     // longer windows from l can't be smaller
+return best
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n² · 52)</code> · <strong>Space:</strong> <code>O(52)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+    bool covers(const array&lt;int, 128&gt;&amp; have, const array&lt;int, 128&gt;&amp; need) {
+        for (int c = 0; c &lt; 128; c++) if (have[c] &lt; need[c]) return false;
+        return true;
+    }
+public:
+    string minWindow(string s, string t) {
+        array&lt;int, 128&gt; need{};
+        for (char c : t) need[c]++;
+        int bestL = 0, bestLen = INT_MAX, n = s.size();
+        for (int l = 0; l &lt; n; l++) {
+            array&lt;int, 128&gt; have{};
+            for (int r = l; r &lt; n; r++) {
+                have[s[r]]++;
+                if (covers(have, need)) {
+                    if (r - l + 1 &lt; bestLen) { bestLen = r - l + 1; bestL = l; }
+                    break;  // a longer window from l can't be better
+                }
+            }
+        }
+        return bestLen == INT_MAX ? &quot;&quot; : s.substr(bestL, bestLen);
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>need = counts of t, missing = t.length
+l = 0, best = (0, infinity)
+for r from 0 to n-1:
+    if need[s[r]] &gt; 0: missing -= 1
+    need[s[r]] -= 1
+    while missing == 0:                  // window is valid: shrink from the left
+        if r - l + 1 &lt; best.len: best = (l, r - l + 1)
+        need[s[l]] += 1
+        if need[s[l]] &gt; 0: missing += 1
+        l += 1
+return best.len == infinity ? &quot;&quot; : s[best]
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n + m)</code> · <strong>Space:</strong> <code>O(128)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    string minWindow(string s, string t) {
+        array&lt;int, 128&gt; need{};
+        for (char c : t) need[c]++;
+        int missing = t.size(), l = 0, bestL = 0, bestLen = INT_MAX;
+        for (int r = 0; r &lt; (int)s.size(); r++) {
+            if (need[s[r]]-- &gt; 0) missing--;          // s[r] was still required
+            while (missing == 0) {
+                if (r - l + 1 &lt; bestLen) { bestLen = r - l + 1; bestL = l; }
+                if (++need[s[l]] &gt; 0) missing++;      // dropping s[l] breaks the window
+                l++;
+            }
+        }
+        return bestLen == INT_MAX ? &quot;&quot; : s.substr(bestL, bestLen);
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/066-edit-distance.html"><small>Previous</small><span>Edit Distance</span></a><a class="pn next" href="../problems/068-implement-queue-using-stack.html"><small>Next</small><span>Implement Queue using Stacks</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 843 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Serialize and Deserialize Binary Tree · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 69</p>
+  <h1>Serialize and Deserialize Binary Tree</h1>
+  <div class="meta"><span class="diff pro">Pro</span><span class="tag">Binary Trees</span><span class="tag">Design</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/069-serialize-and-de-serialize-bt.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Design a <code>Codec</code> that converts a binary tree to a <strong>string</strong> (<code>serialize</code>) and rebuilds the <strong>identical</strong> tree from that string (<code>deserialize</code>). Any format works, as long as <code>deserialize(serialize(root))</code> gives back the same structure and values.</p></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>root = [1, 2, 3, null, null, 4, 5]</code><br />
+<strong>Output:</strong> <code>[1, 2, 3, null, null, 4, 5]</code><br />
+<strong>Explanation:</strong> The rebuilt tree matches the original.<br />
+<img src="../assets/tree-b1054629.svg" alt="tree-b1054629.svg" loading="lazy"></p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>root = []</code><br />
+<strong>Output:</strong> <code>[]</code><br />
+<strong>Explanation:</strong> An empty tree round-trips to an empty tree.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>root = [-1, null, -2]</code><br />
+<strong>Output:</strong> <code>[-1, null, -2]</code><br />
+<strong>Explanation:</strong> Negative values and missing left children must survive.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>0 &lt;= number of nodes &lt;= 10^4</code></li>
+<li><code>-1000 &lt;= Node.val &lt;= 1000</code></li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>A traversal alone (like inorder) is ambiguous. You must also record <strong>where the nulls are</strong>.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Write a <strong>preorder</strong> traversal with a marker (e.g. <code>#</code>) for every null child. Reading it back in the same preorder order rebuilds the tree recursively in O(n).</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>// store the tree as a heap array: node at index i has children at 2i+1, 2i+2
+serialize: walk the tree, place each value at its heap index, &quot;#&quot; for gaps,
+           join all slots (up to the deepest node) with commas
+deserialize: split the string; slot i becomes a node if not &quot;#&quot;,
+             link slot i to slots 2i+1 and 2i+2
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(2^h): a skewed tree of n nodes needs 2^n slots</code> · <strong>Space:</strong> <code>O(2^h)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">/*
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+*/
+class Codec {
+    void place(TreeNode* node, long long idx, map&lt;long long, int&gt;&amp; slots) {
+        if (!node) return;
+        slots[idx] = node-&gt;val;
+        place(node-&gt;left, 2 * idx + 1, slots);
+        place(node-&gt;right, 2 * idx + 2, slots);
+    }
+public:
+    // ponytail: heap-index layout blows up on skewed trees (2^h slots); fine for balanced inputs only
+    string serialize(TreeNode* root) {
+        map&lt;long long, int&gt; slots;
+        place(root, 0, slots);
+        if (slots.empty()) return &quot;&quot;;
+        long long last = slots.rbegin()-&gt;first;
+        string out;
+        for (long long i = 0; i &lt;= last; i++) {
+            if (i) out += ',';
+            auto it = slots.find(i);
+            out += it == slots.end() ? &quot;#&quot; : to_string(it-&gt;second);
+        }
+        return out;
+    }
+    TreeNode* deserialize(string data) {
+        if (data.empty()) return nullptr;
+        vector&lt;TreeNode*&gt; nodes;
+        stringstream ss(data);
+        string tok;
+        while (getline(ss, tok, ',')) nodes.push_back(tok == &quot;#&quot; ? nullptr : new TreeNode(stoi(tok)));
+        for (size_t i = 0; i &lt; nodes.size(); i++) {
+            if (!nodes[i]) continue;
+            if (2 * i + 1 &lt; nodes.size()) nodes[i]-&gt;left = nodes[2 * i + 1];
+            if (2 * i + 2 &lt; nodes.size()) nodes[i]-&gt;right = nodes[2 * i + 2];
+        }
+        return nodes[0];
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>serialize(node):
+    if node is null: append &quot;#,&quot;; return
+    append node.val + &quot;,&quot;
+    serialize(node.left); serialize(node.right)
+
+deserialize(tokens):
+    tok = next token
+    if tok == &quot;#&quot;: return null
+    node = new Node(tok)
+    node.left = deserialize(tokens)
+    node.right = deserialize(tokens)
+    return node
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n)</code> · <strong>Space:</strong> <code>O(n)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">/*
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+*/
+class Codec {
+    void write(TreeNode* node, string&amp; out) {
+        if (!node) { out += &quot;#,&quot;; return; }
+        out += to_string(node-&gt;val) + ',';
+        write(node-&gt;left, out);
+        write(node-&gt;right, out);
+    }
+    TreeNode* read(stringstream&amp; ss) {
+        string tok;
+        getline(ss, tok, ',');
+        if (tok == &quot;#&quot;) return nullptr;
+        TreeNode* node = new TreeNode(stoi(tok));
+        node-&gt;left = read(ss);   // preorder: left subtree comes next
+        node-&gt;right = read(ss);
+        return node;
+    }
+public:
+    string serialize(TreeNode* root) {
+        string out;
+        write(root, out);
+        return out;
+    }
+    TreeNode* deserialize(string data) {
+        stringstream ss(data);
+        return read(ss);
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/068-implement-queue-using-stack.html"><small>Previous</small><span>Implement Queue using Stacks</span></a><a class="pn next" href="../problems/070-rotate-matrix-by-90-degrees.html"><small>Next</small><span>Rotate Matrix by 90 Degrees</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 843 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

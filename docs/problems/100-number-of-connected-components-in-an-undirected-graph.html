@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Number of Connected Components in an Undirected Graph · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 100</p>
+  <h1>Number of Connected Components in an Undirected Graph</h1>
+  <div class="meta"><span class="diff core">Core</span><span class="tag">Graphs</span><span class="tag">Disjoint Set Union</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/100-number-of-connected-components-in-an-undirected-graph.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>There are <code>n</code> nodes labelled <code>0</code> to <code>n - 1</code> and a list of undirected <code>edges</code>, where <code>edges[i] = [a, b]</code> connects <code>a</code> and <code>b</code>. Return the <strong>number of connected components</strong>.</p></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>n = 5</code>, <code>edges = [[0, 1], [1, 2], [3, 4]]</code><br />
+<strong>Output:</strong> <code>2</code><br />
+<strong>Explanation:</strong> <code>{0, 1, 2}</code> and <code>{3, 4}</code>.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>n = 5</code>, <code>edges = [[0, 1], [1, 2], [2, 3], [3, 4]]</code><br />
+<strong>Output:</strong> <code>1</code><br />
+<strong>Explanation:</strong> One chain through every node.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>n = 3</code>, <code>edges = []</code><br />
+<strong>Output:</strong> <code>3</code><br />
+<strong>Explanation:</strong> Every node is on its own.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= n &lt;= 2000</code></li>
+<li><code>0 &lt;= edges.length &lt;= 5000</code></li>
+<li>No self-loops or repeated edges.</li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Two nodes are in the same component if you can walk from one to the other. You could repeatedly spread the smallest label along edges until nothing changes, but that can take many passes.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Use <strong>Union-Find (DSU)</strong>: start with <code>n</code> components and merge the endpoints of each edge. Every successful union reduces the count by one.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>label[i] = i for every node
+repeat until no label changes:
+    for (a, b) in edges:
+        m = min(label[a], label[b])
+        label[a] = label[b] = m
+return number of distinct labels
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n · E)</code> · <strong>Space:</strong> <code>O(n)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    int countComponents(int n, vector&lt;vector&lt;int&gt;&gt;&amp; edges) {
+        vector&lt;int&gt; label(n);
+        iota(label.begin(), label.end(), 0);
+        bool changed = true;
+        while (changed) {  // keep pushing the smallest label across edges
+            changed = false;
+            for (auto&amp; e : edges) {
+                int m = min(label[e[0]], label[e[1]]);
+                if (label[e[0]] != m || label[e[1]] != m) { label[e[0]] = label[e[1]] = m; changed = true; }
+            }
+        }
+        return set&lt;int&gt;(label.begin(), label.end()).size();
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>parent[i] = i, components = n
+find(x): while parent[x] != x: parent[x] = parent[parent[x]]; x = parent[x]
+         return x
+for (a, b) in edges:
+    ra = find(a), rb = find(b)
+    if ra != rb: union them (smaller rank under larger); components -= 1
+return components
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O((n + E) · α(n))</code> · <strong>Space:</strong> <code>O(n)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+    vector&lt;int&gt; parent, rnk;
+    int find(int x) {
+        while (parent[x] != x) { parent[x] = parent[parent[x]]; x = parent[x]; }  // path halving
+        return x;
+    }
+public:
+    int countComponents(int n, vector&lt;vector&lt;int&gt;&gt;&amp; edges) {
+        parent.resize(n); rnk.assign(n, 0);
+        iota(parent.begin(), parent.end(), 0);
+        int components = n;
+        for (auto&amp; e : edges) {
+            int a = find(e[0]), b = find(e[1]);
+            if (a == b) continue;
+            if (rnk[a] &lt; rnk[b]) swap(a, b);
+            parent[b] = a;
+            if (rnk[a] == rnk[b]) rnk[a]++;
+            components--;
+        }
+        return components;
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/099-house-robber.html"><small>Previous</small><span>House Robber</span></a><a class="pn next" href="../problems/101-reverse-a-number.html"><small>Next</small><span>Reverse a Number</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 843 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

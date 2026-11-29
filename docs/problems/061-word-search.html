@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Search · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 61</p>
+  <h1>Word Search</h1>
+  <div class="meta"><span class="diff pro">Pro</span><span class="tag">Recursion &amp; Backtracking</span><span class="tag">Matrix</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/061-word-search.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Given an <code>m x n</code> grid of characters <code>board</code> and a string <code>word</code>, return <code>true</code> if <code>word</code> can be spelled by a path of <strong>adjacent</strong> cells (up, down, left, right). The same cell can't be used twice in one path.</p></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>board = [["A","B","C","E"],["S","F","C","S"],["A","D","E","E"]]</code>, <code>word = "ABCCED"</code><br />
+<strong>Output:</strong> <code>true</code></p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> same board, <code>word = "SEE"</code><br />
+<strong>Output:</strong> <code>true</code></p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> same board, <code>word = "ABCB"</code><br />
+<strong>Output:</strong> <code>false</code><br />
+<strong>Explanation:</strong> The path would have to reuse the <code>B</code> cell.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= m, n &lt;= 6</code></li>
+<li><code>1 &lt;= word.length &lt;= 15</code></li>
+<li>Board and word contain English letters.</li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Start a depth-first search from every cell that matches <code>word[0]</code>, trying all four directions for the next letter and undoing your choice when a path fails.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Mark cells as used <strong>in place</strong> (overwrite with <code>#</code>, then restore) instead of copying a visited grid. Also prune early: if the board doesn't contain enough of some letter, return <code>false</code> before searching.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>for each cell (r, c):
+    if dfs(r, c, 0, fresh visited grid): return true
+return false
+
+dfs(r, c, i, visited):
+    if i == word.length: return true
+    if out of bounds or visited[r][c] or board[r][c] != word[i]: return false
+    copy visited, mark (r, c)                  // copies a grid at every step
+    return dfs on the 4 neighbours with i + 1
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(m·n · 4^L · m·n) with the grid copies</code> · <strong>Space:</strong> <code>O(L · m·n)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+    bool dfs(vector&lt;vector&lt;char&gt;&gt;&amp; b, const string&amp; w, int r, int c, int i, vector&lt;vector&lt;bool&gt;&gt; seen) {
+        if (i == (int)w.size()) return true;
+        if (r &lt; 0 || c &lt; 0 || r &gt;= (int)b.size() || c &gt;= (int)b[0].size() || seen[r][c] || b[r][c] != w[i]) return false;
+        seen[r][c] = true;  // seen is passed by value: a full copy per call
+        return dfs(b, w, r + 1, c, i + 1, seen) || dfs(b, w, r - 1, c, i + 1, seen) ||
+               dfs(b, w, r, c + 1, i + 1, seen) || dfs(b, w, r, c - 1, i + 1, seen);
+    }
+public:
+    bool exist(vector&lt;vector&lt;char&gt;&gt;&amp; board, string word) {
+        vector&lt;vector&lt;bool&gt;&gt; seen(board.size(), vector&lt;bool&gt;(board[0].size(), false));
+        for (int r = 0; r &lt; (int)board.size(); r++)
+            for (int c = 0; c &lt; (int)board[0].size(); c++)
+                if (dfs(board, word, r, c, 0, seen)) return true;
+        return false;
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>if some letter appears in word more often than on the board: return false
+if word's last letter is rarer on the board than its first: reverse word   // fewer starts
+for each cell: if dfs(r, c, 0): return true
+return false
+
+dfs(r, c, i):
+    if i == word.length: return true
+    if out of bounds or board[r][c] != word[i]: return false
+    tmp = board[r][c], board[r][c] = '#'       // mark used in place
+    found = dfs on the 4 neighbours with i + 1
+    board[r][c] = tmp                          // undo
+    return found
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(m·n · 3^L), with pruning in practice</code> · <strong>Space:</strong> <code>O(L) recursion</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+    bool dfs(vector&lt;vector&lt;char&gt;&gt;&amp; b, const string&amp; w, int r, int c, int i) {
+        if (i == (int)w.size()) return true;
+        if (r &lt; 0 || c &lt; 0 || r &gt;= (int)b.size() || c &gt;= (int)b[0].size() || b[r][c] != w[i]) return false;
+        char tmp = b[r][c];
+        b[r][c] = '#';  // mark used without copying anything
+        bool found = dfs(b, w, r + 1, c, i + 1) || dfs(b, w, r - 1, c, i + 1) ||
+                     dfs(b, w, r, c + 1, i + 1) || dfs(b, w, r, c - 1, i + 1);
+        b[r][c] = tmp;
+        return found;
+    }
+public:
+    bool exist(vector&lt;vector&lt;char&gt;&gt;&amp; board, string word) {
+        unordered_map&lt;char, int&gt; have, need;
+        for (auto&amp; row : board) for (char ch : row) have[ch]++;
+        for (char ch : word) if (++need[ch] &gt; have[ch]) return false;   // impossible: prune
+        if (have[word.back()] &lt; have[word.front()]) reverse(word.begin(), word.end());
+        for (int r = 0; r &lt; (int)board.size(); r++)
+            for (int c = 0; c &lt; (int)board[0].size(); c++)
+                if (dfs(board, word, r, c, 0)) return true;
+        return false;
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/060-maximum-profit-in-job-scheduling.html"><small>Previous</small><span>Maximum Profit in Job Scheduling</span></a><a class="pn next" href="../problems/062-find-minimum-in-rotated-sorted-array.html"><small>Next</small><span>Find Minimum in Rotated Sorted Array</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 843 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

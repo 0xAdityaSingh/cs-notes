@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Implement Min Heap · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 140</p>
+  <h1>Implement Min Heap</h1>
+  <div class="meta"><span class="diff core">Core</span><span class="tag">Heaps</span><span class="tag">Design</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/140-implement-min-heap.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Implement a <code>MinHeap</code> of integers that supports:</p>
+<ul>
+<li><code>push(x)</code>: insert <code>x</code>.</li>
+<li><code>pop()</code>: remove the smallest element.</li>
+<li><code>top()</code>: return the smallest element without removing it.</li>
+<li><code>size()</code>: return the number of elements.</li>
+</ul>
+<p><code>pop</code> and <code>top</code> are only called on a non-empty heap. Don't use <code>std::priority_queue</code>.</p></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>push(5)</code>, <code>push(3)</code>, <code>push(8)</code>, <code>top()</code>, <code>pop()</code>, <code>top()</code><br />
+<strong>Output:</strong> <code>3, 5</code><br />
+<strong>Explanation:</strong> After removing 3, the smallest is 5.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>push(2)</code>, <code>push(2)</code>, <code>pop()</code>, <code>top()</code>, <code>size()</code><br />
+<strong>Output:</strong> <code>2, 1</code><br />
+<strong>Explanation:</strong> Duplicates are kept.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>push(-1)</code>, <code>top()</code>, <code>pop()</code>, <code>size()</code><br />
+<strong>Output:</strong> <code>-1, 0</code><br />
+<strong>Explanation:</strong> Back to empty.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>-10^9 &lt;= x &lt;= 10^9</code></li>
+<li>At most <code>10^5</code> operations.</li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>An unsorted array gives O(1) <code>push</code>, but <code>top</code> and <code>pop</code> then scan everything for the minimum.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Store a <strong>complete binary tree in an array</strong>: children of <code>i</code> are <code>2i+1</code> and <code>2i+2</code>. <code>push</code> appends and <strong>sifts up</strong>; <code>pop</code> moves the last element to the root and <strong>sifts down</strong>.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>data = []
+push(x): append x
+top():   return min(data)                 // O(n) scan
+pop():   find the index of the minimum, swap it with the last element, remove last
+size():  return data.size
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>push O(1), top/pop O(n)</code> · <strong>Space:</strong> <code>O(n)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class MinHeap {
+    vector&lt;int&gt; data;
+    int minIndex() { return min_element(data.begin(), data.end()) - data.begin(); }  // linear scan
+public:
+    void push(int x) { data.push_back(x); }
+    int top() { return data[minIndex()]; }
+    void pop() { swap(data[minIndex()], data.back()); data.pop_back(); }
+    int size() { return data.size(); }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>push(x): a.append(x); i = last
+    while i &gt; 0 and a[parent(i)] &gt; a[i]: swap; i = parent(i)        // sift up
+pop():   a[0] = a.last; remove last; i = 0
+    while a child is smaller: swap with the smaller child; move down  // sift down
+top():   return a[0]
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>push/pop O(log n), top O(1)</code> · <strong>Space:</strong> <code>O(n)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class MinHeap {
+    vector&lt;int&gt; a;
+public:
+    void push(int x) {
+        a.push_back(x);
+        int i = a.size() - 1;
+        while (i &gt; 0 &amp;&amp; a[(i - 1) / 2] &gt; a[i]) {  // sift up
+            swap(a[(i - 1) / 2], a[i]);
+            i = (i - 1) / 2;
+        }
+    }
+    int top() { return a[0]; }
+    void pop() {
+        a[0] = a.back();
+        a.pop_back();
+        int i = 0, n = a.size();
+        while (true) {                            // sift down
+            int l = 2 * i + 1, r = 2 * i + 2, m = i;
+            if (l &lt; n &amp;&amp; a[l] &lt; a[m]) m = l;
+            if (r &lt; n &amp;&amp; a[r] &lt; a[m]) m = r;
+            if (m == i) break;
+            swap(a[i], a[m]);
+            i = m;
+        }
+    }
+    int size() { return a.size(); }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/139-aggressive-cows.html"><small>Previous</small><span>Aggressive Cows</span></a><a class="pn next" href="../problems/141-rabin-karp-algorithm.html"><small>Next</small><span>Rabin Karp Algorithm</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 843 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

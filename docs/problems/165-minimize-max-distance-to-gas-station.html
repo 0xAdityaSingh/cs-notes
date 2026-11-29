@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minimize Max Distance to Gas Station · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 165</p>
+  <h1>Minimize Max Distance to Gas Station</h1>
+  <div class="meta"><span class="diff pro">Pro</span><span class="tag">Binary Search</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/165-minimize-max-distance-to-gas-station.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Gas stations sit at sorted positions <code>arr</code> on a road. You may add <strong><code>k</code> new stations</strong> anywhere (not necessarily at integer positions).</p>
+<p>Minimise the <strong>maximum distance between adjacent stations</strong> after adding them, and return that distance. Answers within <code>10^-4</code> of the true value are accepted.</p></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>arr = [1, 2, 3, 4, 5]</code>, <code>k = 4</code><br />
+<strong>Output:</strong> <code>0.5</code><br />
+<strong>Explanation:</strong> One new station in the middle of each gap.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>arr = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]</code>, <code>k = 1</code><br />
+<strong>Output:</strong> <code>1.0</code><br />
+<strong>Explanation:</strong> Splitting one gap can't lower the others.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>arr = [1, 13, 17, 23]</code>, <code>k = 5</code><br />
+<strong>Output:</strong> <code>3.0</code><br />
+<strong>Explanation:</strong> Gaps 12, 4, 6 get 3, 1, 1 new stations → pieces 3, 2, 3.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>2 &lt;= arr.length &lt;= 10^5</code></li>
+<li><code>0 &lt;= arr[i] &lt;= 10^9</code>, sorted and distinct</li>
+<li><code>1 &lt;= k &lt;= 10^6</code></li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Placing stations one at a time into the gap whose current piece length is largest works, but costs O(k·n) (or O(k log n) with a heap).</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Binary search on the answer <code>d</code>: a gap of length <code>g</code> needs <code>ceil(g / d) - 1</code> new stations. If the total is <code>&lt;= k</code>, <code>d</code> is achievable, so try smaller.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>added[i] = 0 for every gap i
+repeat k times:
+    pick the gap i with the largest gap[i] / (added[i] + 1)
+    added[i] += 1
+return max over gaps of gap[i] / (added[i] + 1)
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(k·n)</code> · <strong>Space:</strong> <code>O(n)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    double minimiseMaxDistance(vector&lt;int&gt;&amp; arr, int k) {
+        int n = arr.size();
+        vector&lt;int&gt; added(n - 1, 0);
+        for (int s = 0; s &lt; k; s++) {  // give each new station to the worst gap
+            int best = 0;
+            double bestLen = -1;
+            for (int i = 0; i &lt; n - 1; i++) {
+                double len = double(arr[i + 1] - arr[i]) / (added[i] + 1);
+                if (len &gt; bestLen) { bestLen = len; best = i; }
+            }
+            added[best]++;
+        }
+        double ans = 0;
+        for (int i = 0; i &lt; n - 1; i++) ans = max(ans, double(arr[i + 1] - arr[i]) / (added[i] + 1));
+        return ans;
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>lo = 0, hi = largest gap
+while hi - lo &gt; 1e-6:
+    mid = (lo + hi) / 2
+    needed = sum over gaps g of ceil(g / mid) - 1
+    if needed &lt;= k: hi = mid else lo = mid
+return hi
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n log(maxGap / 1e-6))</code> · <strong>Space:</strong> <code>O(1)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+    long long needed(const vector&lt;int&gt;&amp; arr, double d) {
+        long long cnt = 0;
+        for (int i = 0; i + 1 &lt; (int)arr.size(); i++)
+            cnt += (long long)ceil((arr[i + 1] - arr[i]) / d) - 1;  // stations to cut this gap to &lt;= d
+        return cnt;
+    }
+public:
+    double minimiseMaxDistance(vector&lt;int&gt;&amp; arr, int k) {
+        double lo = 0, hi = 0;
+        for (int i = 0; i + 1 &lt; (int)arr.size(); i++) hi = max(hi, double(arr[i + 1] - arr[i]));
+        while (hi - lo &gt; 1e-6) {
+            double mid = (lo + hi) / 2;
+            if (needed(arr, mid) &lt;= k) hi = mid;  // feasible: try smaller
+            else lo = mid;
+        }
+        return hi;
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/164-balanced-paranthesis.html"><small>Previous</small><span>Balanced Parentheses</span></a><a class="pn next" href="../problems/166-power-set.html"><small>Next</small><span>Power Set</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 843 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

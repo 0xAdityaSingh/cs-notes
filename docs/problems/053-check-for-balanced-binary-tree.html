@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check for Balanced Binary Tree · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 53</p>
+  <h1>Check for Balanced Binary Tree</h1>
+  <div class="meta"><span class="diff core">Core</span><span class="tag">Binary Trees</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/053-check-for-balanced-binary-tree.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Given the <code>root</code> of a binary tree, return <code>true</code> if it is <strong>height-balanced</strong>: for <strong>every</strong> node, the heights of its left and right subtrees differ by at most 1.</p></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>root = [3, 9, 20, null, null, 15, 7]</code><br />
+<strong>Output:</strong> <code>true</code><br />
+<img src="../assets/tree-e9e54cc1.svg" alt="tree-e9e54cc1.svg" loading="lazy"></p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>root = [1, 2, 2, 3, 3, null, null, 4, 4]</code><br />
+<strong>Output:</strong> <code>false</code><br />
+<strong>Explanation:</strong> Node 1's left subtree has height 3, its right subtree height 1.<br />
+<img src="../assets/tree-84709535.svg" alt="tree-84709535.svg" loading="lazy"></p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>root = []</code><br />
+<strong>Output:</strong> <code>true</code><br />
+<strong>Explanation:</strong> An empty tree is balanced.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>0 &lt;= number of nodes &lt;= 5000</code></li>
+<li><code>-10^4 &lt;= Node.val &lt;= 10^4</code></li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Write a <code>height(node)</code> function. A tree is balanced if the root's subtrees differ by at most 1 <strong>and</strong> both subtrees are balanced themselves.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>That recomputes heights over and over. Instead, let one post-order DFS return the height, or <strong>-1</strong> as soon as any subtree is unbalanced, and pass the -1 straight up.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>height(node): null -&gt; 0, else 1 + max(height(left), height(right))
+isBalanced(node):
+    if node is null: return true
+    if |height(node.left) - height(node.right)| &gt; 1: return false
+    return isBalanced(node.left) and isBalanced(node.right)
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n²) worst case (skewed tree)</code> · <strong>Space:</strong> <code>O(h) recursion</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">/*
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+*/
+class Solution {
+    int height(TreeNode* node) {
+        return node ? 1 + max(height(node-&gt;left), height(node-&gt;right)) : 0;
+    }
+public:
+    bool isBalanced(TreeNode* root) {
+        if (!root) return true;
+        if (abs(height(root-&gt;left) - height(root-&gt;right)) &gt; 1) return false;  // heights recomputed per node
+        return isBalanced(root-&gt;left) &amp;&amp; isBalanced(root-&gt;right);
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>check(node):          // height of node, or -1 if unbalanced anywhere below
+    if node is null: return 0
+    l = check(node.left);  if l == -1: return -1
+    r = check(node.right); if r == -1: return -1
+    if |l - r| &gt; 1: return -1
+    return 1 + max(l, r)
+return check(root) != -1
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n)</code> · <strong>Space:</strong> <code>O(h) recursion</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">/*
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+*/
+class Solution {
+    int check(TreeNode* node) {
+        if (!node) return 0;
+        int l = check(node-&gt;left);
+        if (l == -1) return -1;
+        int r = check(node-&gt;right);
+        if (r == -1) return -1;
+        if (abs(l - r) &gt; 1) return -1;  // unbalanced: stop early
+        return 1 + max(l, r);
+    }
+public:
+    bool isBalanced(TreeNode* root) { return check(root) != -1; }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/052-valid-anagram.html"><small>Previous</small><span>Valid Anagram</span></a><a class="pn next" href="../problems/054-task-scheduler.html"><small>Next</small><span>Task Scheduler</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 843 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

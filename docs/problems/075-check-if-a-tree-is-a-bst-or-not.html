@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check if a Tree is a BST · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 75</p>
+  <h1>Check if a Tree is a BST</h1>
+  <div class="meta"><span class="diff core">Core</span><span class="tag">Binary Search Trees</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/075-check-if-a-tree-is-a-bst-or-not.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Given the <code>root</code> of a binary tree, return <code>true</code> if it's a <strong>valid binary search tree</strong>:</p>
+<ul>
+<li>every value in a node's left subtree is <strong>strictly less</strong> than the node's value,</li>
+<li>every value in its right subtree is <strong>strictly greater</strong>,</li>
+<li>and both subtrees are BSTs themselves.</li>
+</ul></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>root = [2, 1, 3]</code><br />
+<strong>Output:</strong> <code>true</code><br />
+<img src="../assets/tree-ee27c8ce.svg" alt="tree-ee27c8ce.svg" loading="lazy"></p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>root = [5, 1, 4, null, null, 3, 6]</code><br />
+<strong>Output:</strong> <code>false</code><br />
+<strong>Explanation:</strong> The right child 4 is smaller than the root 5.<br />
+<img src="../assets/tree-959ecf7d.svg" alt="tree-959ecf7d.svg" loading="lazy"></p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>root = [5, 4, 6, null, null, 3, 7]</code><br />
+<strong>Output:</strong> <code>false</code><br />
+<strong>Explanation:</strong> 3 sits in 5's right subtree but is smaller than 5. Checking only parent-child pairs misses this.<br />
+<img src="../assets/tree-5ff1a8ec.svg" alt="tree-5ff1a8ec.svg" loading="lazy"></p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= number of nodes &lt;= 10^4</code></li>
+<li><code>-2^31 &lt;= Node.val &lt;= 2^31 - 1</code></li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Comparing each node only with its direct children isn't enough: a node deep in the right subtree can still be smaller than an ancestor.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Pass down an allowed <strong>range</strong> <code>(low, high)</code>. Going left tightens <code>high</code> to the node's value, going right tightens <code>low</code>. Use <code>long long</code> bounds so <code>INT_MIN</code>/<code>INT_MAX</code> values work.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>valid(node):
+    if node is null: return true
+    if node.left and max(node.left subtree) &gt;= node.val: return false
+    if node.right and min(node.right subtree) &lt;= node.val: return false
+    return valid(node.left) and valid(node.right)
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n²) worst case</code> · <strong>Space:</strong> <code>O(h) recursion</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">/*
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+*/
+class Solution {
+    int maxOf(TreeNode* n) { return n ? max({n-&gt;val, maxOf(n-&gt;left), maxOf(n-&gt;right)}) : INT_MIN; }
+    int minOf(TreeNode* n) { return n ? min({n-&gt;val, minOf(n-&gt;left), minOf(n-&gt;right)}) : INT_MAX; }
+public:
+    bool isValidBST(TreeNode* root) {
+        if (!root) return true;
+        if (root-&gt;left &amp;&amp; maxOf(root-&gt;left) &gt;= root-&gt;val) return false;    // rescans whole subtree
+        if (root-&gt;right &amp;&amp; minOf(root-&gt;right) &lt;= root-&gt;val) return false;
+        return isValidBST(root-&gt;left) &amp;&amp; isValidBST(root-&gt;right);
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>check(node, low, high):
+    if node is null: return true
+    if not (low &lt; node.val &lt; high): return false
+    return check(node.left, low, node.val) and check(node.right, node.val, high)
+return check(root, -infinity, +infinity)
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n)</code> · <strong>Space:</strong> <code>O(h) recursion</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">/*
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+*/
+class Solution {
+    bool check(TreeNode* node, long long low, long long high) {
+        if (!node) return true;
+        if (node-&gt;val &lt;= low || node-&gt;val &gt;= high) return false;
+        return check(node-&gt;left, low, node-&gt;val) &amp;&amp; check(node-&gt;right, node-&gt;val, high);
+    }
+public:
+    bool isValidBST(TreeNode* root) { return check(root, LLONG_MIN, LLONG_MAX); }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/074-meeting-rooms-ii.html"><small>Previous</small><span>Meeting Rooms II</span></a><a class="pn next" href="../problems/076-n-queen.html"><small>Next</small><span>N-Queens</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 843 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

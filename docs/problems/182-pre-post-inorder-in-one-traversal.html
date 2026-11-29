@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pre, Post, Inorder in One Traversal · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 182</p>
+  <h1>Pre, Post, Inorder in One Traversal</h1>
+  <div class="meta"><span class="diff core">Core</span><span class="tag">Binary Trees</span><span class="tag">Stack &amp; Queues</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/182-pre-post-inorder-in-one-traversal.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Given the <code>root</code> of a binary tree, return <code>[inorder, preorder, postorder]</code>, all three traversals, computed in a <strong>single pass</strong> over the tree.</p></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>root = [1, 2, 3, 4, 5, 6, 7]</code><br />
+<strong>Output:</strong> in <code>[4,2,5,1,6,3,7]</code>, pre <code>[1,2,4,5,3,6,7]</code>, post <code>[4,5,2,6,7,3,1]</code><br />
+<img src="../assets/tree-01ff6e03.svg" alt="tree-01ff6e03.svg" loading="lazy"></p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>root = [1, null, 2]</code><br />
+<strong>Output:</strong> in <code>[1,2]</code>, pre <code>[1,2]</code>, post <code>[2,1]</code></p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>root = []</code><br />
+<strong>Output:</strong> <code>[[], [], []]</code><br />
+<strong>Explanation:</strong> Empty tree.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>0 &lt;= number of nodes &lt;= 10^5</code></li>
+<li><code>-10^5 &lt;= Node.val &lt;= 10^5</code></li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Three separate traversals visit every node three times; the question is whether one walk can produce all three orders.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Push <code>(node, state)</code> on a stack. State 1: record <strong>pre</strong>, push the left child. State 2: record <strong>in</strong>, push the right child. State 3: record <strong>post</strong> and pop. Each node passes through all three states once.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>in   = recursive inorder(root)
+pre  = recursive preorder(root)
+post = recursive postorder(root)
+return [in, pre, post]
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n) (three passes)</code> · <strong>Space:</strong> <code>O(h) recursion</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">/*
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+*/
+class Solution {
+    void in(TreeNode* n, vector&lt;int&gt;&amp; o) { if (!n) return; in(n-&gt;left, o); o.push_back(n-&gt;val); in(n-&gt;right, o); }
+    void pre(TreeNode* n, vector&lt;int&gt;&amp; o) { if (!n) return; o.push_back(n-&gt;val); pre(n-&gt;left, o); pre(n-&gt;right, o); }
+    void post(TreeNode* n, vector&lt;int&gt;&amp; o) { if (!n) return; post(n-&gt;left, o); post(n-&gt;right, o); o.push_back(n-&gt;val); }
+public:
+    vector&lt;vector&lt;int&gt;&gt; treeTraversal(TreeNode* root) {
+        vector&lt;vector&lt;int&gt;&gt; res(3);
+        in(root, res[0]); pre(root, res[1]); post(root, res[2]);  // three separate walks
+        return res;
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>stack = [(root, 1)]
+while stack:
+    (node, s) = stack.top
+    if s == 1: pre.append(node); top.s = 2; push (node.left, 1) if any
+    elif s == 2: in.append(node); top.s = 3; push (node.right, 1) if any
+    else: post.append(node); pop
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n) (one pass)</code> · <strong>Space:</strong> <code>O(h)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">/*
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+*/
+class Solution {
+public:
+    vector&lt;vector&lt;int&gt;&gt; treeTraversal(TreeNode* root) {
+        vector&lt;int&gt; in, pre, post;
+        stack&lt;pair&lt;TreeNode*, int&gt;&gt; st;
+        if (root) st.push({root, 1});
+        while (!st.empty()) {
+            auto&amp; [node, state] = st.top();
+            if (state == 1) {
+                pre.push_back(node-&gt;val); state = 2;
+                if (node-&gt;left) st.push({node-&gt;left, 1});
+            } else if (state == 2) {
+                in.push_back(node-&gt;val); state = 3;
+                if (node-&gt;right) st.push({node-&gt;right, 1});
+            } else {
+                post.push_back(node-&gt;val); st.pop();
+            }
+        }
+        return {in, pre, post};
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/181-traversal-techniques.html"><small>Previous</small><span>Traversal Techniques</span></a><a class="pn next" href="../problems/183-delete-node-in-a-linked-list-o-1.html"><small>Next</small><span>Delete Node in a Linked List O(1)</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 843 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

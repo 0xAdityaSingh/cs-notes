@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Print the Matrix in Spiral Manner · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 107</p>
+  <h1>Print the Matrix in Spiral Manner</h1>
+  <div class="meta"><span class="diff core">Core</span><span class="tag">Arrays</span><span class="tag">Matrix</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/107-print-the-matrix-in-spiral-manner.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Given an <code>m x n</code> matrix, return all its elements in <strong>spiral order</strong>: along the top row left to right, down the right column, back along the bottom row, up the left column, then repeat inward.</p></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>matrix = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]</code><br />
+<strong>Output:</strong> <code>[1, 2, 3, 6, 9, 8, 7, 4, 5]</code></p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>matrix = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]]</code><br />
+<strong>Output:</strong> <code>[1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]</code></p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>matrix = [[7]]</code><br />
+<strong>Output:</strong> <code>[7]</code><br />
+<strong>Explanation:</strong> A single cell.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= m, n &lt;= 10</code></li>
+<li><code>-100 &lt;= matrix[i][j] &lt;= 100</code></li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>You can simulate walking: move in the current direction and turn right whenever the next cell is outside the matrix or already visited.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Avoid the visited grid by tracking four boundaries <code>top</code>, <code>bottom</code>, <code>left</code>, <code>right</code>. Walk one side, then move that boundary inward; check the boundaries before walking the bottom row and left column so single rows or columns aren't repeated.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>visited = m x n false
+dir = right; (r, c) = (0, 0)
+repeat m * n times:
+    output matrix[r][c], visited[r][c] = true
+    (nr, nc) = next cell in dir
+    if (nr, nc) is outside or visited: turn right, recompute (nr, nc)
+    (r, c) = (nr, nc)
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(m·n)</code> · <strong>Space:</strong> <code>O(m·n) visited grid</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    vector&lt;int&gt; spiralOrder(vector&lt;vector&lt;int&gt;&gt;&amp; matrix) {
+        int m = matrix.size(), n = matrix[0].size();
+        vector&lt;vector&lt;bool&gt;&gt; visited(m, vector&lt;bool&gt;(n, false));
+        int dr[] = {0, 1, 0, -1}, dc[] = {1, 0, -1, 0};  // right, down, left, up
+        vector&lt;int&gt; out;
+        int r = 0, c = 0, d = 0;
+        for (int step = 0; step &lt; m * n; step++) {
+            out.push_back(matrix[r][c]);
+            visited[r][c] = true;
+            int nr = r + dr[d], nc = c + dc[d];
+            if (nr &lt; 0 || nr &gt;= m || nc &lt; 0 || nc &gt;= n || visited[nr][nc]) {
+                d = (d + 1) % 4;  // turn right
+                nr = r + dr[d]; nc = c + dc[d];
+            }
+            r = nr; c = nc;
+        }
+        return out;
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>top = 0, bottom = m-1, left = 0, right = n-1
+while top &lt;= bottom and left &lt;= right:
+    for c in left..right: out matrix[top][c];        top += 1
+    for r in top..bottom: out matrix[r][right];      right -= 1
+    if top &lt;= bottom:
+        for c in right..left: out matrix[bottom][c]; bottom -= 1
+    if left &lt;= right:
+        for r in bottom..top: out matrix[r][left];   left += 1
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(m·n)</code> · <strong>Space:</strong> <code>O(1) extra</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    vector&lt;int&gt; spiralOrder(vector&lt;vector&lt;int&gt;&gt;&amp; matrix) {
+        int top = 0, bottom = matrix.size() - 1, left = 0, right = matrix[0].size() - 1;
+        vector&lt;int&gt; out;
+        while (top &lt;= bottom &amp;&amp; left &lt;= right) {
+            for (int c = left; c &lt;= right; c++) out.push_back(matrix[top][c]);
+            top++;
+            for (int r = top; r &lt;= bottom; r++) out.push_back(matrix[r][right]);
+            right--;
+            if (top &lt;= bottom) {  // a row is still left
+                for (int c = right; c &gt;= left; c--) out.push_back(matrix[bottom][c]);
+                bottom--;
+            }
+            if (left &lt;= right) {  // a column is still left
+                for (int r = bottom; r &gt;= top; r--) out.push_back(matrix[r][left]);
+                left++;
+            }
+        }
+        return out;
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/106-longest-repeating-character-replacement.html"><small>Previous</small><span>Longest Repeating Character Replacement</span></a><a class="pn next" href="../problems/108-longest-increasing-path-in-a-matrix.html"><small>Next</small><span>Longest Increasing Path in a Matrix</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 843 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

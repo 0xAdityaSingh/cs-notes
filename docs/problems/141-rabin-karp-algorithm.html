@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rabin Karp Algorithm · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 141</p>
+  <h1>Rabin Karp Algorithm</h1>
+  <div class="meta"><span class="diff pro">Pro</span><span class="tag">Strings</span><span class="tag">Hashing</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/141-rabin-karp-algorithm.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Given a text <code>txt</code> and a pattern <code>pat</code>, return the <strong>0-based starting indices</strong> of every occurrence of <code>pat</code> in <code>txt</code>, in increasing order.</p>
+<ul>
+<li>Occurrences may overlap.</li>
+<li>Use the <strong>Rabin-Karp</strong> idea: compare rolling hashes, and check characters only when the hashes match.</li>
+</ul></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>pat = "aba"</code>, <code>txt = "abababa"</code><br />
+<strong>Output:</strong> <code>[0, 2, 4]</code><br />
+<strong>Explanation:</strong> Overlapping matches are all reported.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>pat = "ab"</code>, <code>txt = "xyz"</code><br />
+<strong>Output:</strong> <code>[]</code><br />
+<strong>Explanation:</strong> The pattern never appears.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>pat = "aaa"</code>, <code>txt = "aaaa"</code><br />
+<strong>Output:</strong> <code>[0, 1]</code></p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= pat.length, txt.length &lt;= 10^5</code></li>
+<li>Lowercase English letters only.</li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Comparing the pattern at every position costs O(n·m). Can you rule out most positions in O(1)?</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Keep a <strong>rolling hash</strong> of the current window: drop the leftmost character's contribution, shift, add the new character. Only when the window hash equals the pattern hash do you compare characters.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>result = []
+for i from 0 to n - m:
+    if txt[i .. i+m-1] == pat: result.append(i)
+return result
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n·m)</code> · <strong>Space:</strong> <code>O(1)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    vector&lt;int&gt; search(string pat, string txt) {
+        int n = txt.size(), m = pat.size();
+        vector&lt;int&gt; result;
+        for (int i = 0; i + m &lt;= n; i++)
+            if (txt.compare(i, m, pat) == 0) result.push_back(i);  // full compare at every position
+        return result;
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>B = 256, MOD = large prime
+hp = hash(pat), hw = hash(txt[0..m-1]), high = B^(m-1) mod MOD
+for i from 0 to n - m:
+    if hp == hw and txt[i..i+m-1] == pat: result.append(i)
+    if i + m &lt; n:
+        hw = ((hw - txt[i]·high)·B + txt[i+m]) mod MOD
+return result
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n + m) expected</code> · <strong>Space:</strong> <code>O(1)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    vector&lt;int&gt; search(string pat, string txt) {
+        const long long B = 256, MOD = 1000000007LL;
+        int n = txt.size(), m = pat.size();
+        vector&lt;int&gt; result;
+        if (m &gt; n) return result;
+        long long hp = 0, hw = 0, high = 1;
+        for (int i = 0; i &lt; m - 1; i++) high = high * B % MOD;
+        for (int i = 0; i &lt; m; i++) {
+            hp = (hp * B + pat[i]) % MOD;
+            hw = (hw * B + txt[i]) % MOD;
+        }
+        for (int i = 0; i + m &lt;= n; i++) {
+            if (hp == hw &amp;&amp; txt.compare(i, m, pat) == 0) result.push_back(i);  // verify on hash match
+            if (i + m &lt; n) {
+                hw = (hw - txt[i] * high % MOD + MOD) % MOD;  // drop the left character
+                hw = (hw * B + txt[i + m]) % MOD;             // add the new right character
+            }
+        }
+        return result;
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/140-implement-min-heap.html"><small>Previous</small><span>Implement Min Heap</span></a><a class="pn next" href="../problems/142-largest-bst-in-binary-tree.html"><small>Next</small><span>Largest BST in Binary Tree</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 843 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

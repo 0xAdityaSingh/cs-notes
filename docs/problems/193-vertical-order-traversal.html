@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vertical Order Traversal · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 193</p>
+  <h1>Vertical Order Traversal</h1>
+  <div class="meta"><span class="diff pro">Pro</span><span class="tag">Binary Trees</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/193-vertical-order-traversal.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Given the <code>root</code> of a binary tree, the root is at row 0, column 0; a node at <code>(row, col)</code> has its left child at <code>(row + 1, col - 1)</code> and right child at <code>(row + 1, col + 1)</code>.</p>
+<ul>
+<li>Return the node values <strong>column by column, left to right</strong>.</li>
+<li>Within a column, order by row (top to bottom); nodes at the same row and column are ordered by <strong>value</strong>.</li>
+</ul></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>root = [3, 9, 20, null, null, 15, 7]</code><br />
+<strong>Output:</strong> <code>[[9], [3, 15], [20], [7]]</code><br />
+<img src="../assets/tree-e9e54cc1.svg" alt="tree-e9e54cc1.svg" loading="lazy"></p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>root = [1, 2, 3, 4, 6, 5, 7]</code><br />
+<strong>Output:</strong> <code>[[4], [2], [1, 5, 6], [3], [7]]</code><br />
+<strong>Explanation:</strong> <code>5</code> and <code>6</code> share row 2, column 0, so they're sorted by value.<br />
+<img src="../assets/tree-b73e40c1.svg" alt="tree-b73e40c1.svg" loading="lazy"></p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>root = [1]</code><br />
+<strong>Output:</strong> <code>[[1]]</code></p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= number of nodes &lt;= 1000</code></li>
+<li><code>0 &lt;= Node.val &lt;= 1000</code></li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Give every node its <code>(col, row)</code> coordinates with any traversal.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Collect <code>(col, row, val)</code> triples and sort them; consecutive triples with the same <code>col</code> form one output column.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>find minCol and maxCol with a traversal
+for col from minCol to maxCol:
+    traverse the whole tree, collecting (row, val) of nodes in this column
+    sort the collected pairs, append their values as one column
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(w · n + n log n), w = number of columns</code> · <strong>Space:</strong> <code>O(n)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">/*
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+*/
+class Solution {
+    void bounds(TreeNode* n, int c, int&amp; lo, int&amp; hi) {
+        if (!n) return;
+        lo = min(lo, c); hi = max(hi, c);
+        bounds(n-&gt;left, c - 1, lo, hi); bounds(n-&gt;right, c + 1, lo, hi);
+    }
+    void collect(TreeNode* n, int r, int c, int want, vector&lt;pair&lt;int, int&gt;&gt;&amp; out) {
+        if (!n) return;
+        if (c == want) out.push_back({r, n-&gt;val});
+        collect(n-&gt;left, r + 1, c - 1, want, out); collect(n-&gt;right, r + 1, c + 1, want, out);
+    }
+public:
+    vector&lt;vector&lt;int&gt;&gt; verticalTraversal(TreeNode* root) {
+        int lo = 0, hi = 0;
+        bounds(root, 0, lo, hi);
+        vector&lt;vector&lt;int&gt;&gt; result;
+        for (int col = lo; col &lt;= hi; col++) {  // one full traversal per column
+            vector&lt;pair&lt;int, int&gt;&gt; cells;
+            collect(root, 0, 0, col, cells);
+            sort(cells.begin(), cells.end());
+            vector&lt;int&gt; column;
+            for (auto&amp; [r, v] : cells) column.push_back(v);
+            result.push_back(column);
+        }
+        return result;
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>triples = []
+DFS(node, row, col): append (col, row, val); recurse on children
+sort triples
+group consecutive triples by col into output columns
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n log n)</code> · <strong>Space:</strong> <code>O(n)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">/*
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+*/
+class Solution {
+    void dfs(TreeNode* n, int r, int c, vector&lt;tuple&lt;int, int, int&gt;&gt;&amp; cells) {
+        if (!n) return;
+        cells.push_back({c, r, n-&gt;val});
+        dfs(n-&gt;left, r + 1, c - 1, cells);
+        dfs(n-&gt;right, r + 1, c + 1, cells);
+    }
+public:
+    vector&lt;vector&lt;int&gt;&gt; verticalTraversal(TreeNode* root) {
+        vector&lt;tuple&lt;int, int, int&gt;&gt; cells;  // {col, row, val}
+        dfs(root, 0, 0, cells);
+        sort(cells.begin(), cells.end());  // col, then row, then value
+        vector&lt;vector&lt;int&gt;&gt; result;
+        int prevCol = INT_MIN;
+        for (auto&amp; [c, r, v] : cells) {
+            if (c != prevCol) { result.push_back({}); prevCol = c; }
+            result.back().push_back(v);
+        }
+        return result;
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/192-detect-a-cycle-in-a-directed-graph.html"><small>Previous</small><span>Detect a Cycle in a Directed Graph</span></a><a class="pn next" href="../problems/194-next-smaller-element.html"><small>Next</small><span>Next Smaller Element</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 843 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

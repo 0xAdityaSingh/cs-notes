@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Best Time to Buy and Sell Stock III · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 159</p>
+  <h1>Best Time to Buy and Sell Stock III</h1>
+  <div class="meta"><span class="diff pro">Pro</span><span class="tag">Dynamic Programming</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/159-best-time-to-buy-and-sell-stock-iii.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Given <code>prices[i]</code>, the price of a stock on day <code>i</code>, return the maximum profit with <strong>at most two transactions</strong>.</p>
+<ul>
+<li>A transaction is one buy followed by one sell.</li>
+<li>You can't hold more than one share: sell before buying again.</li>
+</ul></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>prices = [3, 3, 5, 0, 0, 3, 1, 4]</code><br />
+<strong>Output:</strong> <code>6</code><br />
+<strong>Explanation:</strong> Buy at 0, sell at 3 (+3); buy at 1, sell at 4 (+3).</p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>prices = [1, 2, 3, 4, 5]</code><br />
+<strong>Output:</strong> <code>4</code><br />
+<strong>Explanation:</strong> One transaction is best: buy at 1, sell at 5.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>prices = [7, 6, 4, 3, 1]</code><br />
+<strong>Output:</strong> <code>0</code><br />
+<strong>Explanation:</strong> Prices only fall; make no transaction.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= prices.length &lt;= 10^5</code></li>
+<li><code>0 &lt;= prices[i] &lt;= 10^5</code></li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Two non-overlapping transactions = pick a split day; the best single trade on the left plus the best single trade on the right.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Track four running values in one pass: best balance after the 1st buy, 1st sell, 2nd buy, 2nd sell. Each depends only on the previous one.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>best = 0
+for split from 0 to n-1:
+    left  = best single trade within prices[0 .. split]
+    right = best single trade within prices[split .. n-1]
+    best = max(best, left + right)
+return best
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n²)</code> · <strong>Space:</strong> <code>O(1)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+    int oneTrade(const vector&lt;int&gt;&amp; p, int lo, int hi) {  // best single trade in [lo, hi]
+        int minP = INT_MAX, best = 0;
+        for (int i = lo; i &lt;= hi; i++) {
+            minP = min(minP, p[i]);
+            best = max(best, p[i] - minP);
+        }
+        return best;
+    }
+public:
+    int maxProfit(vector&lt;int&gt;&amp; prices) {
+        int n = prices.size(), best = 0;
+        for (int split = 0; split &lt; n; split++)  // try every split day
+            best = max(best, oneTrade(prices, 0, split) + oneTrade(prices, split, n - 1));
+        return best;
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>buy1 = buy2 = -infinity, sell1 = sell2 = 0
+for p in prices:
+    buy1  = max(buy1, -p)
+    sell1 = max(sell1, buy1 + p)
+    buy2  = max(buy2, sell1 - p)
+    sell2 = max(sell2, buy2 + p)
+return sell2
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n)</code> · <strong>Space:</strong> <code>O(1)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    int maxProfit(vector&lt;int&gt;&amp; prices) {
+        int buy1 = INT_MIN, sell1 = 0, buy2 = INT_MIN, sell2 = 0;
+        for (int p : prices) {
+            buy1 = max(buy1, -p);           // best balance holding the 1st share
+            sell1 = max(sell1, buy1 + p);   // after the 1st sale
+            buy2 = max(buy2, sell1 - p);    // holding the 2nd share
+            sell2 = max(sell2, buy2 + p);   // after the 2nd sale
+        }
+        return sell2;
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/158-implement-max-heap.html"><small>Previous</small><span>Implement Max Heap</span></a><a class="pn next" href="../problems/160-job-sequencing-problem.html"><small>Next</small><span>Job Sequencing Problem</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 843 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

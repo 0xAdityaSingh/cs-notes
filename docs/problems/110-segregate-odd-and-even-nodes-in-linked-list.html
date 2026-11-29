@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Segregate Odd and Even Nodes in Linked List · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 110</p>
+  <h1>Segregate Odd and Even Nodes in Linked List</h1>
+  <div class="meta"><span class="diff core">Core</span><span class="tag">Linked List</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/110-segregate-odd-and-even-nodes-in-linked-list.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Given the <code>head</code> of a singly linked list, put all nodes at <strong>odd positions</strong> (1st, 3rd, 5th, ...) first, followed by all nodes at <strong>even positions</strong>, and return the new head.</p>
+<ul>
+<li>Positions are counted from 1; they refer to node order, not values.</li>
+<li>Keep the relative order within each group.</li>
+</ul></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>head = 1 -&gt; 2 -&gt; 3 -&gt; 4 -&gt; 5</code><br />
+<strong>Output:</strong> <code>1 -&gt; 3 -&gt; 5 -&gt; 2 -&gt; 4</code></p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>head = 2 -&gt; 1 -&gt; 3 -&gt; 5 -&gt; 6 -&gt; 4 -&gt; 7</code><br />
+<strong>Output:</strong> <code>2 -&gt; 3 -&gt; 6 -&gt; 7 -&gt; 1 -&gt; 5 -&gt; 4</code><br />
+<strong>Explanation:</strong> Positions 1, 3, 5, 7 hold <code>2, 3, 6, 7</code>.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>head = []</code><br />
+<strong>Output:</strong> <code>[]</code><br />
+<strong>Explanation:</strong> Empty list.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>0 &lt;= number of nodes &lt;= 10^4</code></li>
+<li><code>-10^6 &lt;= Node.val &lt;= 10^6</code></li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Copying values into an array, reordering, and writing them back is easy but uses O(n) extra space.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Keep two chains while walking the list once: <code>odd</code> and <code>even</code>. Link <code>odd.next = even.next</code>, then <code>even.next = odd.next</code>, advancing both; finally attach the even chain's head after the last odd node.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>vals = values in list order
+reordered = vals at even indices (0, 2, ...) then vals at odd indices
+write reordered back into the nodes in order
+return head
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n)</code> · <strong>Space:</strong> <code>O(n)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">/*
+struct ListNode {
+    int val;
+    ListNode* next;
+    ListNode(int x) : val(x), next(nullptr) {}
+};
+*/
+class Solution {
+public:
+    ListNode* oddEvenList(ListNode* head) {
+        vector&lt;int&gt; vals;
+        for (ListNode* p = head; p; p = p-&gt;next) vals.push_back(p-&gt;val);
+        vector&lt;int&gt; reordered;
+        for (size_t i = 0; i &lt; vals.size(); i += 2) reordered.push_back(vals[i]);  // positions 1, 3, 5...
+        for (size_t i = 1; i &lt; vals.size(); i += 2) reordered.push_back(vals[i]);  // positions 2, 4, 6...
+        size_t i = 0;
+        for (ListNode* p = head; p; p = p-&gt;next) p-&gt;val = reordered[i++];  // rewrites values, not links
+        return head;
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>if head is null: return null
+odd = head, even = head.next, evenHead = even
+while even != null and even.next != null:
+    odd.next = even.next;  odd = odd.next
+    even.next = odd.next;  even = even.next
+odd.next = evenHead
+return head
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n)</code> · <strong>Space:</strong> <code>O(1)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">/*
+struct ListNode {
+    int val;
+    ListNode* next;
+    ListNode(int x) : val(x), next(nullptr) {}
+};
+*/
+class Solution {
+public:
+    ListNode* oddEvenList(ListNode* head) {
+        if (!head) return nullptr;
+        ListNode *odd = head, *even = head-&gt;next, *evenHead = even;
+        while (even &amp;&amp; even-&gt;next) {
+            odd-&gt;next = even-&gt;next;  // skip over the even node
+            odd = odd-&gt;next;
+            even-&gt;next = odd-&gt;next;
+            even = even-&gt;next;
+        }
+        odd-&gt;next = evenHead;  // odd chain, then even chain
+        return head;
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/109-dijkstras-algorithm.html"><small>Previous</small><span>Dijkstra&#x27;s Algorithm</span></a><a class="pn next" href="../problems/111-combination-sum-ii.html"><small>Next</small><span>Combination Sum II</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 843 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

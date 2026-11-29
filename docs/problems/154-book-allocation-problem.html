@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book Allocation Problem · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 154</p>
+  <h1>Book Allocation Problem</h1>
+  <div class="meta"><span class="diff pro">Pro</span><span class="tag">Binary Search</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/154-book-allocation-problem.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p><code>arr[i]</code> is the number of pages in book <code>i</code>. Allocate the books to <code>m</code> students so that:</p>
+<ul>
+<li>every student gets at least one book,</li>
+<li>each student gets a <strong>contiguous</strong> block of books,</li>
+<li>every book goes to exactly one student.</li>
+</ul>
+<p>Return the <strong>minimum possible value of the largest number of pages</strong> any student gets. If it's impossible (<code>m &gt; n</code>), return <code>-1</code>.</p></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>arr = [12, 34, 67, 90]</code>, <code>m = 2</code><br />
+<strong>Output:</strong> <code>113</code><br />
+<strong>Explanation:</strong> Split <code>[12, 34, 67] | [90]</code> gives 113 and 90; no split does better.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>arr = [25, 46, 28, 49, 24]</code>, <code>m = 4</code><br />
+<strong>Output:</strong> <code>71</code><br />
+<strong>Explanation:</strong> <code>[25, 46] | [28] | [49] | [24]</code>.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>arr = [10, 20]</code>, <code>m = 3</code><br />
+<strong>Output:</strong> <code>-1</code><br />
+<strong>Explanation:</strong> Three students can't each get a book.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= n, m &lt;= 10^5</code></li>
+<li><code>1 &lt;= arr[i] &lt;= 10^6</code></li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>For a fixed limit <code>L</code>, you can greedily check whether <code>m</code> students suffice: give books to a student until the next one would exceed <code>L</code>. Trying every <code>L</code> from <code>max(arr)</code> to <code>sum(arr)</code> works but is slow.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Feasibility is <strong>monotonic</strong>: if limit <code>L</code> works, any bigger limit works too. <strong>Binary search</strong> on <code>L</code> between <code>max(arr)</code> and <code>sum(arr)</code>.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>if m &gt; n: return -1
+for L from max(arr) to sum(arr):
+    if studentsNeeded(L) &lt;= m: return L
+
+studentsNeeded(L): greedy count of contiguous blocks with sum &lt;= L
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O((sum - max) · n)</code> · <strong>Space:</strong> <code>O(1)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+    int studentsNeeded(const vector&lt;int&gt;&amp; arr, long long limit) {
+        int students = 1;
+        long long pages = 0;
+        for (int x : arr) {
+            if (pages + x &gt; limit) { students++; pages = x; }
+            else pages += x;
+        }
+        return students;
+    }
+public:
+    int findPages(vector&lt;int&gt;&amp; arr, int m) {
+        if (m &gt; (int)arr.size()) return -1;
+        long long lo = *max_element(arr.begin(), arr.end()), hi = accumulate(arr.begin(), arr.end(), 0LL);
+        for (long long L = lo; L &lt;= hi; L++)  // try every limit in order
+            if (studentsNeeded(arr, L) &lt;= m) return (int)L;
+        return -1;
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>if m &gt; n: return -1
+lo = max(arr), hi = sum(arr)
+while lo &lt; hi:
+    mid = (lo + hi) / 2
+    if studentsNeeded(mid) &lt;= m: hi = mid      // feasible: try smaller
+    else: lo = mid + 1
+return lo
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n · log(sum))</code> · <strong>Space:</strong> <code>O(1)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+    int studentsNeeded(const vector&lt;int&gt;&amp; arr, long long limit) {
+        int students = 1;
+        long long pages = 0;
+        for (int x : arr) {
+            if (pages + x &gt; limit) { students++; pages = x; }
+            else pages += x;
+        }
+        return students;
+    }
+public:
+    int findPages(vector&lt;int&gt;&amp; arr, int m) {
+        if (m &gt; (int)arr.size()) return -1;
+        long long lo = *max_element(arr.begin(), arr.end()), hi = accumulate(arr.begin(), arr.end(), 0LL);
+        while (lo &lt; hi) {
+            long long mid = lo + (hi - lo) / 2;
+            if (studentsNeeded(arr, mid) &lt;= m) hi = mid;  // feasible: look for a smaller limit
+            else lo = mid + 1;
+        }
+        return (int)lo;
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/153-generate-parentheses.html"><small>Previous</small><span>Generate Parentheses</span></a><a class="pn next" href="../problems/155-implement-stack-using-queue.html"><small>Next</small><span>Implement Stack using Queue</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 843 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

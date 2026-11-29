@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Best Time to Buy and Sell Stock II · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 151</p>
+  <h1>Best Time to Buy and Sell Stock II</h1>
+  <div class="meta"><span class="diff core">Core</span><span class="tag">Dynamic Programming</span><span class="tag">Greedy Algorithms</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/151-best-time-to-buy-and-sell-stock-ii.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Given <code>prices</code> where <code>prices[i]</code> is the stock price on day <code>i</code>, return the <strong>maximum profit</strong>. You may complete as many transactions as you like, but you can hold <strong>at most one share</strong> at a time (sell before buying again). Buying and selling on the same day is allowed.</p></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>prices = [7, 1, 5, 3, 6, 4]</code><br />
+<strong>Output:</strong> <code>7</code><br />
+<strong>Explanation:</strong> Buy at 1, sell at 5 (+4); buy at 3, sell at 6 (+3).</p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>prices = [1, 2, 3, 4, 5]</code><br />
+<strong>Output:</strong> <code>4</code><br />
+<strong>Explanation:</strong> Buy at 1, sell at 5, or take every daily gain: same total.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>prices = [7, 6, 4, 3, 1]</code><br />
+<strong>Output:</strong> <code>0</code><br />
+<strong>Explanation:</strong> Prices only fall, so don't trade.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= prices.length &lt;= 3 * 10^4</code></li>
+<li><code>0 &lt;= prices[i] &lt;= 10^4</code></li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>On each day you either hold a share or you don't, and you choose to trade or wait. Exploring every choice is exponential.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Any rising stretch's total gain equals the sum of its day-to-day rises. So just add every positive <code>prices[i] - prices[i-1]</code>.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>best(i, holding):
+    if i == n: return 0
+    wait = best(i+1, holding)
+    if holding: trade = prices[i] + best(i+1, false)    // sell
+    else:       trade = -prices[i] + best(i+1, true)    // buy
+    return max(wait, trade)
+return best(0, false)
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(2^n)</code> · <strong>Space:</strong> <code>O(n) recursion</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+    int best(const vector&lt;int&gt;&amp; p, int i, bool holding) {
+        if (i == (int)p.size()) return 0;
+        int wait = best(p, i + 1, holding);
+        int trade = holding ? p[i] + best(p, i + 1, false)    // sell today
+                            : -p[i] + best(p, i + 1, true);   // buy today
+        return max(wait, trade);
+    }
+public:
+    int maxProfit(vector&lt;int&gt;&amp; prices) { return best(prices, 0, false); }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>profit = 0
+for i from 1 to n-1:
+    if prices[i] &gt; prices[i-1]: profit += prices[i] - prices[i-1]
+return profit
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n)</code> · <strong>Space:</strong> <code>O(1)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    int maxProfit(vector&lt;int&gt;&amp; prices) {
+        int profit = 0;
+        for (size_t i = 1; i &lt; prices.size(); i++)
+            profit += max(0, prices[i] - prices[i - 1]);  // collect every rise
+        return profit;
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/150-minimum-number-of-platforms-required-for-a-railway.html"><small>Previous</small><span>Minimum Number of Platforms Required for a Railway</span></a><a class="pn next" href="../problems/152-reverse-pairs.html"><small>Next</small><span>Reverse Pairs</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 843 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>
