@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One Edit Distance · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 345</p>
+  <h1>One Edit Distance</h1>
+  <div class="meta"><span class="diff core">Core</span><span class="tag">Strings</span><span class="tag">Two Pointers</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/345-one-edit-distance.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Given two strings <code>s</code> and <code>t</code>, return <code>true</code> if they are <strong>exactly one edit apart</strong>. An edit is one of:</p>
+<ul>
+<li>insert one character,</li>
+<li>delete one character,</li>
+<li>replace one character with a different character.</li>
+</ul></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>s = "ab"</code>, <code>t = "acb"</code><br />
+<strong>Output:</strong> <code>true</code><br />
+<strong>Explanation:</strong> Insert <code>c</code> into <code>s</code>.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>s = ""</code>, <code>t = ""</code><br />
+<strong>Output:</strong> <code>false</code><br />
+<strong>Explanation:</strong> The strings are equal: zero edits, not one.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>s = "cab"</code>, <code>t = "ad"</code><br />
+<strong>Output:</strong> <code>false</code><br />
+<strong>Explanation:</strong> They need at least two edits.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>0 &lt;= s.length, t.length &lt;= 10^4</code></li>
+<li><code>s</code> and <code>t</code> consist of lowercase letters, uppercase letters and digits.</li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>If the lengths differ by more than one, the answer is <code>false</code> straight away. Otherwise find the <strong>first position</strong> where they differ.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>At that first mismatch: if the lengths are equal, the rest must match after skipping one character in <strong>both</strong>; if <code>t</code> is longer, the rest must match after skipping one character in <code>t</code> only.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>compute the full edit distance with DP:
+    dp[i][j] = edits to turn s[0..i) into t[0..j)
+    dp[i][j] = dp[i-1][j-1] if s[i-1] == t[j-1]
+             else 1 + min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1])
+return dp[n][m] == 1
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n·m)</code> · <strong>Space:</strong> <code>O(n·m)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    bool isOneEditDistance(string s, string t) {
+        int n = s.size(), m = t.size();
+        vector&lt;vector&lt;int&gt;&gt; dp(n + 1, vector&lt;int&gt;(m + 1, 0));
+        for (int i = 0; i &lt;= n; i++) dp[i][0] = i;
+        for (int j = 0; j &lt;= m; j++) dp[0][j] = j;
+        for (int i = 1; i &lt;= n; i++)
+            for (int j = 1; j &lt;= m; j++)
+                dp[i][j] = s[i - 1] == t[j - 1] ? dp[i - 1][j - 1]
+                                                 : 1 + min({dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]});
+        return dp[n][m] == 1;  // full Levenshtein distance, then compare
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>make s the shorter string
+if len(t) - len(s) &gt; 1: return false
+for i from 0 to len(s)-1:
+    if s[i] != t[i]:
+        if same length: return s[i+1..] == t[i+1..]   // replace
+        else: return s[i..] == t[i+1..]               // insert into s
+return len(t) == len(s) + 1                          // only t has one extra char at the end
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n)</code> · <strong>Space:</strong> <code>O(1)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    bool isOneEditDistance(string s, string t) {
+        if (s.size() &gt; t.size()) swap(s, t);  // s is the shorter one
+        int n = s.size(), m = t.size();
+        if (m - n &gt; 1) return false;
+        for (int i = 0; i &lt; n; i++)
+            if (s[i] != t[i]) {
+                if (n == m) return s.compare(i + 1, n, t, i + 1, m) == 0;  // replace s[i]
+                return s.compare(i, n, t, i + 1, m) == 0;                  // insert t[i] into s
+            }
+        return m == n + 1;  // equal prefix: only an extra last char in t counts
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/344-moving-average-from-data-stream.html"><small>Previous</small><span>Moving Average from Data Stream</span></a><a class="pn next" href="../problems/346-single-number-iii.html"><small>Next</small><span>Single Number - III</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 993 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zig Zag or Spiral Traversal · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 204</p>
+  <h1>Zig Zag or Spiral Traversal</h1>
+  <div class="meta"><span class="diff core">Core</span><span class="tag">Binary Trees</span><span class="tag">BFS</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/204-zig-zag-or-spiral-traversal.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Given the <code>root</code> of a binary tree, return its <strong>zigzag level order traversal</strong>: the first level left to right, the next level right to left, then left to right again, alternating.</p></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>root = [3, 9, 20, null, null, 15, 7]</code><br />
+<strong>Output:</strong> <code>[[3], [20, 9], [15, 7]]</code><br />
+<strong>Explanation:</strong> Level 2 is read right to left.<br />
+<img src="../assets/tree-e9e54cc1.svg" alt="tree-e9e54cc1.svg" loading="lazy"></p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>root = [1, 2, 3, 4, 5, 6, 7]</code><br />
+<strong>Output:</strong> <code>[[1], [3, 2], [4, 5, 6, 7]]</code></p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>root = []</code><br />
+<strong>Output:</strong> <code>[]</code><br />
+<strong>Explanation:</strong> Empty tree.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>0 &lt;= number of nodes &lt;= 2000</code></li>
+<li><code>-100 &lt;= Node.val &lt;= 100</code></li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>It's an ordinary level-order traversal where every <strong>second level is reversed</strong>.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Run BFS one level at a time. For a level of size <code>k</code>, write node <code>i</code> into position <code>i</code> (left-to-right levels) or <code>k - 1 - i</code> (right-to-left levels) of that level's array, so no separate reverse is needed.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>h = height(root)
+result = []
+for d from 1 to h:
+    level = []
+    collect(root, d, level)        // DFS down from the root each time
+    if d is even: reverse level
+    result.append(level)
+return result
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n · h), O(n²) for a skewed tree</code> · <strong>Space:</strong> <code>O(h) recursion</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">/*
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+*/
+class Solution {
+    int height(TreeNode* n) { return n ? 1 + max(height(n-&gt;left), height(n-&gt;right)) : 0; }
+    void collect(TreeNode* n, int d, vector&lt;int&gt;&amp; level) {
+        if (!n) return;
+        if (d == 1) { level.push_back(n-&gt;val); return; }
+        collect(n-&gt;left, d - 1, level);
+        collect(n-&gt;right, d - 1, level);
+    }
+public:
+    vector&lt;vector&lt;int&gt;&gt; zigzagLevelOrder(TreeNode* root) {
+        vector&lt;vector&lt;int&gt;&gt; result;
+        int h = height(root);
+        for (int d = 1; d &lt;= h; d++) {  // walk from the root once per level
+            vector&lt;int&gt; level;
+            collect(root, d, level);
+            if (d % 2 == 0) reverse(level.begin(), level.end());
+            result.push_back(level);
+        }
+        return result;
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>if root is null: return []
+queue = [root], leftToRight = true
+while queue not empty:
+    k = queue.size, level = array of k
+    for i from 0 to k-1:
+        node = queue.pop_front()
+        level[leftToRight ? i : k-1-i] = node.val
+        push node's children
+    result.append(level), leftToRight = !leftToRight
+return result
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n)</code> · <strong>Space:</strong> <code>O(n)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">/*
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+*/
+class Solution {
+public:
+    vector&lt;vector&lt;int&gt;&gt; zigzagLevelOrder(TreeNode* root) {
+        vector&lt;vector&lt;int&gt;&gt; result;
+        if (!root) return result;
+        queue&lt;TreeNode*&gt; q; q.push(root);
+        bool leftToRight = true;
+        while (!q.empty()) {
+            int k = q.size();
+            vector&lt;int&gt; level(k);
+            for (int i = 0; i &lt; k; i++) {
+                TreeNode* node = q.front(); q.pop();
+                level[leftToRight ? i : k - 1 - i] = node-&gt;val;  // place directly, no reverse
+                if (node-&gt;left) q.push(node-&gt;left);
+                if (node-&gt;right) q.push(node-&gt;right);
+            }
+            result.push_back(level);
+            leftToRight = !leftToRight;
+        }
+        return result;
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/203-bipartite-graph.html"><small>Previous</small><span>Bipartite Graph</span></a><a class="pn next" href="../problems/205-merge-k-sorted-arrays.html"><small>Next</small><span>Merge K Sorted Arrays</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 993 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

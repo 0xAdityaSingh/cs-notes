@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Permutations of a String · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 222</p>
+  <h1>Permutations of a String</h1>
+  <div class="meta"><span class="diff core">Core</span><span class="tag">Recursion &amp; Backtracking</span><span class="tag">Strings</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/222-permutations-of-a-string.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Given a string <code>s</code> (it may contain repeated characters), return all of its <strong>distinct</strong> permutations in <strong>lexicographically sorted</strong> order.</p></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>s = "ABC"</code><br />
+<strong>Output:</strong> <code>["ABC", "ACB", "BAC", "BCA", "CAB", "CBA"]</code><br />
+<strong>Explanation:</strong> All 3! orderings are distinct.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>s = "AAB"</code><br />
+<strong>Output:</strong> <code>["AAB", "ABA", "BAA"]</code><br />
+<strong>Explanation:</strong> Swapping the two A's doesn't create a new string.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>s = "A"</code><br />
+<strong>Output:</strong> <code>["A"]</code></p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= s.length &lt;= 8</code></li>
+<li><code>s</code> contains uppercase English letters.</li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Generate every ordering by swapping characters into each position, and let a <code>set</code> remove duplicates and sort them.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Sort the characters first, then backtrack with a <code>used[]</code> array. Skip <code>s[i]</code> if it equals <code>s[i-1]</code> and <code>s[i-1]</code> is <strong>not</strong> in use right now: that choice was already explored. The output comes out sorted and duplicate-free.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>results = empty sorted set
+permute(i):
+    if i == n: results.add(s); return
+    for j from i to n-1:
+        swap(s[i], s[j]); permute(i + 1); swap(s[i], s[j])
+permute(0)
+return results as a list
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n · n!) plus set insertion O(n! · n log n!)</code> · <strong>Space:</strong> <code>O(n · n!) for the set</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+    void permute(string&amp; s, int i, set&lt;string&gt;&amp; out) {
+        if (i == (int)s.size()) { out.insert(s); return; }
+        for (int j = i; j &lt; (int)s.size(); j++) {
+            swap(s[i], s[j]);
+            permute(s, i + 1, out);
+            swap(s[i], s[j]);
+        }
+    }
+public:
+    vector&lt;string&gt; permutations(string s) {
+        set&lt;string&gt; out;  // removes duplicates and sorts
+        permute(s, 0, out);
+        return vector&lt;string&gt;(out.begin(), out.end());
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>sort s
+used = array of false; path = &quot;&quot;
+solve():
+    if len(path) == n: result.append(path); return
+    for i from 0 to n-1:
+        if used[i]: continue
+        if i &gt; 0 and s[i] == s[i-1] and not used[i-1]: continue   // duplicate choice
+        used[i] = true; path.push(s[i]); solve(); path.pop(); used[i] = false
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n · k) where k = number of distinct permutations (≤ n!)</code> · <strong>Space:</strong> <code>O(n) recursion + output</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+    void solve(const string&amp; s, vector&lt;bool&gt;&amp; used, string&amp; path, vector&lt;string&gt;&amp; out) {
+        if (path.size() == s.size()) { out.push_back(path); return; }
+        for (int i = 0; i &lt; (int)s.size(); i++) {
+            if (used[i]) continue;
+            if (i &gt; 0 &amp;&amp; s[i] == s[i - 1] &amp;&amp; !used[i - 1]) continue;  // same letter already tried here
+            used[i] = true; path.push_back(s[i]);
+            solve(s, used, path, out);
+            path.pop_back(); used[i] = false;
+        }
+    }
+public:
+    vector&lt;string&gt; permutations(string s) {
+        sort(s.begin(), s.end());  // sorted input -&gt; sorted output
+        vector&lt;bool&gt; used(s.size(), false);
+        vector&lt;string&gt; out;
+        string path;
+        solve(s, used, path, out);
+        return out;
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/221-construct-a-bt-from-postorder-and-inorder.html"><small>Previous</small><span>Construct a BT from Postorder and Inorder</span></a><a class="pn next" href="../problems/223-walls-and-gates.html"><small>Next</small><span>Walls and Gates</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 993 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

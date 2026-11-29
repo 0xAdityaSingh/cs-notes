@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minimum Falling Path Sum · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 286</p>
+  <h1>Minimum Falling Path Sum</h1>
+  <div class="meta"><span class="diff core">Core</span><span class="tag">Dynamic Programming</span><span class="tag">Matrix</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/286-minimum-falling-path-sum.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Given an <code>n x n</code> integer matrix, return the minimum sum of a <strong>falling path</strong>. A falling path starts at any cell in the first row and, from cell <code>(r, c)</code>, moves to <code>(r + 1, c - 1)</code>, <code>(r + 1, c)</code> or <code>(r + 1, c + 1)</code> until it reaches the last row.</p></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>matrix = [[2, 1, 3], [6, 5, 4], [7, 8, 9]]</code><br />
+<strong>Output:</strong> <code>13</code><br />
+<strong>Explanation:</strong> Two paths reach 13: <code>1 → 5 → 7</code> and <code>1 → 4 → 8</code>.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>matrix = [[-19, 57], [-40, -5]]</code><br />
+<strong>Output:</strong> <code>-59</code><br />
+<strong>Explanation:</strong> <code>-19 → -40</code>.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>matrix = [[5]]</code><br />
+<strong>Output:</strong> <code>5</code><br />
+<strong>Explanation:</strong> A single cell.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= n &lt;= 100</code></li>
+<li><code>-100 &lt;= matrix[i][j] &lt;= 100</code></li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>From each cell the path can go to three cells below. Trying every path from every starting cell is exponential.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Let <code>dp[r][c]</code> be the best path sum ending at <code>(r, c)</code>: <code>matrix[r][c] + min(dp[r-1][c-1], dp[r-1][c], dp[r-1][c+1])</code>. You only need the previous row.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>best(r, c):                 // min falling sum starting at (r, c)
+    if c out of range: return infinity
+    if r == n - 1: return matrix[r][c]
+    return matrix[r][c] + min(best(r+1, c-1), best(r+1, c), best(r+1, c+1))
+return min over c of best(0, c)
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n · 3ⁿ)</code> · <strong>Space:</strong> <code>O(n) recursion</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+    int best(vector&lt;vector&lt;int&gt;&gt;&amp; m, int r, int c) {
+        int n = m.size();
+        if (c &lt; 0 || c &gt;= n) return INT_MAX;
+        if (r == n - 1) return m[r][c];
+        int down = min({best(m, r + 1, c - 1), best(m, r + 1, c), best(m, r + 1, c + 1)});  // tries every path
+        return m[r][c] + down;
+    }
+public:
+    int minFallingPathSum(vector&lt;vector&lt;int&gt;&gt;&amp; matrix) {
+        int ans = INT_MAX;
+        for (int c = 0; c &lt; (int)matrix.size(); c++) ans = min(ans, best(matrix, 0, c));
+        return ans;
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>prev = matrix[0]
+for r from 1 to n-1:
+    cur[c] = matrix[r][c] + min(prev[c-1], prev[c], prev[c+1])   (skip out-of-range)
+    prev = cur
+return min(prev)
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n²)</code> · <strong>Space:</strong> <code>O(n)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    int minFallingPathSum(vector&lt;vector&lt;int&gt;&gt;&amp; matrix) {
+        int n = matrix.size();
+        vector&lt;int&gt; prev = matrix[0], cur(n);
+        for (int r = 1; r &lt; n; r++) {
+            for (int c = 0; c &lt; n; c++) {
+                int best = prev[c];
+                if (c &gt; 0) best = min(best, prev[c - 1]);
+                if (c + 1 &lt; n) best = min(best, prev[c + 1]);
+                cur[c] = matrix[r][c] + best;
+            }
+            swap(prev, cur);
+        }
+        return *min_element(prev.begin(), prev.end());
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/285-maximum-product-of-three-numbers.html"><small>Previous</small><span>Maximum Product of Three Numbers</span></a><a class="pn next" href="../problems/287-find-the-position-of-a-substring-within-a-string.html"><small>Next</small><span>Find the Position of a Substring within a String</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 993 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

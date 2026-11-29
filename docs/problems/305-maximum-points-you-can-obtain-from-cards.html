@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maximum Points You Can Obtain from Cards · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 305</p>
+  <h1>Maximum Points You Can Obtain from Cards</h1>
+  <div class="meta"><span class="diff core">Core</span><span class="tag">Arrays</span><span class="tag">Sliding Window</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/305-maximum-points-you-can-obtain-from-cards.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Cards are laid out in a row with points <code>cardPoints[i]</code>. In each step you take one card from <strong>either the start or the end</strong> of the row. You must take exactly <code>k</code> cards. Return the <strong>maximum total points</strong> you can get.</p></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>cardPoints = [1, 2, 3, 4, 5, 6, 1]</code>, <code>k = 3</code><br />
+<strong>Output:</strong> <code>12</code><br />
+<strong>Explanation:</strong> Take the three cards on the right: <code>1 + 6 + 5</code>.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>cardPoints = [2, 2, 2]</code>, <code>k = 2</code><br />
+<strong>Output:</strong> <code>4</code><br />
+<strong>Explanation:</strong> Any two cards give 4.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>cardPoints = [9, 7, 7, 9, 7, 7, 9]</code>, <code>k = 7</code><br />
+<strong>Output:</strong> <code>55</code><br />
+<strong>Explanation:</strong> You take every card.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= cardPoints.length &lt;= 10^5</code></li>
+<li><code>1 &lt;= cardPoints[i] &lt;= 10^4</code></li>
+<li><code>1 &lt;= k &lt;= cardPoints.length</code></li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Whatever order you take cards in, you end up with some <code>i</code> cards from the start and <code>k − i</code> from the end. There are only <code>k + 1</code> such splits.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Start with all <code>k</code> cards from the left, then repeatedly give back the rightmost left card and take one more from the right end, updating the sum in O(1) each time.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>best = 0
+for i in 0..k:                       // i cards from the left, k - i from the right
+    total = sum of first i cards + sum of last k - i cards
+    best = max(best, total)
+return best
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(k²)</code> · <strong>Space:</strong> <code>O(1)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    int maxScore(vector&lt;int&gt;&amp; cardPoints, int k) {
+        int n = cardPoints.size(), best = 0;
+        for (int i = 0; i &lt;= k; i++) {
+            int total = 0;
+            for (int a = 0; a &lt; i; a++) total += cardPoints[a];                // left part
+            for (int b = 0; b &lt; k - i; b++) total += cardPoints[n - 1 - b];    // right part
+            best = max(best, total);
+        }
+        return best;
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>total = sum of the first k cards; best = total
+for i from 1 to k:
+    total -= cardPoints[k - i]        // give back a left card
+    total += cardPoints[n - i]        // take a right card
+    best = max(best, total)
+return best
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(k)</code> · <strong>Space:</strong> <code>O(1)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    int maxScore(vector&lt;int&gt;&amp; cardPoints, int k) {
+        int n = cardPoints.size(), total = 0;
+        for (int i = 0; i &lt; k; i++) total += cardPoints[i];  // all k from the left
+        int best = total;
+        for (int i = 1; i &lt;= k; i++) {
+            total += cardPoints[n - i] - cardPoints[k - i];  // swap one left card for one right card
+            best = max(best, total);
+        }
+        return best;
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/304-shortest-distance-in-a-binary-maze.html"><small>Previous</small><span>Shortest Distance in a Binary Maze</span></a><a class="pn next" href="../problems/306-longest-string-chain.html"><small>Next</small><span>Longest String Chain</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 993 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

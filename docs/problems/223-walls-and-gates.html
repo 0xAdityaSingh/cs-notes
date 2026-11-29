@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Walls and Gates · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 223</p>
+  <h1>Walls and Gates</h1>
+  <div class="meta"><span class="diff core">Core</span><span class="tag">Graphs</span><span class="tag">BFS</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/223-walls-and-gates.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>You're given an <code>m x n</code> grid <code>rooms</code> where:</p>
+<ul>
+<li><code>-1</code> is a <strong>wall</strong>,</li>
+<li><code>0</code> is a <strong>gate</strong>,</li>
+<li><code>2147483647</code> (<code>INF</code>) is an <strong>empty room</strong>.</li>
+</ul>
+<p>Fill each empty room <strong>in place</strong> with the distance (number of steps up, down, left or right) to its <strong>nearest gate</strong>. If a room can't reach any gate, leave it as <code>INF</code>.</p></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>rooms = [[INF,-1,0,INF], [INF,INF,INF,-1], [INF,-1,INF,-1], [0,-1,INF,INF]]</code><br />
+<strong>Output:</strong> <code>[[3,-1,0,1], [2,2,1,-1], [1,-1,2,-1], [0,-1,3,4]]</code></p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>rooms = [[-1]]</code><br />
+<strong>Output:</strong> <code>[[-1]]</code><br />
+<strong>Explanation:</strong> Only a wall.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>rooms = [[INF]]</code><br />
+<strong>Output:</strong> <code>[[INF]]</code><br />
+<strong>Explanation:</strong> No gate anywhere, so the room stays <code>INF</code>.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= m, n &lt;= 250</code></li>
+<li><code>rooms[i][j]</code> is <code>-1</code>, <code>0</code> or <code>2147483647</code></li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Running a BFS from each gate separately and keeping the minimum works, but repeats a lot of work when there are many gates.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Put <strong>all gates</strong> in the queue at distance 0 and run one <strong>multi-source BFS</strong>. The first time a room is reached, that distance is already the shortest.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>for each gate g:
+    BFS from g with distance d
+    for each reached empty room r: rooms[r] = min(rooms[r], d)
+    (only continue through a room if this BFS improved it)
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(G · m · n) for G gates</code> · <strong>Space:</strong> <code>O(m · n)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    void wallsAndGates(vector&lt;vector&lt;int&gt;&gt;&amp; rooms) {
+        int m = rooms.size(), n = rooms[0].size();
+        int dr[] = {-1, 1, 0, 0}, dc[] = {0, 0, -1, 1};
+        for (int gi = 0; gi &lt; m; gi++)
+            for (int gj = 0; gj &lt; n; gj++) {
+                if (rooms[gi][gj] != 0) continue;
+                queue&lt;pair&lt;int, int&gt;&gt; q;  // one BFS per gate
+                q.push({gi, gj});
+                while (!q.empty()) {
+                    auto [r, c] = q.front(); q.pop();
+                    for (int k = 0; k &lt; 4; k++) {
+                        int nr = r + dr[k], nc = c + dc[k];
+                        if (nr &lt; 0 || nc &lt; 0 || nr &gt;= m || nc &gt;= n || rooms[nr][nc] &lt;= 0) continue;
+                        if (rooms[nr][nc] &gt; rooms[r][c] + 1) {  // only spread where we improve
+                            rooms[nr][nc] = rooms[r][c] + 1;
+                            q.push({nr, nc});
+                        }
+                    }
+                }
+            }
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>queue = all gates
+while queue not empty:
+    (r, c) = queue.pop_front()
+    for each neighbour (nr, nc) that is an empty room still at INF:
+        rooms[nr][nc] = rooms[r][c] + 1
+        queue.push((nr, nc))
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(m · n)</code> · <strong>Space:</strong> <code>O(m · n)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    void wallsAndGates(vector&lt;vector&lt;int&gt;&gt;&amp; rooms) {
+        const int INF = 2147483647;
+        int m = rooms.size(), n = rooms[0].size();
+        queue&lt;pair&lt;int, int&gt;&gt; q;
+        for (int i = 0; i &lt; m; i++)
+            for (int j = 0; j &lt; n; j++)
+                if (rooms[i][j] == 0) q.push({i, j});  // every gate starts at distance 0
+        int dr[] = {-1, 1, 0, 0}, dc[] = {0, 0, -1, 1};
+        while (!q.empty()) {
+            auto [r, c] = q.front(); q.pop();
+            for (int k = 0; k &lt; 4; k++) {
+                int nr = r + dr[k], nc = c + dc[k];
+                if (nr &lt; 0 || nc &lt; 0 || nr &gt;= m || nc &gt;= n || rooms[nr][nc] != INF) continue;
+                rooms[nr][nc] = rooms[r][c] + 1;  // first visit = nearest gate
+                q.push({nr, nc});
+            }
+        }
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/222-permutations-of-a-string.html"><small>Previous</small><span>Permutations of a String</span></a><a class="pn next" href="../problems/224-single-element-in-sorted-array.html"><small>Next</small><span>Single Element in Sorted Array</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 993 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

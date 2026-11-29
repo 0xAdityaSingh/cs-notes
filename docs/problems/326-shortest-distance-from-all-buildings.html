@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shortest Distance from All Buildings · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 326</p>
+  <h1>Shortest Distance from All Buildings</h1>
+  <div class="meta"><span class="diff pro">Pro</span><span class="tag">Graphs</span><span class="tag">BFS</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/326-shortest-distance-from-all-buildings.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>You're given an <code>m x n</code> grid where <code>0</code> is empty land, <code>1</code> is a building and <code>2</code> is an obstacle. You want to build a house on an <strong>empty</strong> cell that minimises the <strong>sum of shortest walking distances</strong> to every building, moving up, down, left or right through empty land only.</p>
+<p>Return that minimum total distance, or <code>-1</code> if no empty cell can reach all buildings.</p></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>grid = [[1,0,2,0,1],[0,0,0,0,0],[0,0,1,0,0]]</code><br />
+<strong>Output:</strong> <code>7</code><br />
+<strong>Explanation:</strong> Cell <code>(1, 2)</code> is 3 + 3 + 1 = 7 steps from the three buildings.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>grid = [[1,0]]</code><br />
+<strong>Output:</strong> <code>1</code></p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>grid = [[1]]</code><br />
+<strong>Output:</strong> <code>-1</code><br />
+<strong>Explanation:</strong> There's no empty land at all.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= m, n &lt;= 50</code></li>
+<li><code>grid[i][j]</code> is <code>0</code>, <code>1</code> or <code>2</code></li>
+<li>At least one building exists.</li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>BFS from every empty cell works but repeats a lot. There are usually far fewer buildings than empty cells, so BFS <strong>from each building</strong> instead.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>For every empty cell, accumulate <code>dist[cell]</code> (sum of distances) and <code>reach[cell]</code> (how many buildings reached it). The answer is the smallest <code>dist</code> among cells with <code>reach == number of buildings</code>.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>best = infinity
+for each empty cell e:
+    BFS from e over empty cells, recording distances
+    if every building is adjacent-reachable:
+        best = min(best, sum of distances to all buildings)
+return best == infinity ? -1 : best
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O((m·n)²)</code> · <strong>Space:</strong> <code>O(m·n)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    int shortestDistance(vector&lt;vector&lt;int&gt;&gt;&amp; grid) {
+        int m = grid.size(), n = grid[0].size(), buildings = 0, best = INT_MAX;
+        for (auto&amp; row : grid) for (int x : row) buildings += x == 1;
+        int dr[] = {1, -1, 0, 0}, dc[] = {0, 0, 1, -1};
+        for (int i = 0; i &lt; m; i++)
+            for (int j = 0; j &lt; n; j++) {
+                if (grid[i][j] != 0) continue;
+                vector&lt;vector&lt;int&gt;&gt; d(m, vector&lt;int&gt;(n, -1));  // fresh BFS per empty cell
+                queue&lt;pair&lt;int, int&gt;&gt; q; q.push({i, j}); d[i][j] = 0;
+                int total = 0, reached = 0;
+                while (!q.empty()) {
+                    auto [r, c] = q.front(); q.pop();
+                    for (int k = 0; k &lt; 4; k++) {
+                        int nr = r + dr[k], nc = c + dc[k];
+                        if (nr &lt; 0 || nc &lt; 0 || nr &gt;= m || nc &gt;= n || d[nr][nc] != -1) continue;
+                        d[nr][nc] = d[r][c] + 1;
+                        if (grid[nr][nc] == 1) { total += d[nr][nc]; reached++; }
+                        else if (grid[nr][nc] == 0) q.push({nr, nc});
+                    }
+                }
+                if (reached == buildings) best = min(best, total);
+            }
+        return best == INT_MAX ? -1 : best;
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>dist = m x n zeros, reach = m x n zeros, B = number of buildings
+for each building b:
+    BFS from b through empty cells
+    for each empty cell reached at distance d: dist[cell] += d, reach[cell] += 1
+answer = min dist[cell] over empty cells with reach[cell] == B
+return answer, or -1 if none
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(B·m·n)</code> · <strong>Space:</strong> <code>O(m·n)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    int shortestDistance(vector&lt;vector&lt;int&gt;&gt;&amp; grid) {
+        int m = grid.size(), n = grid[0].size(), buildings = 0;
+        vector&lt;vector&lt;int&gt;&gt; dist(m, vector&lt;int&gt;(n, 0)), reach(m, vector&lt;int&gt;(n, 0));
+        int dr[] = {1, -1, 0, 0}, dc[] = {0, 0, 1, -1};
+        for (int i = 0; i &lt; m; i++)
+            for (int j = 0; j &lt; n; j++) {
+                if (grid[i][j] != 1) continue;
+                buildings++;
+                vector&lt;vector&lt;int&gt;&gt; d(m, vector&lt;int&gt;(n, -1));  // one BFS per building
+                queue&lt;pair&lt;int, int&gt;&gt; q; q.push({i, j}); d[i][j] = 0;
+                while (!q.empty()) {
+                    auto [r, c] = q.front(); q.pop();
+                    for (int k = 0; k &lt; 4; k++) {
+                        int nr = r + dr[k], nc = c + dc[k];
+                        if (nr &lt; 0 || nc &lt; 0 || nr &gt;= m || nc &gt;= n || grid[nr][nc] != 0 || d[nr][nc] != -1) continue;
+                        d[nr][nc] = d[r][c] + 1;
+                        dist[nr][nc] += d[nr][nc];
+                        reach[nr][nc]++;
+                        q.push({nr, nc});
+                    }
+                }
+            }
+        int best = INT_MAX;
+        for (int i = 0; i &lt; m; i++)
+            for (int j = 0; j &lt; n; j++)
+                if (grid[i][j] == 0 &amp;&amp; reach[i][j] == buildings) best = min(best, dist[i][j]);
+        return best == INT_MAX ? -1 : best;
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/325-search-in-2d-matrix-ii.html"><small>Previous</small><span>Search in 2D Matrix - II</span></a><a class="pn next" href="../problems/327-count-good-numbers.html"><small>Next</small><span>Count Good Numbers</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 993 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

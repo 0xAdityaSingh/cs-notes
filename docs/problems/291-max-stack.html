@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Max Stack · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 291</p>
+  <h1>Max Stack</h1>
+  <div class="meta"><span class="diff pro">Pro</span><span class="tag">Stack &amp; Queues</span><span class="tag">Design</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/291-max-stack.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Design a stack that also supports finding and removing its maximum element:</p>
+<ul>
+<li><code>push(x)</code>: push <code>x</code> onto the stack.</li>
+<li><code>pop()</code>: remove and return the top element.</li>
+<li><code>top()</code>: return the top element without removing it.</li>
+<li><code>peekMax()</code>: return the largest element in the stack.</li>
+<li><code>popMax()</code>: remove and return the largest element. If there are several, remove the one <strong>closest to the top</strong>.</li>
+</ul></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>push(5)</code>, <code>push(1)</code>, <code>push(5)</code>, <code>top()</code>, <code>popMax()</code>, <code>top()</code>, <code>peekMax()</code>, <code>pop()</code>, <code>top()</code><br />
+<strong>Output:</strong> <code>5, 5, 1, 5, 1, 5</code><br />
+<strong>Explanation:</strong> <code>popMax()</code> removes the top-most 5, leaving <code>[5, 1]</code>.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>push(2)</code>, <code>push(7)</code>, <code>push(3)</code>, <code>popMax()</code>, <code>top()</code>, <code>peekMax()</code><br />
+<strong>Output:</strong> <code>7, 3, 3</code><br />
+<strong>Explanation:</strong> Removing 7 from the middle keeps 2 and 3 in order.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>push(-1)</code>, <code>peekMax()</code>, <code>pop()</code><br />
+<strong>Output:</strong> <code>-1, -1</code><br />
+<strong>Explanation:</strong> A single element is both the top and the max.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>-10^7 &lt;= x &lt;= 10^7</code></li>
+<li>At most <code>10^5</code> calls in total.</li>
+<li><code>pop</code>, <code>top</code>, <code>peekMax</code> and <code>popMax</code> are only called on a non-empty stack.</li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>A plain stack handles <code>push</code>, <code>pop</code> and <code>top</code>. The hard part is removing the max from the middle quickly.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Store elements in a <strong>doubly linked list</strong> (stack order) and keep a <strong>sorted map</strong> from value to the list positions holding it. The map's last key is the max, and its last position is the top-most copy.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>stack = dynamic array (top at the back)
+push(x): append x
+pop():   remove and return the last element
+top():   return the last element
+peekMax(): scan the array for the largest value
+popMax():
+    find the largest value, scanning from the back so the top-most copy wins
+    erase it from the array and return it
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>push/pop/top O(1), peekMax/popMax O(n)</code> · <strong>Space:</strong> <code>O(n)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class MaxStack {
+    vector&lt;int&gt; st;
+public:
+    void push(int x) { st.push_back(x); }
+    int pop() { int x = st.back(); st.pop_back(); return x; }
+    int top() { return st.back(); }
+    int peekMax() { return *max_element(st.begin(), st.end()); }
+    int popMax() {
+        int best = (int)st.size() - 1;
+        for (int i = (int)st.size() - 1; i &gt;= 0; i--)  // scan from the top
+            if (st[i] &gt; st[best]) best = i;
+        int x = st[best];
+        st.erase(st.begin() + best);  // O(n) shift
+        return x;
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>items = doubly linked list (top at the back)
+where = sorted map: value -&gt; list of positions in items (in push order)
+push(x): append x to items, record its position in where[x]
+pop():
+    x = last of items; remove it from items and from the end of where[x]
+top():  return last of items
+peekMax(): return the largest key of where
+popMax():
+    x = largest key; pos = last position in where[x] (top-most copy)
+    remove pos from items and from where[x]; return x
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(log n) per operation</code> · <strong>Space:</strong> <code>O(n)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class MaxStack {
+    list&lt;int&gt; items;                              // back = top of stack
+    map&lt;int, vector&lt;list&lt;int&gt;::iterator&gt;&gt; where;  // value -&gt; positions, oldest first
+    void eraseAt(int x) {
+        auto&amp; v = where[x];
+        items.erase(v.back());
+        v.pop_back();
+        if (v.empty()) where.erase(x);
+    }
+public:
+    void push(int x) { items.push_back(x); where[x].push_back(prev(items.end())); }
+    int pop() { int x = items.back(); eraseAt(x); return x; }  // top is the newest copy of x
+    int top() { return items.back(); }
+    int peekMax() { return where.rbegin()-&gt;first; }
+    int popMax() { int x = where.rbegin()-&gt;first; eraseAt(x); return x; }  // newest copy = closest to top
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/290-meeting-scheduler.html"><small>Previous</small><span>Meeting Scheduler</span></a><a class="pn next" href="../problems/292-subarrays-with-k-different-integers.html"><small>Next</small><span>Subarrays with K Different Integers</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 993 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

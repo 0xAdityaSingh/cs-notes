@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Different Ways to Evaluate a Boolean Expression · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 350</p>
+  <h1>Different Ways to Evaluate a Boolean Expression</h1>
+  <div class="meta"><span class="diff pro">Pro</span><span class="tag">Dynamic Programming</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/350-different-ways-to-evaluate-a-boolean-expression.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>You're given a boolean expression as a string of operands <code>T</code> (true) and <code>F</code> (false) separated by operators <code>&amp;</code> (AND), <code>|</code> (OR) and <code>^</code> (XOR), for example <code>"T|T&amp;F^T"</code>.</p>
+<p>Count the number of ways to <strong>fully parenthesize</strong> the expression so that it evaluates to <strong>true</strong>. Return the count modulo <code>10^9 + 7</code>.</p></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>exp = "T|T&amp;F^T"</code><br />
+<strong>Output:</strong> <code>4</code><br />
+<strong>Explanation:</strong> <code>((T|T)&amp;(F^T))</code>, <code>(T|(T&amp;(F^T)))</code>, <code>(((T|T)&amp;F)^T)</code>, <code>(T|((T&amp;F)^T))</code>.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>exp = "T^F|F"</code><br />
+<strong>Output:</strong> <code>2</code><br />
+<strong>Explanation:</strong> <code>((T^F)|F)</code> and <code>(T^(F|F))</code>.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>exp = "T"</code><br />
+<strong>Output:</strong> <code>1</code><br />
+<strong>Explanation:</strong> A single <code>T</code> is already true.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= exp.length &lt;= 200</code></li>
+<li>The length is odd: operands at even indices, operators at odd indices.</li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Pick the operator that is applied <strong>last</strong>; it splits the expression into a left part and a right part. To know how that operator ends up, you need both the number of ways each part is <strong>true</strong> and the number of ways it is <strong>false</strong>.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Let <code>T[i][j]</code> and <code>F[i][j]</code> count the true/false parenthesizations of the operands from <code>i</code> to <code>j</code>. Combine them per operator, e.g. for <code>&amp;</code>: true = <code>Tl·Tr</code>; for <code>|</code>: true = <code>total - Fl·Fr</code>; for <code>^</code>: true = <code>Tl·Fr + Fl·Tr</code>.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>ways(i, j) -&gt; (trueWays, falseWays) for exp[i..j]:
+    if i == j: return (1, 0) if exp[i] == 'T' else (0, 1)
+    for each operator k between i and j:
+        (lt, lf) = ways(i, k-1), (rt, rf) = ways(k+1, j)
+        combine according to exp[k] and add to the totals
+return ways(0, n-1).trueWays
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>Exponential (Catalan number of splits)</code> · <strong>Space:</strong> <code>O(n) recursion</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+    const long long MOD = 1e9 + 7;
+    pair&lt;long long, long long&gt; ways(const string&amp; e, int i, int j) {
+        if (i == j) return e[i] == 'T' ? make_pair(1LL, 0LL) : make_pair(0LL, 1LL);
+        long long t = 0, f = 0;
+        for (int k = i + 1; k &lt; j; k += 2) {  // recomputes the same sub-expressions again and again
+            auto [lt, lf] = ways(e, i, k - 1);
+            auto [rt, rf] = ways(e, k + 1, j);
+            long long all = (lt + lf) % MOD * ((rt + rf) % MOD) % MOD, tw;
+            if (e[k] == '&amp;') tw = lt * rt % MOD;
+            else if (e[k] == '|') tw = (all - lf * rf % MOD + MOD) % MOD;
+            else tw = (lt * rf + lf * rt) % MOD;
+            t = (t + tw) % MOD;
+            f = (f + all - tw + MOD) % MOD;
+        }
+        return {t, f};
+    }
+public:
+    int evaluateExp(string exp) { return ways(exp, 0, exp.size() - 1).first; }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>T, F = n x n tables (only operand indices used)
+T[i][i] = 1 if exp[i] == 'T', F[i][i] = 1 - T[i][i]
+for len from 3 to n step 2:
+    for i (operand), j = i + len - 1:
+        for each operator k in (i, j):
+            combine T/F of [i, k-1] and [k+1, j] by exp[k]
+            add into T[i][j], F[i][j]
+return T[0][n-1]
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n³)</code> · <strong>Space:</strong> <code>O(n²)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    int evaluateExp(string exp) {
+        const long long MOD = 1e9 + 7;
+        int n = exp.size();
+        vector&lt;vector&lt;long long&gt;&gt; T(n, vector&lt;long long&gt;(n, 0)), F(n, vector&lt;long long&gt;(n, 0));
+        for (int i = 0; i &lt; n; i += 2) { T[i][i] = exp[i] == 'T'; F[i][i] = exp[i] == 'F'; }
+        for (int len = 3; len &lt;= n; len += 2)
+            for (int i = 0; i + len - 1 &lt; n; i += 2) {
+                int j = i + len - 1;
+                for (int k = i + 1; k &lt; j; k += 2) {  // exp[k] is the operator applied last
+                    long long lt = T[i][k - 1], lf = F[i][k - 1], rt = T[k + 1][j], rf = F[k + 1][j];
+                    long long all = (lt + lf) % MOD * ((rt + rf) % MOD) % MOD, tw;
+                    if (exp[k] == '&amp;') tw = lt * rt % MOD;
+                    else if (exp[k] == '|') tw = (all - lf * rf % MOD + MOD) % MOD;
+                    else tw = (lt * rf + lf * rt) % MOD;
+                    T[i][j] = (T[i][j] + tw) % MOD;
+                    F[i][j] = (F[i][j] + all - tw + MOD) % MOD;
+                }
+            }
+        return T[0][n - 1];
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/349-palindrome-permutation.html"><small>Previous</small><span>Palindrome Permutation</span></a><span></span></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 993 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

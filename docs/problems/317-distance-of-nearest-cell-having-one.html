@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distance of Nearest Cell Having One · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 317</p>
+  <h1>Distance of Nearest Cell Having One</h1>
+  <div class="meta"><span class="diff core">Core</span><span class="tag">Graphs</span><span class="tag">BFS</span><span class="tag">Matrix</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/317-distance-of-nearest-cell-having-one.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Given a binary <code>grid</code> with at least one <code>1</code>, return a grid of the same size where each cell holds the distance to the <strong>nearest cell containing <code>1</code></strong>. Distance is <code>|r1 - r2| + |c1 - c2|</code> (moves up, down, left, right).</p></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>grid = [[0,1,1,0], [1,1,0,0], [0,0,1,1]]</code><br />
+<strong>Output:</strong> <code>[[1,0,0,1], [0,0,1,1], [1,1,0,0]]</code></p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>grid = [[1,0,1], [1,1,0], [1,0,0]]</code><br />
+<strong>Output:</strong> <code>[[0,1,0], [0,0,1], [0,1,2]]</code><br />
+<strong>Explanation:</strong> The bottom-right cell is two steps from the nearest 1.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>grid = [[1]]</code><br />
+<strong>Output:</strong> <code>[[0]]</code></p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= m, n &lt;= 500</code></li>
+<li><code>grid[i][j]</code> is <code>0</code> or <code>1</code></li>
+<li>At least one cell is <code>1</code>.</li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Checking every <code>1</code> from every cell is O((m·n)²). Think of the 1s as all being sources at distance 0.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Push <strong>every</strong> <code>1</code> into a queue first and run one <strong>multi-source BFS</strong>; the first time BFS reaches a cell, that's its nearest-1 distance.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>ones = all cells with value 1
+for every cell (i, j):
+    ans[i][j] = min over (r, c) in ones of |r - i| + |c - j|
+return ans
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O((m·n) · k), k = number of ones</code> · <strong>Space:</strong> <code>O(k)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    vector&lt;vector&lt;int&gt;&gt; nearest(vector&lt;vector&lt;int&gt;&gt;&amp; grid) {
+        int m = grid.size(), n = grid[0].size();
+        vector&lt;pair&lt;int, int&gt;&gt; ones;
+        for (int i = 0; i &lt; m; i++)
+            for (int j = 0; j &lt; n; j++)
+                if (grid[i][j]) ones.push_back({i, j});
+        vector&lt;vector&lt;int&gt;&gt; ans(m, vector&lt;int&gt;(n, INT_MAX));
+        for (int i = 0; i &lt; m; i++)
+            for (int j = 0; j &lt; n; j++)
+                for (auto [r, c] : ones)  // compare against every 1
+                    ans[i][j] = min(ans[i][j], abs(r - i) + abs(c - j));
+        return ans;
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>dist = grid of -1; queue = every cell with value 1 (dist 0)
+while queue not empty:
+    (r, c) = pop
+    for each neighbour (nr, nc) with dist -1:
+        dist[nr][nc] = dist[r][c] + 1; push it
+return dist
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(m · n)</code> · <strong>Space:</strong> <code>O(m · n)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    vector&lt;vector&lt;int&gt;&gt; nearest(vector&lt;vector&lt;int&gt;&gt;&amp; grid) {
+        int m = grid.size(), n = grid[0].size();
+        vector&lt;vector&lt;int&gt;&gt; dist(m, vector&lt;int&gt;(n, -1));
+        queue&lt;pair&lt;int, int&gt;&gt; q;
+        for (int i = 0; i &lt; m; i++)
+            for (int j = 0; j &lt; n; j++)
+                if (grid[i][j]) { dist[i][j] = 0; q.push({i, j}); }  // all sources at once
+        int dr[] = {-1, 1, 0, 0}, dc[] = {0, 0, -1, 1};
+        while (!q.empty()) {
+            auto [r, c] = q.front(); q.pop();
+            for (int k = 0; k &lt; 4; k++) {
+                int nr = r + dr[k], nc = c + dc[k];
+                if (nr &gt;= 0 &amp;&amp; nr &lt; m &amp;&amp; nc &gt;= 0 &amp;&amp; nc &lt; n &amp;&amp; dist[nr][nc] &lt; 0) {
+                    dist[nr][nc] = dist[r][c] + 1;
+                    q.push({nr, nc});
+                }
+            }
+        }
+        return dist;
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/316-tree-diameter.html"><small>Previous</small><span>Tree Diameter</span></a><a class="pn next" href="../problems/318-lowest-common-ancestor-of-a-binary-tree-iii.html"><small>Next</small><span>Lowest Common Ancestor of a Binary Tree III</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 993 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

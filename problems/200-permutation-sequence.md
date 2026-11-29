@@ -106,4 +106,4 @@ status: todo
 > ```
 
 ---
-[[199-super-egg-drop|← Prev]] · [[00-index|All Problems]]
+[[199-super-egg-drop|← Prev]] · [[00-index|All Problems]] · [[201-topological-sort-or-kahns-algorithm|Next →]]

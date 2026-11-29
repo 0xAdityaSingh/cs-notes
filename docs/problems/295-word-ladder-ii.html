@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Ladder II · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 295</p>
+  <h1>Word Ladder II</h1>
+  <div class="meta"><span class="diff pro">Pro</span><span class="tag">Graphs</span><span class="tag">BFS</span><span class="tag">Backtracking</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/295-word-ladder-ii.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Given <code>beginWord</code>, <code>endWord</code> and a dictionary <code>wordList</code>, return <strong>all shortest transformation sequences</strong> from <code>beginWord</code> to <code>endWord</code>, where each step changes exactly one letter and every word after <code>beginWord</code> must be in <code>wordList</code>.</p>
+<ul>
+<li>Return the sequences in any order; return <code>[]</code> if there is none.</li>
+</ul></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>beginWord = "hit"</code>, <code>endWord = "cog"</code>, <code>wordList = ["hot","dot","dog","lot","log","cog"]</code><br />
+<strong>Output:</strong> <code>[["hit","hot","dot","dog","cog"], ["hit","hot","lot","log","cog"]]</code><br />
+<strong>Explanation:</strong> Both have 5 words; no shorter sequence exists.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>beginWord = "hit"</code>, <code>endWord = "cog"</code>, <code>wordList = ["hot","dot","dog","lot","log"]</code><br />
+<strong>Output:</strong> <code>[]</code><br />
+<strong>Explanation:</strong> <code>"cog"</code> isn't in the dictionary.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>beginWord = "a"</code>, <code>endWord = "c"</code>, <code>wordList = ["a","b","c"]</code><br />
+<strong>Output:</strong> <code>[["a","c"]]</code><br />
+<strong>Explanation:</strong> One change is enough.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= beginWord.length &lt;= 5</code></li>
+<li><code>endWord.length == beginWord.length</code></li>
+<li><code>1 &lt;= wordList.length &lt;= 500</code></li>
+<li>All words are lowercase, the same length, and unique.</li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Shortest sequences come from BFS. The catch is that you need <strong>every</strong> shortest path, not just its length, so a word can be reached from several parents on the same level.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>BFS level by level and record, for each word, all parents one level above it. Stop after the level that reaches <code>endWord</code>, then backtrack from <code>endWord</code> through the parent lists to build every path.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>queue = [[beginWord]], dict = set(wordList), answer = []
+while queue not empty and answer is empty:
+    usedThisLevel = {}
+    repeat queue.size times:
+        path = queue.pop_front(); last = path.back
+        if last == endWord: answer.append(path); continue
+        for each one-letter change next of last that is in dict:
+            queue.push(path + [next]); usedThisLevel.add(next)
+    remove usedThisLevel from dict        // later levels can't use them
+return answer
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(paths × L × 26): stores every partial path</code> · <strong>Space:</strong> <code>O(total length of all partial paths)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    vector&lt;vector&lt;string&gt;&gt; findLadders(string beginWord, string endWord, vector&lt;string&gt;&amp; wordList) {
+        unordered_set&lt;string&gt; dict(wordList.begin(), wordList.end());
+        vector&lt;vector&lt;string&gt;&gt; answer;
+        queue&lt;vector&lt;string&gt;&gt; q;
+        q.push({beginWord});
+        dict.erase(beginWord);
+        while (!q.empty() &amp;&amp; answer.empty()) {
+            vector&lt;string&gt; used;
+            for (int sz = q.size(); sz &gt; 0; sz--) {
+                vector&lt;string&gt; path = q.front(); q.pop();
+                string last = path.back();
+                if (last == endWord) { answer.push_back(path); continue; }
+                for (size_t i = 0; i &lt; last.size(); i++) {
+                    string next = last;
+                    for (char c = 'a'; c &lt;= 'z'; c++) {
+                        next[i] = c;
+                        if (!dict.count(next)) continue;
+                        path.push_back(next);
+                        q.push(path);  // copies the whole path
+                        path.pop_back();
+                        used.push_back(next);
+                    }
+                }
+            }
+            for (auto&amp; w : used) dict.erase(w);  // only after the whole level
+        }
+        return answer;
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>dict = set(wordList); if endWord not in dict: return []
+parents = map word -&gt; list of parent words
+level = {beginWord}; remove beginWord from dict
+while level not empty and endWord not reached:
+    remove every word of level from dict
+    next = {}
+    for word in level:
+        for each one-letter change w in dict:
+            parents[w].append(word); next.add(w)
+    level = next
+backtrack from endWord following parents back to beginWord,
+reversing each finished path
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(N × L × 26 + number of answer paths × path length)</code> · <strong>Space:</strong> <code>O(N × L)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+    unordered_map&lt;string, vector&lt;string&gt;&gt; parents;
+    void collect(const string&amp; w, const string&amp; begin, vector&lt;string&gt;&amp; path, vector&lt;vector&lt;string&gt;&gt;&amp; out) {
+        path.push_back(w);
+        if (w == begin) out.push_back(vector&lt;string&gt;(path.rbegin(), path.rend()));
+        else for (auto&amp; p : parents[w]) collect(p, begin, path, out);
+        path.pop_back();
+    }
+public:
+    vector&lt;vector&lt;string&gt;&gt; findLadders(string beginWord, string endWord, vector&lt;string&gt;&amp; wordList) {
+        unordered_set&lt;string&gt; dict(wordList.begin(), wordList.end());
+        vector&lt;vector&lt;string&gt;&gt; out;
+        if (!dict.count(endWord)) return out;
+        parents.clear();
+        unordered_set&lt;string&gt; level = {beginWord};
+        dict.erase(beginWord);
+        bool found = false;
+        while (!level.empty() &amp;&amp; !found) {
+            for (auto&amp; w : level) dict.erase(w);  // a word belongs to its first level only
+            unordered_set&lt;string&gt; next;
+            for (const string&amp; word : level) {
+                string w = word;
+                for (size_t i = 0; i &lt; w.size(); i++) {
+                    char orig = w[i];
+                    for (char c = 'a'; c &lt;= 'z'; c++) {
+                        w[i] = c;
+                        if (!dict.count(w)) continue;
+                        parents[w].push_back(word);  // every parent on the shortest level
+                        next.insert(w);
+                        if (w == endWord) found = true;
+                    }
+                    w[i] = orig;
+                }
+            }
+            level = next;
+        }
+        if (!found) return out;
+        vector&lt;string&gt; path;
+        collect(endWord, beginWord, path, out);
+        return out;
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/294-reverse-a-string-i.html"><small>Previous</small><span>Reverse a String I</span></a><a class="pn next" href="../problems/296-highest-occurring-element-in-an-array.html"><small>Next</small><span>Highest Occurring Element in an Array</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 993 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

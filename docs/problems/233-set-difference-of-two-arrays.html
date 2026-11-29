@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set Difference of Two Arrays · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 233</p>
+  <h1>Set Difference of Two Arrays</h1>
+  <div class="meta"><span class="diff core">Core</span><span class="tag">Hashing</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/233-set-difference-of-two-arrays.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Given two integer arrays <code>a</code> and <code>b</code>, return the <strong>set difference</strong> <code>a − b</code>: every distinct value that appears in <code>a</code> but not in <code>b</code>.</p>
+<ul>
+<li>Return the values in <strong>increasing order</strong>, each at most once.</li>
+</ul></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>a = [1, 2, 3, 4, 5]</code>, <code>b = [2, 4, 6]</code><br />
+<strong>Output:</strong> <code>[1, 3, 5]</code><br />
+<strong>Explanation:</strong> 2 and 4 are removed; 6 isn't in <code>a</code>, so it doesn't matter.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>a = [5, 5, 1, 1]</code>, <code>b = [1]</code><br />
+<strong>Output:</strong> <code>[5]</code><br />
+<strong>Explanation:</strong> Duplicates in <code>a</code> appear once in the answer.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>a = [1, 2]</code>, <code>b = [1, 2, 3]</code><br />
+<strong>Output:</strong> <code>[]</code><br />
+<strong>Explanation:</strong> Every value of <code>a</code> is also in <code>b</code>.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= a.length, b.length &lt;= 10^5</code></li>
+<li><code>-10^9 &lt;= a[i], b[i] &lt;= 10^9</code></li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>For each value of <code>a</code>, you need to answer: is it in <code>b</code>? Scanning <code>b</code> every time is slow.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Put <code>b</code> into a <strong>hash set</strong> for O(1) membership checks. Collect the values of <code>a</code> that aren't in it, then sort and remove duplicates.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>result = []
+for x in a:
+    if x is not in b (linear scan) and x is not in result (linear scan):
+        result.append(x)
+sort result
+return result
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n·m + n²)</code> · <strong>Space:</strong> <code>O(n)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    vector&lt;int&gt; setDifference(vector&lt;int&gt;&amp; a, vector&lt;int&gt;&amp; b) {
+        vector&lt;int&gt; result;
+        for (int x : a) {
+            if (find(b.begin(), b.end(), x) != b.end()) continue;          // scan b
+            if (find(result.begin(), result.end(), x) != result.end()) continue;  // already taken
+            result.push_back(x);
+        }
+        sort(result.begin(), result.end());
+        return result;
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>inB = hash set of b
+result = [x for x in a if x not in inB]
+sort result, remove duplicates
+return result
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n log n + m)</code> · <strong>Space:</strong> <code>O(n + m)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    vector&lt;int&gt; setDifference(vector&lt;int&gt;&amp; a, vector&lt;int&gt;&amp; b) {
+        unordered_set&lt;int&gt; inB(b.begin(), b.end());
+        vector&lt;int&gt; result;
+        for (int x : a)
+            if (!inB.count(x)) result.push_back(x);
+        sort(result.begin(), result.end());
+        result.erase(unique(result.begin(), result.end()), result.end());
+        return result;
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/232-surrounded-regions.html"><small>Previous</small><span>Surrounded Regions</span></a><a class="pn next" href="../problems/234-flatten-binary-tree-to-linked-list.html"><small>Next</small><span>Flatten Binary Tree to Linked List</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 993 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Split Array - Largest Sum · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 309</p>
+  <h1>Split Array - Largest Sum</h1>
+  <div class="meta"><span class="diff pro">Pro</span><span class="tag">Binary Search</span><span class="tag">Dynamic Programming</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/309-split-array-largest-sum.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Given an array <code>nums</code> of non-negative integers and an integer <code>k</code>, split <code>nums</code> into <code>k</code> <strong>non-empty contiguous</strong> subarrays so that the <strong>largest subarray sum</strong> is as small as possible. Return that minimised largest sum.</p></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>nums = [7, 2, 5, 10, 8]</code>, <code>k = 2</code><br />
+<strong>Output:</strong> <code>18</code><br />
+<strong>Explanation:</strong> Split as <code>[7, 2, 5] | [10, 8]</code>: sums 14 and 18.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>nums = [1, 2, 3, 4, 5]</code>, <code>k = 2</code><br />
+<strong>Output:</strong> <code>9</code><br />
+<strong>Explanation:</strong> <code>[1, 2, 3] | [4, 5]</code>: sums 6 and 9.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>nums = [1, 4, 4]</code>, <code>k = 3</code><br />
+<strong>Output:</strong> <code>4</code><br />
+<strong>Explanation:</strong> Each element on its own.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= nums.length &lt;= 1000</code></li>
+<li><code>0 &lt;= nums[i] &lt;= 10^6</code></li>
+<li><code>1 &lt;= k &lt;= min(50, nums.length)</code></li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>The answer lies between <code>max(nums)</code> (each piece holds at least one element) and <code>sum(nums)</code> (one piece). Can you check a guess quickly?</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>For a limit <code>x</code>, greedily extend the current piece until adding the next number would exceed <code>x</code>; count the pieces. If at most <code>k</code> pieces are needed, <code>x</code> works. Binary search the smallest working <code>x</code>.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>solve(start, k):    // best largest-sum for nums[start..] split into k pieces
+    if k == 1: return sum(nums[start..])
+    best = infinity, sum = 0
+    for end from start to n-k:            // first piece = nums[start..end]
+        sum += nums[end]
+        best = min(best, max(sum, solve(end+1, k-1)))
+    return best
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n^k) (exponential in k)</code> · <strong>Space:</strong> <code>O(k) recursion</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+    long long solve(vector&lt;int&gt;&amp; nums, int start, int k) {
+        int n = nums.size();
+        if (k == 1) {
+            long long s = 0;
+            for (int i = start; i &lt; n; i++) s += nums[i];
+            return s;
+        }
+        long long best = LLONG_MAX, sum = 0;
+        for (int end = start; end &lt;= n - k; end++) {  // try every end of the first piece
+            sum += nums[end];
+            best = min(best, max(sum, solve(nums, end + 1, k - 1)));
+        }
+        return best;
+    }
+public:
+    int splitArray(vector&lt;int&gt;&amp; nums, int k) { return (int)solve(nums, 0, k); }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>pieces(limit): greedily count pieces with sum &lt;= limit
+lo = max(nums), hi = sum(nums)
+while lo &lt; hi:
+    mid = (lo + hi) / 2
+    if pieces(mid) &lt;= k: hi = mid
+    else: lo = mid + 1
+return lo
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n · log(sum))</code> · <strong>Space:</strong> <code>O(1)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+    int pieces(const vector&lt;int&gt;&amp; nums, long long limit) {
+        int count = 1; long long cur = 0;
+        for (int x : nums) {
+            if (cur + x &gt; limit) { count++; cur = 0; }  // start a new piece
+            cur += x;
+        }
+        return count;
+    }
+public:
+    int splitArray(vector&lt;int&gt;&amp; nums, int k) {
+        long long lo = *max_element(nums.begin(), nums.end()), hi = 0;
+        for (int x : nums) hi += x;
+        while (lo &lt; hi) {
+            long long mid = lo + (hi - lo) / 2;
+            if (pieces(nums, mid) &lt;= k) hi = mid;  // feasible: try smaller
+            else lo = mid + 1;
+        }
+        return (int)lo;
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/308-best-meeting-point.html"><small>Previous</small><span>Best Meeting Point</span></a><a class="pn next" href="../problems/310-candy-crush.html"><small>Next</small><span>Candy Crush</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 993 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

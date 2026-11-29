@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bipartite Graph · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 203</p>
+  <h1>Bipartite Graph</h1>
+  <div class="meta"><span class="diff core">Core</span><span class="tag">Graphs</span><span class="tag">BFS</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/203-bipartite-graph.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Given an undirected graph with <code>n</code> nodes as an adjacency list <code>graph</code>, return <code>true</code> if it is <strong>bipartite</strong>: its nodes can be split into two groups so that every edge connects nodes from different groups.</p>
+<ul>
+<li>The graph may be disconnected.</li>
+</ul></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>graph = [[1, 3], [0, 2], [1, 3], [0, 2]]</code><br />
+<strong>Output:</strong> <code>true</code><br />
+<strong>Explanation:</strong> Groups <code>{0, 2}</code> and <code>{1, 3}</code>: the 4-cycle alternates.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>graph = [[1, 2, 3], [0, 2], [0, 1, 3], [0, 2]]</code><br />
+<strong>Output:</strong> <code>false</code><br />
+<strong>Explanation:</strong> Nodes 0, 1, 2 form a triangle; an odd cycle can't be 2-coloured.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>graph = [[], [2], [1]]</code><br />
+<strong>Output:</strong> <code>true</code><br />
+<strong>Explanation:</strong> Node 0 is isolated; the edge 1–2 is fine.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= n &lt;= 100</code></li>
+<li>No self-loops or parallel edges; the graph is undirected.</li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Bipartite means <strong>2-colourable</strong>: give each node colour 0 or 1 so no edge joins two nodes of the same colour. A graph is bipartite exactly when it has no odd-length cycle.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Colour greedily with <strong>BFS</strong>: colour a start node 0, colour its neighbours 1, their neighbours 0, and so on. If you ever see an edge between two same-coloured nodes, it isn't bipartite. Repeat for every uncoloured node (disconnected graphs).</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>for mask from 0 to 2^n - 1:          // colour of node i = bit i
+    ok = true
+    for every edge (u, v):
+        if bit u of mask == bit v of mask: ok = false
+    if ok: return true
+return false
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(2^n · (n + E)), only usable for tiny n</code> · <strong>Space:</strong> <code>O(1)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    bool isBipartite(vector&lt;vector&lt;int&gt;&gt;&amp; graph) {
+        int n = graph.size();
+        for (long long mask = 0; mask &lt; (1LL &lt;&lt; n); mask++) {  // try every 2-colouring
+            bool ok = true;
+            for (int u = 0; u &lt; n &amp;&amp; ok; u++)
+                for (int v : graph[u])
+                    if (((mask &gt;&gt; u) &amp; 1) == ((mask &gt;&gt; v) &amp; 1)) { ok = false; break; }
+            if (ok) return true;
+        }
+        return false;
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>colour = array of -1
+for each node s with colour[s] == -1:
+    colour[s] = 0, queue = [s]
+    while queue not empty:
+        u = queue.pop_front()
+        for v in graph[u]:
+            if colour[v] == -1: colour[v] = 1 - colour[u], queue.push(v)
+            else if colour[v] == colour[u]: return false
+return true
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n + E)</code> · <strong>Space:</strong> <code>O(n)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    bool isBipartite(vector&lt;vector&lt;int&gt;&gt;&amp; graph) {
+        int n = graph.size();
+        vector&lt;int&gt; colour(n, -1);
+        for (int s = 0; s &lt; n; s++) {
+            if (colour[s] != -1) continue;  // new component
+            colour[s] = 0;
+            queue&lt;int&gt; q; q.push(s);
+            while (!q.empty()) {
+                int u = q.front(); q.pop();
+                for (int v : graph[u]) {
+                    if (colour[v] == -1) { colour[v] = 1 - colour[u]; q.push(v); }
+                    else if (colour[v] == colour[u]) return false;  // same colour across an edge
+                }
+            }
+        }
+        return true;
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/202-matrix-median.html"><small>Previous</small><span>Matrix Median</span></a><a class="pn next" href="../problems/204-zig-zag-or-spiral-traversal.html"><small>Next</small><span>Zig Zag or Spiral Traversal</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 993 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

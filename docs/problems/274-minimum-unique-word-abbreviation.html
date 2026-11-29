@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minimum Unique Word Abbreviation · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 274</p>
+  <h1>Minimum Unique Word Abbreviation</h1>
+  <div class="meta"><span class="diff pro">Pro</span><span class="tag">Bit Manipulation</span><span class="tag">Strings</span><span class="tag">Backtracking</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/274-minimum-unique-word-abbreviation.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>An <strong>abbreviation</strong> of a word replaces any number of non-adjacent groups of letters with their lengths. For example <code>"apple"</code> can become <code>"a4"</code>, <code>"1p3"</code> or <code>"5"</code>. The <strong>length</strong> of an abbreviation counts each kept letter as 1 and each number as 1, so <code>"a4"</code> has length 2.</p>
+<p>Given a <code>target</code> string and a <code>dictionary</code>, return an abbreviation of <code>target</code> with the <strong>shortest possible length</strong> that is <strong>not</strong> also a valid abbreviation of any dictionary word. If several exist, return any.</p></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>target = "apple"</code>, <code>dictionary = ["blade"]</code><br />
+<strong>Output:</strong> <code>"a4"</code><br />
+<strong>Explanation:</strong> <code>"5"</code> also abbreviates <code>"blade"</code>, but <code>"a4"</code> doesn't, since <code>"blade"</code> starts with <code>b</code>.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>target = "apple"</code>, <code>dictionary = ["plain", "amber", "blade"]</code><br />
+<strong>Output:</strong> <code>"1p3"</code><br />
+<strong>Explanation:</strong> Every length-2 abbreviation also fits a dictionary word; <code>"1p3"</code> (or <code>"ap3"</code>, <code>"a3e"</code>, <code>"2p2"</code>, <code>"3le"</code>, <code>"3l1"</code>) does not.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>target = "apple"</code>, <code>dictionary = []</code><br />
+<strong>Output:</strong> <code>"5"</code><br />
+<strong>Explanation:</strong> Nothing to conflict with.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= target.length &lt;= 21</code></li>
+<li><code>0 &lt;= dictionary.length &lt;= 1000</code></li>
+<li><code>log₂(n) + m &lt;= 21</code> when <code>dictionary</code> is non-empty</li>
+<li>Lowercase English letters only.</li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Only dictionary words with the <strong>same length</strong> as <code>target</code> can share an abbreviation. For each, compute a bitmask of positions where its letter differs from <code>target</code>.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>An abbreviation is a set of <strong>kept</strong> positions (a mask). It's unique when it keeps at least one differing position of every word: <code>(keep &amp; diff) != 0</code>. Try masks and keep the shortest valid one.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>for every keep-mask over target positions:
+    abbr = build abbreviation (kept letters, runs of dropped letters as numbers)
+    if no same-length dictionary word matches abbr (check letter by letter):
+        candidates.append(abbr)
+return the candidate with the smallest abbreviation length
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(2^m · m · |D|)</code> · <strong>Space:</strong> <code>O(2^m · m)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+    string abbr(const string&amp; t, int keep) {
+        string s; int run = 0;
+        for (int i = 0; i &lt; (int)t.size(); i++) {
+            if (keep &gt;&gt; i &amp; 1) { if (run) s += to_string(run), run = 0; s += t[i]; }
+            else run++;
+        }
+        if (run) s += to_string(run);
+        return s;
+    }
+    bool matches(const string&amp; w, const string&amp; a) {   // does abbreviation a describe word w?
+        size_t i = 0, j = 0;
+        while (i &lt; w.size() &amp;&amp; j &lt; a.size()) {
+            if (isdigit((unsigned char)a[j])) { int n = 0; while (j &lt; a.size() &amp;&amp; isdigit((unsigned char)a[j])) n = n * 10 + (a[j++] - '0'); i += n; }
+            else if (w[i++] != a[j++]) return false;
+        }
+        return i == w.size() &amp;&amp; j == a.size();
+    }
+    int len(const string&amp; a) {
+        int L = 0;
+        for (size_t j = 0; j &lt; a.size(); j++) if (!isdigit((unsigned char)a[j]) || j == 0 || !isdigit((unsigned char)a[j - 1])) L++;
+        return L;
+    }
+public:
+    string minAbbreviation(string target, vector&lt;string&gt;&amp; dictionary) {
+        int m = target.size();
+        string best;
+        for (int keep = 0; keep &lt; (1 &lt;&lt; m); keep++) {
+            string a = abbr(target, keep);
+            bool unique = true;
+            for (auto&amp; w : dictionary) if (matches(w, a)) { unique = false; break; }  // full string match per word
+            if (unique &amp;&amp; (best.empty() || len(a) &lt; len(best))) best = a;
+        }
+        return best;
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>diffs = []
+for w in dictionary with |w| == m:
+    diffs.append(mask of positions where w[i] != target[i])
+best = none
+for keep from 0 to 2^m - 1:
+    if every d in diffs has (keep &amp; d) != 0:
+        L = abbreviation length of keep      // kept bits + runs of zeros
+        if L &lt; best length: best = keep
+return abbreviation built from best
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(2^m · |D|)</code> · <strong>Space:</strong> <code>O(|D|)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+    int m;
+    int abbrLen(int keep) {
+        int L = 0;
+        for (int i = 0; i &lt; m; i++)
+            if (keep &gt;&gt; i &amp; 1) L++;
+            else if (i == 0 || (keep &gt;&gt; (i - 1) &amp; 1)) L++;   // start of a dropped run
+        return L;
+    }
+    string abbr(const string&amp; t, int keep) {
+        string s; int run = 0;
+        for (int i = 0; i &lt; m; i++) {
+            if (keep &gt;&gt; i &amp; 1) { if (run) s += to_string(run), run = 0; s += t[i]; }
+            else run++;
+        }
+        if (run) s += to_string(run);
+        return s;
+    }
+public:
+    string minAbbreviation(string target, vector&lt;string&gt;&amp; dictionary) {
+        m = target.size();
+        vector&lt;int&gt; diffs;
+        for (auto&amp; w : dictionary) {
+            if ((int)w.size() != m) continue;
+            int d = 0;
+            for (int i = 0; i &lt; m; i++) if (w[i] != target[i]) d |= 1 &lt;&lt; i;
+            diffs.push_back(d);
+        }
+        int best = (1 &lt;&lt; m) - 1, bestLen = m;
+        for (int keep = 0; keep &lt; (1 &lt;&lt; m); keep++) {
+            int L = abbrLen(keep);
+            if (L &gt;= bestLen) continue;
+            bool ok = true;
+            for (int d : diffs) if (!(keep &amp; d)) { ok = false; break; }  // must keep a differing letter of every word
+            if (ok) best = keep, bestLen = L;
+        }
+        return abbr(target, best);
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/273-number-of-ways-to-build-sturdy-brick-wall.html"><small>Previous</small><span>Number of Ways to Build Sturdy Brick Wall</span></a><a class="pn next" href="../problems/275-number-of-beautiful-integers-in-the-range.html"><small>Next</small><span>Number of Beautiful Integers in the Range</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 993 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

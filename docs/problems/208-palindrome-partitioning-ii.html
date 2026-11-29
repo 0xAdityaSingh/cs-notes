@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palindrome Partitioning II · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 208</p>
+  <h1>Palindrome Partitioning II</h1>
+  <div class="meta"><span class="diff pro">Pro</span><span class="tag">Dynamic Programming</span><span class="tag">Strings</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/208-palindrome-partitioning-ii.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Given a string <code>s</code>, partition it so that <strong>every piece is a palindrome</strong>. Return the <strong>minimum number of cuts</strong> needed.</p></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>s = "aab"</code><br />
+<strong>Output:</strong> <code>1</code><br />
+<strong>Explanation:</strong> <code>"aa" | "b"</code>.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>s = "ababbbabbababa"</code><br />
+<strong>Output:</strong> <code>3</code><br />
+<strong>Explanation:</strong> <code>"a" | "babbbab" | "b" | "ababa"</code>.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>s = "a"</code><br />
+<strong>Output:</strong> <code>0</code><br />
+<strong>Explanation:</strong> Already a palindrome.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= s.length &lt;= 2000</code></li>
+<li>Lowercase English letters only.</li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Try every first piece <code>s[i..j]</code> that is a palindrome and recurse on the rest; the answer is <code>1 +</code> the best of those. Plain recursion repeats a lot of work.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Precompute <code>pal[i][j]</code> (is <code>s[i..j]</code> a palindrome) in O(n²). Then <code>cuts[j]</code> = minimum cuts for the prefix <code>s[0..j]</code>: <code>0</code> if the whole prefix is a palindrome, else <code>min(cuts[i-1] + 1)</code> over palindromic <code>s[i..j]</code>.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>solve(i):                          // min pieces for s[i..n-1]
+    if i == n: return 0
+    best = infinity
+    for j from i to n-1:
+        if s[i..j] is a palindrome (check by scanning):
+            best = min(best, 1 + solve(j + 1))
+    return best
+return solve(0) - 1
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(2^n · n)</code> · <strong>Space:</strong> <code>O(n) recursion</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+    bool isPal(const string&amp; s, int i, int j) {
+        while (i &lt; j) if (s[i++] != s[j--]) return false;
+        return true;
+    }
+    int pieces(const string&amp; s, int i) {
+        if (i == (int)s.size()) return 0;
+        int best = INT_MAX;
+        for (int j = i; j &lt; (int)s.size(); j++)
+            if (isPal(s, i, j)) best = min(best, 1 + pieces(s, j + 1));  // re-solves suffixes
+        return best;
+    }
+public:
+    int minCut(string s) { return pieces(s, 0) - 1; }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>pal[i][j] = (s[i] == s[j]) and (j - i &lt; 2 or pal[i+1][j-1])     // fill by increasing length
+for j from 0 to n-1:
+    if pal[0][j]: cuts[j] = 0
+    else: cuts[j] = min over i in 1..j with pal[i][j] of cuts[i-1] + 1
+return cuts[n-1]
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n²)</code> · <strong>Space:</strong> <code>O(n²)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    int minCut(string s) {
+        int n = s.size();
+        vector&lt;vector&lt;bool&gt;&gt; pal(n, vector&lt;bool&gt;(n, false));
+        for (int i = n - 1; i &gt;= 0; i--)
+            for (int j = i; j &lt; n; j++)
+                pal[i][j] = s[i] == s[j] &amp;&amp; (j - i &lt; 2 || pal[i + 1][j - 1]);
+        vector&lt;int&gt; cuts(n);
+        for (int j = 0; j &lt; n; j++) {
+            if (pal[0][j]) { cuts[j] = 0; continue; }  // whole prefix is a palindrome
+            cuts[j] = j;
+            for (int i = 1; i &lt;= j; i++)
+                if (pal[i][j]) cuts[j] = min(cuts[j], cuts[i - 1] + 1);
+        }
+        return cuts[n - 1];
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/207-maximum-xor-of-two-numbers-in-an-array.html"><small>Previous</small><span>Maximum XOR of Two Numbers in an Array</span></a><a class="pn next" href="../problems/209-jump-game-ii.html"><small>Next</small><span>Jump Game II</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 993 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

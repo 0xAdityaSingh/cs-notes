@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Candy Crush · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 310</p>
+  <h1>Candy Crush</h1>
+  <div class="meta"><span class="diff core">Core</span><span class="tag">Arrays</span><span class="tag">Matrix</span><span class="tag">Simulation</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/310-candy-crush.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>An <code>m x n</code> <code>board</code> holds candies: <code>board[i][j] &gt; 0</code> is a candy type and <code>0</code> is an empty cell. Repeat until the board is <strong>stable</strong>:</p>
+<ol>
+<li>Find every candy that is part of <strong>three or more</strong> equal candies in a row <strong>horizontally or vertically</strong>, and crush all of them <strong>at the same time</strong> (set to <code>0</code>).</li>
+<li>Let candies <strong>fall</strong>: in each column, candies drop down to fill empty cells below them.</li>
+</ol>
+<p>Return the stable board.</p></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>board = [[1,3,5,5,2], [3,4,3,3,1], [3,2,4,5,2], [2,4,4,5,5], [1,4,4,1,1]]</code><br />
+<strong>Output:</strong> <code>[[1,3,0,0,0], [3,4,0,5,2], [3,2,0,3,1], [2,4,0,5,2], [1,4,3,1,1]]</code><br />
+<strong>Explanation:</strong> Several rounds of crushing and dropping.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>board = [[1,1,1], [2,3,4], [5,6,7]]</code><br />
+<strong>Output:</strong> <code>[[0,0,0], [2,3,4], [5,6,7]]</code><br />
+<strong>Explanation:</strong> The top row is crushed; nothing is above it to fall.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>board = [[2,1,2], [3,1,3], [4,1,2]]</code><br />
+<strong>Output:</strong> <code>[[2,0,2], [3,0,3], [4,0,2]]</code><br />
+<strong>Explanation:</strong> The middle column is crushed vertically.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>3 &lt;= m, n &lt;= 50</code></li>
+<li><code>1 &lt;= board[i][j] &lt;= 2000</code> or <code>0</code></li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Crushes in one round must be simultaneous, so first <strong>mark</strong> everything to crush, then clear. A cell can be in a horizontal and a vertical run at once.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Mark by scanning every horizontal and vertical window of three equal non-zero cells. To drop a column, walk from the bottom with a write pointer, copying non-zero cells down and zero-filling the rest.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>loop:
+    crush = empty set
+    for every non-empty cell (i, j):
+        count equal cells extending left+right; if run &gt;= 3: add (i, j)
+        count equal cells extending up+down;    if run &gt;= 3: add (i, j)
+    if crush empty: return board
+    set every cell in crush to 0
+    for each column: rebuild it with non-zero cells at the bottom
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O((m·n)·(m+n)) per round</code> · <strong>Space:</strong> <code>O(m·n)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    vector&lt;vector&lt;int&gt;&gt; candyCrush(vector&lt;vector&lt;int&gt;&gt;&amp; board) {
+        int m = board.size(), n = board[0].size();
+        while (true) {
+            vector&lt;pair&lt;int, int&gt;&gt; crush;
+            for (int i = 0; i &lt; m; i++)
+                for (int j = 0; j &lt; n; j++) {
+                    int v = board[i][j];
+                    if (!v) continue;
+                    int l = j, r = j, u = i, d = i;  // measure runs through (i, j)
+                    while (l &gt; 0 &amp;&amp; board[i][l - 1] == v) l--;
+                    while (r + 1 &lt; n &amp;&amp; board[i][r + 1] == v) r++;
+                    while (u &gt; 0 &amp;&amp; board[u - 1][j] == v) u--;
+                    while (d + 1 &lt; m &amp;&amp; board[d + 1][j] == v) d++;
+                    if (r - l + 1 &gt;= 3 || d - u + 1 &gt;= 3) crush.push_back({i, j});
+                }
+            if (crush.empty()) return board;
+            for (auto [i, j] : crush) board[i][j] = 0;
+            for (int j = 0; j &lt; n; j++) {
+                vector&lt;int&gt; col;
+                for (int i = 0; i &lt; m; i++) if (board[i][j]) col.push_back(board[i][j]);
+                int zeros = m - col.size();
+                for (int i = 0; i &lt; m; i++) board[i][j] = i &lt; zeros ? 0 : col[i - zeros];
+            }
+        }
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>loop:
+    found = false
+    for every horizontal window of 3 equal non-zero |values|: mark them negative, found = true
+    for every vertical window of 3 equal non-zero |values|:   mark them negative, found = true
+    if not found: return board
+    for each column: write = bottom
+        for i from bottom to top: if board[i][j] &gt; 0: board[write--][j] = board[i][j]
+        fill rows above write with 0
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(m · n) per round</code> · <strong>Space:</strong> <code>O(1)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    vector&lt;vector&lt;int&gt;&gt; candyCrush(vector&lt;vector&lt;int&gt;&gt;&amp; board) {
+        int m = board.size(), n = board[0].size();
+        while (true) {
+            bool found = false;
+            for (int i = 0; i &lt; m; i++)
+                for (int j = 0; j + 2 &lt; n; j++) {
+                    int v = abs(board[i][j]);  // negative = marked, still counts as its type
+                    if (v &amp;&amp; v == abs(board[i][j + 1]) &amp;&amp; v == abs(board[i][j + 2])) {
+                        board[i][j] = board[i][j + 1] = board[i][j + 2] = -v;
+                        found = true;
+                    }
+                }
+            for (int i = 0; i + 2 &lt; m; i++)
+                for (int j = 0; j &lt; n; j++) {
+                    int v = abs(board[i][j]);
+                    if (v &amp;&amp; v == abs(board[i + 1][j]) &amp;&amp; v == abs(board[i + 2][j])) {
+                        board[i][j] = board[i + 1][j] = board[i + 2][j] = -v;
+                        found = true;
+                    }
+                }
+            if (!found) return board;
+            for (int j = 0; j &lt; n; j++) {  // drop: keep positives, packed at the bottom
+                int write = m - 1;
+                for (int i = m - 1; i &gt;= 0; i--)
+                    if (board[i][j] &gt; 0) board[write--][j] = board[i][j];
+                while (write &gt;= 0) board[write--][j] = 0;
+            }
+        }
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/309-split-array-largest-sum.html"><small>Previous</small><span>Split Array - Largest Sum</span></a><a class="pn next" href="../problems/311-count-palindromic-subsequences.html"><small>Next</small><span>Count Palindromic Subsequences</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 993 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

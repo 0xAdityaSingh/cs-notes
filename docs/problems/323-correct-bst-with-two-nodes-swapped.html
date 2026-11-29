@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Correct BST with Two Nodes Swapped · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 323</p>
+  <h1>Correct BST with Two Nodes Swapped</h1>
+  <div class="meta"><span class="diff pro">Pro</span><span class="tag">Binary Search Trees</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/323-correct-bst-with-two-nodes-swapped.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>The values of <strong>exactly two nodes</strong> of a binary search tree were swapped by mistake. Recover the tree <strong>in place</strong>, without changing its structure.</p></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>root = [1, 3, null, null, 2]</code><br />
+<strong>Output:</strong> <code>[3, 1, null, null, 2]</code><br />
+<strong>Explanation:</strong> 3 can't be in 1's left subtree; swapping 1 and 3 fixes the BST.<br />
+<img src="../assets/tree-212bbcb2.svg" alt="tree-212bbcb2.svg" loading="lazy"></p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>root = [3, 1, 4, null, null, 2]</code><br />
+<strong>Output:</strong> <code>[2, 1, 4, null, null, 3]</code><br />
+<strong>Explanation:</strong> 2 can't be in 3's right subtree; swap 2 and 3.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>root = [2, 3, 1]</code><br />
+<strong>Output:</strong> <code>[2, 1, 3]</code><br />
+<strong>Explanation:</strong> The two leaves were swapped.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>2 &lt;= number of nodes &lt;= 1000</code></li>
+<li><code>-2^31 &lt;= Node.val &lt;= 2^31 - 1</code></li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>An inorder traversal of a valid BST is sorted. Swapping two values creates one or two places where <code>prev &gt; current</code>.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>During inorder, remember the previous node. The <strong>first</strong> violation gives the first wrong node (<code>prev</code>); the <strong>last</strong> violation gives the second (<code>current</code>). Swap their values at the end.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>vals = inorder traversal values
+sort vals
+walk the tree inorder again, writing vals back one by one
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n log n)</code> · <strong>Space:</strong> <code>O(n)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">/*
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+*/
+class Solution {
+    void collect(TreeNode* r, vector&lt;int&gt;&amp; v) {
+        if (!r) return;
+        collect(r-&gt;left, v); v.push_back(r-&gt;val); collect(r-&gt;right, v);
+    }
+    void write(TreeNode* r, const vector&lt;int&gt;&amp; v, int&amp; i) {
+        if (!r) return;
+        write(r-&gt;left, v, i); r-&gt;val = v[i++]; write(r-&gt;right, v, i);
+    }
+public:
+    void recoverTree(TreeNode* root) {
+        vector&lt;int&gt; vals;
+        collect(root, vals);
+        sort(vals.begin(), vals.end());  // the correct inorder order
+        int i = 0;
+        write(root, vals, i);
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>first = second = prev = null
+inorder(node):
+    if node is null: return
+    inorder(node.left)
+    if prev and prev.val &gt; node.val:
+        if first is null: first = prev
+        second = node
+    prev = node
+    inorder(node.right)
+inorder(root)
+swap(first.val, second.val)
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n)</code> · <strong>Space:</strong> <code>O(h) recursion (Morris traversal makes it O(1))</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">/*
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+*/
+class Solution {
+    TreeNode *first = nullptr, *second = nullptr, *prev = nullptr;
+    void inorder(TreeNode* node) {
+        if (!node) return;
+        inorder(node-&gt;left);
+        if (prev &amp;&amp; prev-&gt;val &gt; node-&gt;val) {  // out-of-order pair
+            if (!first) first = prev;
+            second = node;
+        }
+        prev = node;
+        inorder(node-&gt;right);
+    }
+public:
+    void recoverTree(TreeNode* root) {
+        inorder(root);
+        swap(first-&gt;val, second-&gt;val);
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/322-sparse-matrix-multiplication.html"><small>Previous</small><span>Sparse Matrix Multiplication</span></a><a class="pn next" href="../problems/324-rotate-string.html"><small>Next</small><span>Rotate String</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 993 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

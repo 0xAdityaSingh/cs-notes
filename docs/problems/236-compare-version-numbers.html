@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare Version Numbers · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 236</p>
+  <h1>Compare Version Numbers</h1>
+  <div class="meta"><span class="diff core">Core</span><span class="tag">Strings</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/236-compare-version-numbers.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>Given two version strings <code>version1</code> and <code>version2</code> made of revisions separated by dots (e.g. <code>"1.0.33"</code>), compare them:</p>
+<ul>
+<li>Compare revisions left to right as <strong>integers</strong>, ignoring leading zeros (<code>"01"</code> equals <code>"1"</code>).</li>
+<li>A missing revision counts as <code>0</code> (<code>"1.0"</code> equals <code>"1"</code>).</li>
+<li>Return <code>-1</code> if <code>version1 &lt; version2</code>, <code>1</code> if <code>version1 &gt; version2</code>, otherwise <code>0</code>.</li>
+</ul></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>version1 = "1.01"</code>, <code>version2 = "1.001"</code><br />
+<strong>Output:</strong> <code>0</code><br />
+<strong>Explanation:</strong> Both second revisions are the integer 1.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>version1 = "1.0"</code>, <code>version2 = "1.0.0"</code><br />
+<strong>Output:</strong> <code>0</code><br />
+<strong>Explanation:</strong> The missing third revision counts as 0.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>version1 = "0.1"</code>, <code>version2 = "1.1"</code><br />
+<strong>Output:</strong> <code>-1</code><br />
+<strong>Explanation:</strong> The first revisions differ: 0 &lt; 1.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= version1.length, version2.length &lt;= 500</code></li>
+<li>Versions contain only digits and <code>.</code>, and are valid.</li>
+<li>Every revision fits in a 32-bit integer.</li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Split both versions on <code>.</code>, convert each piece to an integer, and compare piece by piece, padding the shorter one with zeros.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>You don't need the split arrays: walk both strings with two pointers, parse one revision from each at a time, compare, and skip the dot.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>p1 = version1 split on '.', each piece as an integer
+p2 = version2 split on '.', each piece as an integer
+for i from 0 to max(len(p1), len(p2)) - 1:
+    x = p1[i] if it exists else 0
+    y = p2[i] if it exists else 0
+    if x &lt; y: return -1
+    if x &gt; y: return 1
+return 0
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n + m)</code> · <strong>Space:</strong> <code>O(n + m) for the split pieces</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+    vector&lt;int&gt; parts(const string&amp; v) {
+        vector&lt;int&gt; out;
+        stringstream ss(v);
+        string piece;
+        while (getline(ss, piece, '.')) out.push_back(stoi(piece));  // stoi drops leading zeros
+        return out;
+    }
+public:
+    int compareVersion(string version1, string version2) {
+        vector&lt;int&gt; a = parts(version1), b = parts(version2);
+        for (size_t i = 0; i &lt; max(a.size(), b.size()); i++) {
+            int x = i &lt; a.size() ? a[i] : 0, y = i &lt; b.size() ? b[i] : 0;
+            if (x != y) return x &lt; y ? -1 : 1;
+        }
+        return 0;
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>i = 0, j = 0
+while i &lt; len(v1) or j &lt; len(v2):
+    x = 0; while i &lt; len(v1) and v1[i] != '.': x = x*10 + digit; i += 1
+    y = 0; while j &lt; len(v2) and v2[j] != '.': y = y*10 + digit; j += 1
+    if x != y: return x &lt; y ? -1 : 1
+    i += 1, j += 1               // skip the dots
+return 0
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n + m)</code> · <strong>Space:</strong> <code>O(1)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    int compareVersion(string version1, string version2) {
+        size_t i = 0, j = 0, n = version1.size(), m = version2.size();
+        while (i &lt; n || j &lt; m) {
+            long long x = 0, y = 0;  // a missing revision stays 0
+            while (i &lt; n &amp;&amp; version1[i] != '.') x = x * 10 + (version1[i++] - '0');
+            while (j &lt; m &amp;&amp; version2[j] != '.') y = y * 10 + (version2[j++] - '0');
+            if (x != y) return x &lt; y ? -1 : 1;
+            i++; j++;
+        }
+        return 0;
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/235-flattening-of-ll.html"><small>Previous</small><span>Flattening of LL</span></a><a class="pn next" href="../problems/237-left-rotate-array-by-k-places.html"><small>Next</small><span>Left Rotate Array by K Places</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 993 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>

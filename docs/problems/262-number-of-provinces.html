@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Number of Provinces · CS Notes</title>
+<script>try{var t=localStorage.getItem('cs-notes:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body class="page" data-root="../" data-section="problems" style="--c:#7c5cff">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open navigation" data-action="menu">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>CS Notes</a>
+  <nav class="tabs" aria-label="Subjects"><a href="../problems/00-index.html" style="--c:#7c5cff" aria-current="true">DSA Problems</a><a href="../os/00-os-index.html" style="--c:#0e9f9a">Operating Systems</a><a href="../cn/00-cn-index.html" style="--c:#2f6bff">Computer Networks</a><a href="../lld/00-lld-index.html" style="--c:#e2702a">Low-Level Design</a><a href="../dbms/00-dbms-index.html" style="--c:#2a9d5c">DBMS</a><a href="../oops/00-oops-index.html" style="--c:#d23f97">OOPs</a></nav>
+  <button class="search-btn" data-action="search"><span>Search</span><kbd>⌘K</kbd></button>
+  <button class="icon-btn" aria-label="Toggle dark mode" data-action="theme">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" aria-label="DSA Problems contents"></aside>
+<main class="article">
+  <p class="eyebrow"><a href="../problems/00-index.html">DSA Problems</a><span>/</span>Problem 262</p>
+  <h1>Number of Provinces</h1>
+  <div class="meta"><span class="diff core">Core</span><span class="tag">Graphs</span><span class="tag">DFS</span><span class="tag">Union Find</span><label class="done-toggle"><input type="checkbox" class="done" data-page="problems/262-number-of-provinces.html"><span>Mark as done</span></label></div>
+  <article class="prose"><div class="callout abstract"><div class="callout-title">Problem</div><div class="callout-body"><p>There are <code>n</code> cities. <code>isConnected[i][j] = 1</code> means cities <code>i</code> and <code>j</code> are directly connected. A <strong>province</strong> is a group of cities connected directly or indirectly, with no connection to cities outside the group.</p>
+<p>Given the <code>n x n</code> matrix <code>isConnected</code>, return the <strong>number of provinces</strong>.</p></div></div>
+<h2>Examples</h2>
+<div class="callout example"><div class="callout-title">Example 1</div><div class="callout-body"><p><strong>Input:</strong> <code>isConnected = [[1,1,0],[1,1,0],[0,0,1]]</code><br />
+<strong>Output:</strong> <code>2</code><br />
+<strong>Explanation:</strong> Cities 0 and 1 form one province; city 2 is alone.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 2</div><div class="callout-body"><p><strong>Input:</strong> <code>isConnected = [[1,0,0],[0,1,0],[0,0,1]]</code><br />
+<strong>Output:</strong> <code>3</code><br />
+<strong>Explanation:</strong> No two cities are connected.</p></div></div>
+<div class="callout example"><div class="callout-title">Example 3</div><div class="callout-body"><p><strong>Input:</strong> <code>isConnected = [[1]]</code><br />
+<strong>Output:</strong> <code>1</code><br />
+<strong>Explanation:</strong> A single city is its own province.</p></div></div>
+<h2>Constraints</h2>
+<ul>
+<li><code>1 &lt;= n &lt;= 200</code></li>
+<li><code>isConnected[i][i] == 1</code></li>
+<li><code>isConnected[i][j] == isConnected[j][i]</code>, each value <code>0</code> or <code>1</code></li>
+</ul>
+<h2>Hints</h2>
+<details class="callout tip"><summary>Hint 1</summary><div class="callout-body"><p>Treat cities as nodes and the matrix as an adjacency matrix. A province is a <strong>connected component</strong>.</p></div></details>
+<details class="callout tip"><summary>Hint 2</summary><div class="callout-body"><p>Run DFS/BFS from every unvisited city and count how many times you start one, or merge connected pairs with <strong>Union-Find</strong> and count the roots.</p></div></details>
+<h2>Brute Force</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>reach = copy of isConnected
+for m from 0 to n-1:                // Floyd-Warshall transitive closure
+    for i from 0 to n-1:
+        for j from 0 to n-1:
+            if reach[i][m] and reach[m][j]: reach[i][j] = 1
+count = 0
+for i from 0 to n-1:
+    if no j &lt; i has reach[i][j] == 1: count += 1   // i is the lowest city in its group
+return count
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n³)</code> · <strong>Space:</strong> <code>O(n²)</code></p></div></div>
+<details class="callout warning"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+public:
+    int findCircleNum(vector&lt;vector&lt;int&gt;&gt;&amp; isConnected) {
+        int n = isConnected.size();
+        vector&lt;vector&lt;int&gt;&gt; reach = isConnected;
+        for (int m = 0; m &lt; n; m++)
+            for (int i = 0; i &lt; n; i++)
+                for (int j = 0; j &lt; n; j++)
+                    if (reach[i][m] &amp;&amp; reach[m][j]) reach[i][j] = 1;
+        int count = 0;
+        for (int i = 0; i &lt; n; i++) {
+            bool leader = true;  // lowest-numbered city of its province
+            for (int j = 0; j &lt; i; j++) if (reach[i][j]) { leader = false; break; }
+            count += leader;
+        }
+        return count;
+    }
+};
+</code></pre></div></details>
+<h2>Optimal</h2>
+<details class="callout note"><summary>Pseudo Code</summary><div class="callout-body"><pre><code>visited = array of n false, provinces = 0
+for i from 0 to n-1:
+    if not visited[i]:
+        provinces += 1
+        dfs(i)
+
+dfs(u):
+    visited[u] = true
+    for v from 0 to n-1:
+        if isConnected[u][v] == 1 and not visited[v]: dfs(v)
+</code></pre></div></details>
+<div class="callout info"><div class="callout-title">Complexity</div><div class="callout-body"><p><strong>Time:</strong> <code>O(n²)</code> · <strong>Space:</strong> <code>O(n)</code></p></div></div>
+<details class="callout success"><summary>C++ Code</summary><div class="callout-body"><pre><code class="language-cpp">class Solution {
+    void dfs(int u, vector&lt;vector&lt;int&gt;&gt;&amp; g, vector&lt;bool&gt;&amp; seen) {
+        seen[u] = true;
+        for (int v = 0; v &lt; (int)g.size(); v++)
+            if (g[u][v] &amp;&amp; !seen[v]) dfs(v, g, seen);
+    }
+public:
+    int findCircleNum(vector&lt;vector&lt;int&gt;&gt;&amp; isConnected) {
+        int n = isConnected.size(), provinces = 0;
+        vector&lt;bool&gt; seen(n, false);
+        for (int i = 0; i &lt; n; i++)
+            if (!seen[i]) { provinces++; dfs(i, isConnected, seen); }  // new component
+        return provinces;
+    }
+};
+</code></pre></div></details></article>
+  <nav class="prevnext" aria-label="Previous and next"><a class="pn previous" href="../problems/261-max-consecutive-ones-iii.html"><small>Previous</small><span>Max Consecutive Ones III</span></a><a class="pn next" href="../problems/263-count-total-nodes-in-a-complete-bt.html"><small>Next</small><span>Count Total Nodes in a Complete Binary Tree</span></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol></ol></aside>
+</div>
+<div class="palette" hidden><div class="palette-box" role="dialog" aria-label="Search">
+  <input class="palette-input" placeholder="Search 993 pages…" autocomplete="off" spellcheck="false">
+  <ul class="palette-list" role="listbox"></ul>
+  <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+</div></div>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>document.querySelectorAll('pre code:not(.language-mermaid)').forEach(function(b){hljs.highlightElement(b)});</script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", fontFamily: "IBM Plex Sans" });
+</script>
+</body></html>
